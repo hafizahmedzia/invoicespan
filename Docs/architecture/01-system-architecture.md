@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-01/03/06/08/11/18 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
 
 # System Architecture (P0)
 
@@ -58,15 +58,19 @@ pub trait ValidationEngine: Send + Sync {
     fn validate(&self, xml: &[u8]) -> Result<EngineOutput, EngineError>;
 }
 
-pub struct EngineOutput { pub findings: Vec<RawFinding>, pub completeness: Completeness }
-pub enum Completeness { Complete, Incomplete { not_run: Vec<NotRun> } }
-pub struct NotRun { pub name: String, pub reason: NotRunReason }   // Failed | NotRun
+pub struct EngineOutput { pub findings: Vec<RawFinding>, pub checks: Vec<CheckRun> }
+pub struct CheckRun {                   // har mutawaqqa jaanch, manifest ki tarteeb (02 "checks")
+    pub name: String,                   // "ubl-2.1", "CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"
+    pub kind: CheckKind,                // Schema | Stylesheet
+    pub sha256: Option<String>,         // stylesheet: report se; schema: None
+    pub status: CheckStatus,            // Ran | Failed | NotRun
+}
 pub struct RawFinding {
     pub source: Source,                 // Schematron | Schema
     pub rule_id: Option<String>,        // engine na de to None, kabhi ghari nahin
     pub severity: Severity,             // Fatal | Warning
-    pub stylesheet: String,             // "schema" XSD ke liye
-    pub location: Option<String>,
+    pub stylesheet: String,             // CheckRun.name jis ne finding di
+    pub location: Option<String>,       // engine ki khaali string → None
     pub line: Option<u32>, pub column: Option<u32>,
     pub message: EngineMessage,         // Schematron: engine ka matn; Schema: sirf kind aur element
 }
@@ -87,22 +91,22 @@ pub enum EngineError {
 2. `fetched_rule_set("peppol-bis-billing-ubl", Some(Syntax::Ubl))` → `Result<Option<_>>`; `None` ya error → `RULES_MISSING`.
 3. `rule_set.version()` ≠ profile version, ya `einvoice_validator::VERSION` ≠ `engine_version` → `RULES_MISMATCH`.
 4. `cache.status(rule_set)`: `Missing` → `RULES_MISSING`, `Invalid` → `RULES_CORRUPT`, cached → aage.
-5. `cache.load_rule_set(rule_set)` → `Validator`; fail → `RULES_CORRUPT`. Load ke baad manifest se **mutawaqqa** cheezein yaad rakho: schema hai ya nahin, `unchecked_schema`, aur stylesheets ke naam (Peppol 3.0.22: CEN aur Peppol, do).
-6. `RulesInfo`: `version()` aur `sources()` se ([02](02-data-model.md#rules-ki-pehchan-p0g-03)).
+5. `cache.load_rule_set(rule_set)` → `Validator`; fail → `RULES_CORRUPT`. Load ke baad `RuleSet::parse(rule_set.manifest())` se **mutawaqqa** cheezein yaad rakho: `schema` (Peppol: `ubl-2.1`), `unchecked_schema`, aur har stylesheet ka naam, version aur SHA-256 (Peppol 3.0.22: `CEN-EN16931-UBL` 1.3.16 aur `PEPPOL-EN16931-UBL` 3.0.22). Parse fail ya stylesheet list khaali → `RULES_CORRUPT`.
+6. `RulesInfo`: `version()`, `sources()` aur step 5 ki stylesheets se ([02](02-data-model.md#rules-ki-pehchan-p0g-03-p0r-03)).
 
 `Validator` ek dafa load, har document par reuse.
 
 **Validate:** `validator.validate_with(xml, &ValidateOptions::new().fail_closed(true))` (max_depth default 256, hamare D4 jaisa). `fail_closed(true)` anjaane flag ko Fatal banata hai; yeh takmeel ka saboot nahin, us ke liye neeche.
 
-**Takmeel (D7, P0G-06/08):** `Complete` sirf tab jab yeh sab sach hon:
+**Takmeel (D7, P0G-06/08, P0R-03):** adapter har document par `checks` banata hai, phir document `Complete` sirf tab jab har entry `Ran` ho:
 
-- Har mutawaqqa stylesheet `report.stylesheets` mein naam se maujood aur us ki `failure` `None` (`report.is_complete()` akela kaafi nahin, zero stylesheets par bhi true ho sakta hai).
-- Rule set mein schema hai to woh chala (UBL 2.1), aur `unchecked_schema` jaisi koi "schema nahin chala" ki haalat nahin.
-- `no_scenario` `None` (Peppol mein scenario nahin; aaye to anjaana rawayya → `Incomplete`).
+- **Stylesheet:** load ke waqt manifest ki har stylesheet (Peppol 3.0.22: do) ki ek entry. `report.stylesheets` mein usi naam ki report ho aur `failure` `None` → `Ran` (sha256 report se); `failure` ho → `Failed`; report hi na ho → `NotRun`. `report.is_complete()` akela kaafi nahin (sirf mili hui stylesheets dekhta hai, zero par bhi true).
+- **Schema:** engine 0.4.0 mein "schema chala" ka alag flag nahin. Manifest mein `schema` (Peppol: `ubl-2.1`) ho aur `unchecked_schema` `None` ho to engine har validate mein schema chalata hai ya error deta hai (D6); is liye entry `Ran`. `unchecked_schema` `Some` ho → `NotRun`. Saboot P0-02 mein: sirf schema ki ghalti wali farzi invoice ka `SCHEMA` finding.
+- **Scenario:** `no_scenario` `Some` → sab stylesheets `NotRun` (Peppol mein scenario nahin; aaye to anjaana rawayya).
 
-Warna `Incomplete`, `not_run` mein failed (`FAILED`) aur na chalne wali (`NOT_RUN`) alag. Schema errors fatal findings hain: mukammal run + schema error = `FAIL`; schema error + kisi stylesheet ki failure = `INCOMPLETE` (3).
+Koi entry `Ran` na ho to verdict `INCOMPLETE`. Schema errors fatal findings hain: mukammal run + schema error = `FAIL`; schema error + kisi stylesheet ki failure (engine aise mein `Transform` ko report ki `failure` banata hai) = `INCOMPLETE` (3).
 
-**Findings:** `Finding.id` optional hai → `rule_id: None`; location optional. Severity `Fatal`/`Warning`; `Other` (fail_closed ke baad aana nahin chahiye) → Fatal. Schema error se sirf kind, element, line, column.
+**Findings:** `Finding.id` optional hai → `rule_id: None`; engine `location` khaali string de sakta hai → `None`. Severity `Fatal`/`Warning`; `Other` (fail_closed ke baad aana nahin chahiye) → Fatal. Schema error se sirf kind, element, line, column.
 
 **Cross-check (test):** run `Complete` ho to hamara PASS/FAIL aur `report.verdict()` (Valid/Invalid) milte hain; na milein to test fail. Incomplete par cross-check nahin.
 
@@ -131,10 +135,16 @@ Load aur fetch ke waqt ke errors R6 aur `rules fetch` ki table mein ([04](04-api
 
 Run: R2–R7, phir har document D1–D8, phir masking (har output string, [03](03-security-architecture.md#masking)), wazahat aur BT ([02](02-data-model.md)), render. Tafseel aur codes: [04-api-contracts](04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai).
 
-## Testing Ke Do Darje (P0G-01)
+## Testing Ke Do Darje (P0G-01, P0R-02)
 
-1. **Rule ki satah (official unit tests):** Peppol 3.0.22 ke `rules/unit-UBL-*` (pinned commit `38d693d`, CI download karta hai, repo mein nahin). Har case ek ya zyada rules ki tawaqqo deta hai (`success`: rule na lage; `warning`/`error`: rule us darje par lage). `core/tests/conformance.rs` engine adapter se har **Invoice** case chala kar sirf in tawaqqo'at ko milata hai, poori file ka verdict nahin. CreditNote (93) aur Order (4) "chhore, wajah: P0 mein sirf Invoice" gine jate hain. Report: kul, chale, chhore (wajah ke saath), tawaqqo poori, ghalat pass (tawaqqo error/warning, rule na laga), ghalat reject (tawaqqo success, rule laga). Shart: ghalat pass 0, ghalat reject 0. Ginti Claude ke purane test se nahin, isi run se (581/93/4 Codex ki ginti, `Pakka`).
+1. **Rule ki satah (official unit tests, CI `conformance`):** Peppol 3.0.22 ke `rules/unit-UBL-*` (pinned commit `38d693d`, CI download karta hai, repo mein nahin). Har case ek ya zyada tawaqqo deta hai: `success` (rule na lage), `warning` ya `error` (rule usi darje par lage). `core/tests/conformance.rs` engine adapter se har **Invoice** case chala kar sirf in tawaqqo'at ko milata hai, poori file ka verdict nahin.
+   - **Pehle takmeel:** har chalne wala case `Complete` ho (02 `checks` sab `RAN`). Kisi case ka `INCOMPLETE`, engine error ya crash = **job fail**, chahe us ki tawaqqo `success` ho. Wajah: stylesheet na chale to rule bhi nahin lagta, aur `success` jhoota poora lagta.
+   - **Phir har tawaqqo:** `success` → ID findings mein nahin. `error` → ID kam az kam ek dafa `FATAL`. `warning` → ID kam az kam ek dafa `WARNING`. ID mile magar doosre darje par (maslan `warning` ki jagah `FATAL`) = **ghalat darja**, tawaqqo poori nahin.
+   - **Ginti (report mein):** kul cases; chale; chhore (wajah ke saath); kul tawaqqo'at; poori; ghalat pass (`error`/`warning` tawaqqo, ID na mili); ghalat reject (`success` tawaqqo, ID mili); ghalat darja; adhoore cases.
+   - **Job fail jab:** ghalat pass, ghalat reject, ghalat darja ya adhoora case 0 se zyada; koi case be-wajah chhora; chalne wale Invoice cases 0 (khaali test set, maslan download ka raasta badla); koi tawaqqo be-nateeja (na poori, na nakam gini).
+   - **Sirf yeh chhore ja sakte hain:** pehle se bataye CreditNote (93) aur Order (4), wajah "P0 mein sirf Invoice". Ginti isi run se, Claude ke purane test se nahin (581/93/4 Codex ki ginti, `Pakka`); 581 se farq ho to report mein wajah.
 2. **Poori file ki satah (CLI):** hamari farzi files par `ispan check`: PASS, FAIL (fatal), warning-only PASS, XSD-only FAIL, INCOMPLETE, CreditNote/CII par 4, har exit code. Kam az kam ek test dikhaye ke official R001 case par rule ki tawaqqo poori ho magar poori file `FAIL` ho (doosre rules ki wajah se), taa-ke dono darje mix na hon.
+3. **Darja 1 ke apne nakami tests (P0-02):** conformance runner ko do jaan boojh kar bigri haalaton par chala kar dikhana ke job fail hota hai: (a) R001 ke `success` case par `PEPPOL-EN16931-UBL` stylesheet ki report hata kar (adapter ke test seam se, engine badle baghair) → adhoora case, fail; (b) ek `warning` tawaqqo wale case par finding ka darja `FATAL` kar ke → ghalat darja, fail. Test seam sirf `#[cfg(test)]`.
 
 Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine jate.
 
@@ -145,7 +155,7 @@ Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine j
 | `checks` | P0-01 | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`, gitleaks |
 | `fetch-smoke` | P0-01 | Sirf `fetch` feature ke saath chhota test binary: Peppol 3.0.22 fetch, phir network ke baghair load. Fail ho to P0-01 ruk kar owner (D-02) |
 | `conformance` | P0-02 | `ispan rules fetch peppol`, official tests pinned commit se, darja 1 |
-| `privacy` | P0-03 | Farzi pehchani values; stdout, stderr, JSON, panic, file naam aur disk mein na milen |
+| `privacy` | P0-03 | Farzi pehchani values aur file ke naam; stdout, stderr, JSON, panic aur disk mein na milen ([roadmap](../roadmap/phase-00-roadmap.md) Test 6) |
 | `coverage` | P0-04a ke baad | Har wazahat ID asal rule set mein; ginti |
 
 Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `production` mein `.github/workflows/` jaye ya nahin, owner Release phase mein tay karein.

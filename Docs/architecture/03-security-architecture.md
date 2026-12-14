@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-02/09/14 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
 
 # Security Architecture (P0)
 
@@ -9,7 +9,7 @@ Document Status: Draft (P0, 2026-12-14; gap-finder P0G-02/09/14 ke baad). Asal f
 | Invoice ka karobari data (naam, pata, VAT ID, IBAN) | CI logs, JSON artifact, file ke naam, parser/XSD ke error, crash report, temp file mein leak | Fail-closed masking, sirf UTF-8, XSD matn kabhi nahin, koi temp copy nahin, panic handling, privacy test |
 | User ki machine | Kharab ya bana hua XML (XXE, bomb, gehri nesting, bara file) | Hamara DOCTYPE check (engine se pehle); depth 256; size cap 20 MiB parhte waqt; folder mein symlink follow nahin |
 | Durust nateeja | Ghalat PASS (engine crash, rules ki jagah kuch aur) | `fail_closed(true)`, adhoori jaanch `INCOMPLETE`, rules ka pinned SHA-256, conformance job |
-| Rules ki supply chain | Badle hue rules download | Engine ke pins akela authority ([02](02-data-model.md#rules-ki-pehchan-p0g-03)), atomic install; hash na mile → exit 5 |
+| Rules ki supply chain | Badle hue rules download | Engine ke pins akela authority ([02](02-data-model.md#rules-ki-pehchan-p0g-03-p0r-03)), aadha pack kabhi `Cached` nahin; hash na mile → exit 5 |
 | Hamari dependencies | Kharab crate, license masla | `Cargo.lock`, `cargo deny` (advisories, licenses), nayi dependency owner se |
 | Repo | Secrets ya asal invoices commit | gitleaks (local aur CI), sirf farzi fixtures |
 
@@ -40,21 +40,32 @@ Engine tak sirf woh document jata hai jo hamare D1–D4 ([04](04-api-contracts.m
 
 | Output | Masked mode mein |
 | --- | --- |
-| Schematron finding ka `message` | Mask set ki values `***` se badli: 3+ characters wali values har jagah (lambi pehle), 1–2 characters wali sirf poore lafz ke taur par (dono taraf harf/number na ho) |
+| Schematron finding ka `message` | Mask set ki values `***` se badli: 3+ characters wali values har jagah (lambi pehle), 1–2 characters wali sirf poore lafz ke taur par (dono taraf harf/number na ho). Har value do shaklon mein dhoondi jati hai: trim ki hui, aur XML whitespace (space, tab, newline) ke silsile ek space mein badal kar, kyunke engine finding ka matn isi tarah normalize karta hai (`normalize_space`, `report.rs` 0.4.0) |
 | Schema (XSD) error | Engine ka matn **kabhi nahin**; sirf hamara template: `Schema error (<kind>) in element <naam>` + line/column |
 | Engine/parser ke errors | Kabhi matn nahin; sirf hamara code aur template |
-| `path` | Mask set ki 3+ character values `***` (agar file ke naam mein IBAN jaisi value ho) |
+| `path` | **Kabhi nahin** (P0R-01). Entry ki pehchan sirf `#n` (input number); neeche "File Ka Naam" |
 | `location` | Engine ka XPath (structure); phir bhi upar wala badlao |
 | Rule ID, severity, BT, stylesheet, verdict, codes, hashes, hamari wazahat | Masked nahin (in mein invoice ki values nahin hotin; badlao se bigarte) |
 
 - Raqam, tareekh aur codes masked nahin (fix ke liye zaroori). `Candidate`.
 - Masking P0-02 se hi har output par (text, JSON, stderr), P0-03 mein nahin; koi unmasked output kisi unit mein nahin.
-- Masking ek saada function hai jo string leta aur string deta; is ke fail hone ka raasta nahin. Set na ban sake (parse fail) to engine chalta hi nahin, is liye "set ke baghair output" ki haalat mumkin nahin.
+- Masking ek saada function hai jo string leta aur string deta; is ke fail hone ka raasta nahin. Set na ban sake (parse fail) to engine chalta hi nahin, is liye engine ka matn "set ke baghair" kabhi nahin dikhta. Jahan matn ko mehfooz banana mumkin na ho (D1–D5, engine errors), sirf hamara template.
+
+### File Ka Naam (P0R-01)
+
+File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho sakti hai (maslan `XX00TEST1234.xml` jaisa IBAN wala naam). D1–D4 par file parse hi nahin hoti, is liye us ke liye mask set nahin banta; aur set ho bhi to 1–2 character values path mein nahin pakri jatin. Is liye fail-closed:
+
+- Masked mode mein `ispan` kisi output (text, JSON, stderr) mein user ka diya ya folder se mila raasta nahin likhta, chahe file sahi ho ya kharab.
+- Har entry ki pehchan `#n`: report ki tarteeb mein 1 se number. Tarteeb pakki hai ([04](04-api-contracts.md#input)): inputs user ki tarteeb mein, folder ki files naam ke bytes ki tarteeb mein. User `#n` ko apni command aur `ls` se mila sakta hai.
+- stdin ka naam `<stdin>` (invoice data nahin) dikhaya ja sakta hai.
+- Asal raasta sirf `--show-values` ke saath (neeche ki shart).
+- `Candidate`: [product design](../prd/00-product-design.md) section 7 "Data Ki Hifazat" logs mein file ka naam dikhane ki ijazat deta hai. Yeh qaida us se sakht hai, is liye owner ka faisla (sawal 7, [Claude ki report](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)). Jawab tak yahi mehfooz default; owner naam dikhana chunein to yeh section aur [02](02-data-model.md) badlenge.
 
 ### `--show-values`
 
-- Masking band, `masked: false`, summary mein "values shown".
-- CLI ijazat tab deti hai jab **stdout aur stderr dono terminal hon aur `CI` env set na ho**; warna run R4 par ruk jata hai (`SHOW_VALUES_NOT_ALLOWED`, exit 2). Is tarah file mein redirect, pipe aur CI mein asal values nahin jatin. `Candidate`, owner tasdeeq (P0G-09).
+- Masking band (values aur file ke raaste dono), `masked: false`, summary mein "values shown".
+- **Maqsad, `Approved`:** values sirf user ki apni marzi se aur sirf local ([product design](../prd/00-product-design.md) section 7); CI aur artifact mein kabhi nahin.
+- **Tareeqa, `Candidate` (owner sawal 1):** CLI ijazat tab deti hai jab **stdout aur stderr dono terminal hon aur `CI` env set na ho**; warna run R4 par ruk jata hai (`SHOW_VALUES_NOT_ALLOWED`, exit 2). Is tarah file mein redirect, pipe aur CI mein asal values nahin jatin. Owner ke jawab tak Codex isay haan na samjhe; flag aur R4 P0-03 mein hain ([roadmap](../roadmap/phase-00-roadmap.md)), tab tak faisla aa jaye.
 - Library (`CheckOptions.show_values`) mein yeh qaida caller ki zimmedari; core khud nahin rokta.
 
 ## Invoice Data Ke Qaiday
@@ -67,7 +78,7 @@ Engine tak sirf woh document jata hai jo hamare D1–D4 ([04](04-api-contracts.m
 
 - Rules sirf `einvoice-validator` ke pinned sources aur SHA-256 se (feature `fetch`); InvoiceSpan apne URL ya hash nahin banata (P0).
 - Cache folder user ka; `ispan` doosri jagah nahin likhta.
-- Ctrl-C ya beech mein fail: engine ka atomic rename, aadha cache nahin (Break-It test).
+- Ctrl-C ya beech mein fail: aadha pack kabhi `Cached` nahin. Lekin engine purana pack do renames se badalta hai, is liye beech mein rukne par pichli haalat `Missing` ho sakti hai (tafseel [04](04-api-contracts.md#rules-fetch), P0R-04).
 
 ## Dependencies Aur CI
 

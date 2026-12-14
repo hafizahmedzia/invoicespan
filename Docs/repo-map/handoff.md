@@ -2,25 +2,25 @@ Document Status: In Use (14 December 2026)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-14, Codex. [P0-00b ki report](../reports/codex-p0-gap-recheck-2026-12-14.md) tayyar hai. Teen Blocker khule hain.
+Aakhri update 2026-12-14, Claude. [P0-00c](../reports/claude-p0-recheck-fixes-2026-12-14.md): P0R-01–07 ka hal docs mein (`0.0.11`). Ab Codex P0-00d.
 
 ## Abhi Kahan Hain
 
-Public Large project, kaam `development` par. Claude ka `ed7a572` merge hua aur tag `0.0.9` GitHub par verify hua. `0.0.10` mein sirf dobara jaanch ki report, status aur handoff hain. Product design Approved, ADR-004 D-01–08 Agreed, P0 ki PRD aur architecture Draft. Code shuru nahi hua.
+Public Large project, kaam `development` par. `0.0.10` (Codex ki dobara jaanch) ke upar Claude ka `0.0.11` (P0R ka hal) `claude/project-thread-mwgmve` par; Codex merge aur tag kare. Product design Approved, ADR-004 D-01–08 Agreed, P0 ki PRD aur architecture Draft. Code shuru nahi hua.
 
 ## Agla Qadam
 
-1. Claude taaza `development` se [P0R-01 se 03](../reports/codex-p0-gap-recheck-2026-12-14.md) band kare. P0R-04 se 06 ka waqt roadmap mein aur P0R-07 ki table ki durusti agle docs round mein rakhe.
-2. Owner ke chhe jawab abhi Pending hain. Kisi tajweez ko owner ka faisla na gina jaye.
-3. Codex durustiyon ka dobara milaan kare. Jab koi Blocker baqi na ho aur owner alag se `P0 Build Approved` kahein, tab P0-01.
+1. Codex `0.0.11` merge aur tag kare, phir [brief](../briefs/codex-p0-build-2026-12-14.md) ke mutabiq P0-00d: sirf P0R-01–07 ke hal aur naye takraao.
+2. Owner ke saat sawal (1–6 purane, 7 file ka naam) Pending hain. Kisi tajweez ko owner ka faisla na gina jaye.
+3. Jab koi Blocker baqi na ho aur owner alag se `P0 Build Approved` kahein, tab P0-01. P0-03 sawal 1 ke jawab ke baad.
 
 ## Faisle Baqi
 
 - Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
 - Peppol 3.1.0: `einvoice-validator` mein `format-integer()`; upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka, jawab ka intezar (ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
-- P0 ka code: "P0 Build Approved" (owner), P0-00b ke baad.
-- Owner ke 6 sawal ([report](../reports/claude-p0-gap-fixes-2026-12-14.md)): `--show-values` ki had, 20 MiB, sirf UTF-8, BR-12 authority, demand test ki tareekhein aur rabta, OpenPeppol se license ki wazahat.
+- P0 ka code: "P0 Build Approved" (owner), P0-00d ke baad.
+- Owner ke 7 sawal ([1–6](../reports/claude-p0-gap-fixes-2026-12-14.md), [7](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)): `--show-values` ki had, 20 MiB (20,971,520 bytes), sirf UTF-8, BR-12 authority, demand test ki tareekhein aur rabta, OpenPeppol se license ki wazahat, masked report mein file ka naam.
 - `production` mein `.github/workflows/` jaye ya nahin (Release phase).
 - OpenPeppol rule files ki license (repo mein LICENSE nahin mili).
 - Console mein `projects/invoicespan.md` banana.
@@ -50,6 +50,7 @@ Public Large project, kaam `development` par. Claude ka `ed7a572` merge hua aur 
 
 ## Ho Chuka
 
+- 2026-12-14, Claude. P0-00c: P0R-01–07 ka hal (architecture 01–05, PRD 02–04, roadmap, brief mein P0-00d, `cli`/`core` AGENTS); file ka naam `#n`, rule test mein takmeel pehle, JSON ka ek jadwal aur `checks`, fetch ki asal haalatein, Candidate labels, P0-02/03 taqseem. Owner sawal 7 naya. Koi code ya engine run nahin.
 - 2026-12-14, Codex. P0-00b mein 18 mein se 11 band, 6 adhoori aur 1 ka hal ghalat mila. 0.0.8 se 0.0.9 ka farq, crate 0.4.0 ka hash aur source, JSON misaalein aur Markdown dekhe. Koi code, engine run, Cargo check, pilot ya bahari rabta nahi hua.
 - 2026-12-14, Claude. P0-00a: 18 findings ka hal (architecture 00–05, PRD 01–04, roadmap, Docs README, Document Status headers, brief mein P0-00b).
 - 2026-12-14, Codex. `0.0.6`, `0.0.7` merge aur tag; P0-00 gap-finder report (`0.0.8`).
@@ -67,4 +68,4 @@ Public Large project, kaam `development` par. Claude ka `ed7a572` merge hua aur 
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
-P0-00b report tayyar, Claude P0R-01 se P0R-03 theek kare
+P0-00c tayyar (`0.0.11`), Codex merge aur tag kare, phir P0-00d dobara jaanch

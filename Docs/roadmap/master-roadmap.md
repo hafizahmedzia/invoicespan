@@ -7,7 +7,7 @@ Document Status: Draft (2026-12-14). Phases ki tarteeb Stage 8 par owner manzoor
 - **Marhala:** Product design `Approved` (2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) Stage 4–8 ke lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
 - **Active phase:** Phase 0, [phase-00-roadmap](phase-00-roadmap.md).
 - **Active brief:** [codex-p0-build-2026-12-14](../briefs/codex-p0-build-2026-12-14.md).
-- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). P0-00 gap-finder ho chuka (`0.0.8`, 18 findings); Claude ka hal (`0.0.9`); ab Codex P0-00b dobara jaanch. Code (P0-01 se) sirf koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
+- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). P0-00 gap-finder (`0.0.8`), Claude ka hal (`0.0.9`), Codex ki dobara jaanch (`0.0.10`, 7 naye findings) aur Claude ka hal (`0.0.11`) ho chuke; ab Codex P0-00d. Code (P0-01 se) sirf koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
 - **Demand test:** hafta 1–2 P0 ke build ke saath chal sakte hain ([PRD](../prd/01-prd.md#demand-test-ka-calendar-p0g-12)); tareekhein owner.
 - **P0 ke baad:** demand test ki shart poori ho to Stage 4–8 (PRD final, lock, architecture lock, roadmap) aur Phase 1.
 

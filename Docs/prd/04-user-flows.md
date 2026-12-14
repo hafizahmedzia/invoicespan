@@ -9,7 +9,7 @@ Har flow product design ke safar (`J`) se. Commands ka contract: [04-api-contrac
 | UF-01 | J4 Pehli dafa | Source se install (P0) → `ispan rules fetch peppol` → download, hash check, cache mein → `ispan rules list` mein `ready` | Haan | PG-05, PG-06 |
 | UF-02 | J1 Rejected invoice | `ispan check invoice.xml --profile peppol` → har finding: rule ID, shiddat, BT field, jagah, wazahat aur fix ka ishara → export theek → dobara PASS | Haan | PG-01, PG-06 |
 | UF-03 | J3 CI | `ispan check samples/ --profile peppol --format json > report.json` → exit code se build pass/fail → report artifact | Haan | PG-02 |
-| UF-04 | J1 Folder | `ispan check invoices/ --profile peppol` → har file ka verdict → aakhir mein ginti aur sab se bura code | Haan | PG-01 |
+| UF-04 | J1 Folder | `ispan check invoices/ --profile peppol` → har file ka verdict, `#n` se (naam ki tarteeb; masked mode mein naam nahin, BR-13 `Candidate`) → aakhir mein ginti aur sab se bura code | Haan | PG-01 |
 | UF-05 | J1 stdin | `cat invoice.xml \| ispan check - --profile peppol` → wahi report, file ka naam `<stdin>` | Haan | PG-01 |
 | UF-06 | J2 Naya version | `--compare` | Nahin (V1) | PG-03 |
 | UF-07 | J5, J7 Support | `--support-report` | Nahin (V1) | PG-04 |

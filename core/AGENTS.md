@@ -27,7 +27,7 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 ## Security
 
 - Invoice sirf memory mein; runtime code mein disk par likhna mana (test se pakra jaye).
-- Har output string masking se guzre; error messages mein invoice ka matn nahin.
+- Har output string masking se guzre; error messages mein invoice ka matn aur user ka file raasta nahin (sirf `#n`).
 - `unwrap`/`expect` sirf tests mein (No Silent Shortcuts).
 
 ## Checks Aur Docs

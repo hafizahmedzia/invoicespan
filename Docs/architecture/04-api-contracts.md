@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API baad ke phase mein, `api/` folder mein.
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API baad ke phase mein, `api/` folder mein.
 
 # CLI Contract (P0)
 
@@ -38,7 +38,7 @@ Har run in marahil se guzarta hai, upar se neeche. **Jis marhale par pehli rukaw
 | R1 | clap argument parse (anjaana flag, flag ki value nahin) | clap error | — | 2 | Ruk. stdout khaali, stderr par clap ka message (JSON bhi nahin) |
 | R2 | `--profile` nahin ya anjaana | `BAD_ARGUMENT` | run_error | 2 | Ruk |
 | R3 | Profile maloom magar unsupported | `NOT_SUPPORTED` | run_error | 4 | Ruk (cache aur files nahin dekhe jaate) |
-| R4 | `--show-values` jab ijazat nahin ([03-security](03-security-architecture.md#--show-values)) | `SHOW_VALUES_NOT_ALLOWED` | run_error | 2 | Ruk |
+| R4 | `--show-values` jab ijazat nahin ([03-security](03-security-architecture.md#--show-values)). P0-03 se; P0-02 mein yeh flag hi nahin, is liye wahan R1 | `SHOW_VALUES_NOT_ALLOWED` | run_error | 2 | Ruk |
 | R5 | Ek hi run mein `-` do dafa | `BAD_ARGUMENT` | run_error | 2 | Ruk |
 | R6 | Rules load: cache folder na bane | `RULES_MISSING` | run_error | 5 | Ruk |
 | R6 | Rules load: pack `Missing` | `RULES_MISSING` | run_error | 5 | Ruk |
@@ -46,7 +46,7 @@ Har run in marahil se guzarta hai, upar se neeche. **Jis marhale par pehli rukaw
 | R6 | Rules load: engine ka version profile se na mile | `RULES_MISMATCH` | run_error | 5 | Ruk |
 | R7 | Inputs jama karna (neeche "Input") | Har input ki apni entry | — | — | Har document par D1–D8 |
 
-Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi code.
+Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi code. Har haalat ka JSON: [02 "Har Haalat Ka JSON"](02-data-model.md#har-haalat-ka-json-p0r-03).
 
 **Document ki satah** (har file/stdin, alag alag; ek ki rukawat doosron ko nahin rokti):
 
@@ -88,31 +88,34 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 - `PATH` file ho to wahi; user ka diya hua symlink follow hota hai (user ki apni marzi).
 - `PATH` folder ho to sirf us folder ki `*.xml` (chhote/bare harf ka farq nahin), andar ke folder nahin, folder ke andar ke symlinks follow nahin. Tarteeb: file naam ke bytes ke hisaab se.
 - Folder parh na sake → folder ki ek entry, `READ_FAILED`. Folder mein koi `.xml` nahin → folder ki ek entry, `EMPTY_INPUT` (exit 2); baqi inputs chalte hain.
-- `-` = stdin, path `<stdin>`, ek run mein ek dafa.
+- `-` = stdin, naam `<stdin>`, ek run mein ek dafa.
+- **Report mein pehchan (P0R-01):** masked mode mein entry ka raasta kahin nahin likha jata; har entry `#n` (1 se, isi tarteeb mein), JSON mein `input`. Asal raasta sirf `--show-values` par ([03](03-security-architecture.md#file-ka-naam-p0r-01)). stderr ke document messages bhi `#n` se.
 - Inputs user ki di hui tarteeb se; ek document ek waqt mein (parallel nahin). Document ke bytes check ke baad chhor diye jate hain; sirf report rehti hai.
 - Had: 20 MiB = 20,971,520 bytes tak theek; 20,971,521 `TOO_LARGE`. Parhte waqt hi had (had + 1 byte tak parh kar ruk), file aur stdin dono par. `Candidate`, owner tasdeeq.
 
 ## `check` Ka Output
 
 - **text:** report stdout par ([05](05-ui-design-system.md)); run_error par stdout khaali aur stderr par `error:` aur `hint:` lines.
-- **json:** R1 ke ilawa har haalat mein stdout par **ek** JSON object ([02-data-model](02-data-model.md#json-report-schema-v0)), aur kuch nahin; stderr khaali (sirf panic ka generic message, neeche).
+- **json:** R1 aur panic ke ilawa har haalat mein stdout par **ek** JSON object, aur kuch nahin; stderr khaali. Har haalat ki shakal sirf [02 "Har Haalat Ka JSON"](02-data-model.md#har-haalat-ka-json-p0r-03) mein; yahan dobara nahin.
 
 ## `rules fetch`
 
 | Haalat | Kya hota hai | Exit |
 | --- | --- | --- |
 | Pack pehle se `Cached` (theek) | Network nahin; "already ready" | 0 |
-| `Missing` ya `Invalid` | Engine ka fetch: `--from-dir` ho to pehle wahan se, phir engine ka pichla download, phir network | 0 kamyab, 5 `FETCH_FAILED` |
+| `Missing` ya `Invalid` | Engine ka fetch, **har source file alag** (engine 0.4.0 `fetch/mod.rs` `obtain`): (1) `--from-dir` mein woh file ho to wahi; us ka hash na mile to fetch **wahin ruk** jata hai, network par nahin jata. (2) Wahan na ho to engine ki pichli mukammal download, hash sahi ho to. (3) Warna network | 0 kamyab, 5 `FETCH_FAILED` |
 | Profile anjaana / unsupported | Kuch nahin | 2 / 4 |
 
-- `--from-dir` sirf **tarjeeh** hai; network band hone ka wada nahin.
-- Kamyabi ka matlab: engine ka install mukammal aur `status` `Cached`. Fetch fail ho to pehle wala `Cached` pack (agar tha) salamat; aadha pack kabhi `Cached` nahin.
+- `--from-dir` sirf **tarjeeh** hai; network band hone ka wada nahin. Adhoora folder akela nakami ki wajah nahin: ghayab files pichli download ya network se aa sakti hain. Adhoora folder, koi pichli download nahin aur network band → 5.
+- Kamyabi ka matlab: engine ka install mukammal aur `status` `Cached`.
+- **Nakami par haalat (P0R-04):** aadha pack kabhi `Cached` nahin. Pichli haalat hamesha nahin rehti: engine `Invalid` pack ko do renames se badalta hai (purana `.old-…` mein, phir naya), is liye beech mein rukne par haalat `Missing` ho sakti hai. Dobara `rules fetch` se `Cached`. `Missing` par nakami → `Missing`.
+- **`check` aur `fetch` alag:** `check` kabhi marammat nahin karta; `Invalid` par R6 `RULES_CORRUPT` 5 aur hint `ispan rules fetch`. Marammat sirf `rules fetch`.
 - Do fetch ek saath: aakhir mein pack `Cached` aur theek; doosra command 0 de ya 5 (`FETCH_FAILED`, "try again"); dono 0 ka wada nahin.
 - Progress stderr par; aakhri line stdout par. P0 mein `--format json` nahin.
 
 ## `rules list`
 
-Har profile ki ek row: id, version, haalat (`ready`, `missing`, `invalid`, `unsupported`), cache folder, aur `ready` par rules ki pehchan. Kabhi network nahin. Exit 0; cache folder tay na ho sake to 5. JSON: [02-data-model](02-data-model.md#rules-list-json).
+Har profile ki ek row: id, version, haalat (`ready`, `missing`, `invalid`, `unsupported`), cache folder, aur `ready` par rules ki pehchan. Kabhi network nahin. Exit 0; cache folder tay na ho sake to 5 (JSON mein `cache_dir: null` aur `run_error`). JSON: [02-data-model](02-data-model.md#rules-list-json).
 
 ## Exit Codes
 
@@ -130,7 +133,7 @@ Har profile ki ek row: id, version, haalat (`ready`, `missing`, `invalid`, `unsu
 ## Panic Aur Crash
 
 - `main` poora kaam `std::panic::catch_unwind` mein chalata hai; panic hook default message chhapne nahin deta.
-- Panic par: stderr par sirf `internal error in ispan <version>; please report` (payload, location, backtrace nahin), stdout par kuch nahin (aadha JSON nahin), exit 3.
+- Panic par: stderr par sirf `internal error in ispan <version>; please report` (payload, location, backtrace nahin), stdout par kuch nahin (aadha JSON nahin, JSON mode mein bhi), exit 3.
 - Release profile `panic = "unwind"` (abort nahin).
 - **Had:** stack overflow, out-of-memory ya signal se process ruk jaye to Rust use pakar nahin sakta; tab exit code OS ka (maslan 134/139), output adhoora ho sakta hai. Yeh kabhi 0 nahin, is liye CI fail hoga. `Pakka` (Rust docs).
 

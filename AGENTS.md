@@ -57,7 +57,7 @@ Database aur mobile layer nahin.
   - `cargo clippy --workspace --all-targets -- -D warnings`
   - `cargo test --workspace`
   - `cargo deny check`
-- **Conformance (CI job, aur engine ya rules badlein to local):** Peppol official unit tests pinned commit se; ghalat PASS 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#ci)).
+- **Conformance (CI job, aur engine ya rules badlein to local):** Peppol official unit tests pinned commit se; ghalat pass, ghalat reject, ghalat darja aur adhoore case 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#testing-ke-do-darje-p0g-01-p0r-02)).
 - **Secrets Scan:** `gitleaks git . --redact` push se pehle (aur CI mein).
 
 ## Environments

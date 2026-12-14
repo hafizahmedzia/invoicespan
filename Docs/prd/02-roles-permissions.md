@@ -1,4 +1,4 @@
-Document Status: Draft (P0 ki had tak, 2026-12-14).
+Document Status: Draft (P0 ki had tak, 2026-12-14; dobara jaanch P0R-05 ke baad).
 
 # Roles Aur Ikhtiyarat
 
@@ -7,9 +7,10 @@ V1 aur P0 mein login, accounts ya server nahin. Role istemal ka tareeqa hai; ikh
 | Role | Kya dekh sakta hai | Kya likh/badal sakta hai | P0 | Label |
 | --- | --- | --- | --- | --- |
 | R1 Developer | Apni invoices ki report; `--show-values` se apni machine par asal values | Apna rules cache (`rules fetch`); kuch aur nahin | Haan | `Approved` |
-| R2 CI | JSON report (masked), exit code | Pipeline artifact; `--show-values` mana | Haan | `Approved` |
+| R2 CI | JSON report (masked), exit code | Pipeline artifact; asal values kabhi nahin | Haan | `Approved` (maqsad: values sirf local, [product design](00-product-design.md) section 7); tareeqa neeche `Candidate` |
 | R3 Support | Sirf redacted report jo R1 bheje | Kuch nahin | Nahin (support report V1) | `Approved` |
 | R4 Maintainer | Repo, CI, official test suites | Rules pack metadata, wazahatein, release (release sirf owner) | Haan (Codex, Claude) | `Approved` |
 
-- 🆕 **`--show-values` ki had:** sirf jab stdout aur stderr dono terminal hon aur `CI` set na ho; warna exit 2 ([03-security](../architecture/03-security-architecture.md#--show-values)). `Candidate`, owner tasdeeq.
+- 🆕 **`--show-values` ki had (tareeqa):** sirf jab stdout aur stderr dono terminal hon aur `CI` set na ho; warna exit 2 ([03-security](../architecture/03-security-architecture.md#--show-values)). `Candidate`, owner sawal 1; jawab tak haan na samjha jaye.
+- 🆕 **File ka naam:** masked mode mein report mein raasta nahin, sirf `#n` ([03-security](../architecture/03-security-architecture.md#file-ka-naam-p0r-01)). `Candidate`, owner sawal 7.
 - `ispan` kabhi invoice kisi network address par nahin bhejta; network sirf `rules fetch` official source se.

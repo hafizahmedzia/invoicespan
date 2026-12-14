@@ -24,7 +24,8 @@ Rust; `clap` (derive). Dev: `assert_cmd`, `predicates`, `tempfile` (sirf tests).
 ## Security
 
 - Panic hook mein payload ya backtrace nahin; sirf generic message aur exit 3.
-- `--show-values` sirf jab stdout aur stderr terminal hon aur `CI` set na ho; warna exit 2.
+- Masked mode mein kisi output mein file ka raasta nahin, sirf `#n` ([03-security](../Docs/architecture/03-security-architecture.md#file-ka-naam-p0r-01); `Candidate`, owner sawal 7).
+- `--show-values` aur R4 sirf P0-03 mein. Shart (stdout aur stderr dono terminal, `CI` set na ho; warna exit 2) `Candidate` hai, owner sawal 1; jawab se pehle P0-03 shuru na ho.
 - Poora kaam `catch_unwind` mein; panic par stdout khaali, exit 3.
 - Koi network call `rules fetch` ke ilawa nahin.
 

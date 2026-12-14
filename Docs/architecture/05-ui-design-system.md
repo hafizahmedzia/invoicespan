@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-16 ke baad).
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 ke baad).
 
 # Output Design (CLI)
 
@@ -7,26 +7,26 @@ V1 aur P0 mein UI screen nahin, is liye Console Design Rules ke Gates (rang, fon
 ## Text Report (PG-01)
 
 ```text
-samples/inv-001.xml  FAIL  (2 fatal, 0 warnings)
+#1  FAIL  (2 fatal, 0 warnings)
   FATAL  PEPPOL-EN16931-R001  BT-23  /Invoice
          Business process (BT-23) is missing
          Why: Peppol needs the process ID to route the invoice.
          Fix: Set cbc:ProfileID to the Peppol BIS Billing 3.0 process ID.
   FATAL  schema  line 12:5  cbc:IssueDate
          Schema error (invalid value) in element cbc:IssueDate (no explanation yet)
-samples/inv-002.xml  PASS
-samples/cn-001.xml   UNSUPPORTED  UBL Credit Note is not supported in this version
+#2  PASS
+#3  UNSUPPORTED  UBL Credit Note is not supported in this version
 
 3 entries: 1 pass, 1 fail, 1 unsupported. 1 of 2 findings explained.
-Profile peppol 3.0.22 · rules sha256 0bec0d84c444 · einvoice-validator 0.4.0 · values masked
+Profile peppol 3.0.22 · rules archive sha256 0bec0d84c444 · einvoice-validator 0.4.0 · values and file names masked
 Exit code 4
 ```
 
 ## Qaiday
 
-- **Pehle nateeja:** har entry ki pehli line: raasta, verdict, ginti ya wajah. Phir findings: fatal pehle, phir warnings; ek darje ke andar engine ki tarteeb.
+- **Pehle nateeja:** har entry ki pehli line: `#n` (masked mode mein raasta kabhi nahin, [03](03-security-architecture.md#file-ka-naam-p0r-01); `--show-values` par `#n` ke baad raasta; stdin `#n <stdin>`), verdict, ginti ya wajah. `INCOMPLETE` par wajah mein na chalne wali jaanch ke naam, maslan `not run: PEPPOL-EN16931-UBL (failed)`. Phir findings: fatal pehle, phir warnings; ek darje ke andar engine ki tarteeb.
 - **Finding ki line:** darja, rule ID (na ho to `schema` ya `(no rule id)`), BT sirf bt-map se (na ho to khaali), location ya `line L:C`. Phir wazahat ki teen lines, ya engine ka masked matn aur `(no explanation yet)`. Andaze ka fix kabhi nahin.
-- **Aakhri teen lines:** (1) ginti aur kitni findings ki wazahat thi, (2) profile, release archive ke digest ke pehle 12 characters, engine version, "values masked" ya "values shown", (3) `Exit code N`.
+- **Aakhri teen lines:** (1) ginti aur kitni findings ki wazahat thi, (2) profile, `rules archive sha256` aur release archive ke digest ke pehle 12 characters, engine version, "values and file names masked" ya "values shown", (3) `Exit code N`.
 - **Zaban:** English, saada.
 - **Rang:** sirf terminal par aur `NO_COLOR`/`--no-color` na ho: `FAIL`/`FATAL` laal, `WARN` peela, `PASS` hara, `INCOMPLETE`/`UNSUPPORTED`/`INPUT_ERROR` magenta. Rang ke baghair bhi har cheez lafz se samajh aaye.
 - **Chaurai:** lines wrap nahin; indent 2 aur 9 spaces.
