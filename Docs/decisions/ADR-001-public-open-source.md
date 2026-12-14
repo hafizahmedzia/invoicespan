@@ -1,7 +1,7 @@
 # ADR-001: Public Open-Source Repo
 
 - **Date:** 2026-12-14
-- **Status:** Accepted (owner, 2026-12-14). Web checker aur API server ka license Pending (research ke baad).
+- **Status:** Accepted (owner, 2026-12-14). Web checker aur API server ka license Pending (research ke baad). "Rules pack Apache-2.0" ko [ADR-003](ADR-003-v1-hadein.md) wazeh karta hai: sirf hamari apni files; bahar ke rules apni license par.
 
 ## Context
 

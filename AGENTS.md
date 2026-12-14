@@ -44,7 +44,9 @@ Database aur mobile layer nahin.
 - Secrets code, docs ya commits mein kabhi nahin. Har credential ki asal value sirf Infisical mein; Dokploy mein sirf aam settings aur `${{vault...}}` references (Console `skills/docker-setup`).
 - Database aur app ke ports public nahin; bahar se raasta Cloudflare Tunnel ya Access se.
 - Repo public hai: asal invoices, asal logon ya companies ka data, IBAN, VAT IDs ya customer files repo, tests, docs, issues aur reports mein kabhi nahin. Tests sirf banaye hue ya official sample invoices se.
-- Rules pack mein bahar se aaye rules (Schematron waghera) sirf unke license ki tasdeeq ke baad, source aur version ke saath.
+- Rules pack mein bahar se aaye rules (Schematron waghera) sirf unke license ki tasdeeq ke baad, source aur version ke saath. Har cheez apni license par; binary mein bahar ke rules Pending ([ADR-003](Docs/decisions/ADR-003-v1-hadein.md)).
+- User ko Java kabhi ship nahin; jo profile engine ke paimane poore na kare woh `UNSUPPORTED`. CLI invoice kisi hosted service ko khud nahin bhejega.
+- Invoice data: default report mein hassas values masked, koi temp copy disk par nahin, logs aur crash reports mein invoice ka matn nahin (ADR-003).
 
 ## Commands
 
