@@ -1,0 +1,59 @@
+# Brief: InvoiceSpan Phase 0 (P0) Build
+
+- **Kis Ke Liye:** Codex
+- **Date:** 2026-12-14
+- **Likha:** Claude
+- **Branch:** `development` (seedha). Claude ke docs `claude/project-thread-mwgmve` se aate hain; Codex unhein `development` mein merge aur tag karta hai.
+- **Shuru ki shart:** owner ne product design aur P0 manzoor kiye (2026-12-14). Code tab shuru karo jab owner [ADR-004](../decisions/ADR-004-p0-prototype.md) ke D-01–D-08 par haan kahein ("P0 Architecture Agreed"). Tab tak sirf P0-00.
+
+## Parhai (is tarteeb se)
+
+1. Root `AGENTS.md`, `Docs/repo-map/handoff.md`.
+2. [phase-00-roadmap](../roadmap/phase-00-roadmap.md): units, tests, Break-It list. **Yeh tumhari asal checklist hai.**
+3. [ADR-004](../decisions/ADR-004-p0-prototype.md), [ADR-003](../decisions/ADR-003-v1-hadein.md).
+4. Architecture: [01](../architecture/01-system-architecture.md), [02](../architecture/02-data-model.md), [03](../architecture/03-security-architecture.md), [04](../architecture/04-api-contracts.md), [05](../architecture/05-ui-design-system.md), [00](../architecture/00-version-lock-matrix.md).
+5. PRD: [03-business-rules](../prd/03-business-rules-state-machines.md), [04-user-flows](../prd/04-user-flows.md).
+6. Layer rules: `core/AGENTS.md`, `cli/AGENTS.md`, `rules-pack/AGENTS.md`.
+7. `einvoice-validator` 0.4.0 ki docs (docs.rs) aur source: `Validator`, `ValidateOptions::fail_closed`, `Report` (`stylesheets`, `is_complete`, `schema_errors`), `Error` variants, `RuleSetCache`, `fetched_rule_set`, fetch feature.
+
+## Kaam
+
+Units P0-00 se P0-05, roadmap ki tarteeb se. Har unit ke baad:
+
+1. Quality gates: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`.
+2. `gitleaks git . --redact`.
+3. Commit: `<type>: <wazahat> (vX.Y.Z)`, phir annotated tag `X.Y.Z` (bina `v`), phir `git push --follow-tags origin development`.
+
+| Unit | Commit type | Tag |
+| --- | --- | --- |
+| P0-00 gap-finder report | `docs` | `0.0.7` |
+| P0-01 workspace aur CI | `chore` | `0.0.8` |
+| P0-02 engine, check, rules, exit codes | `feat` | `0.0.9` |
+| P0-03 masking aur privacy | `feat` | `0.0.10` |
+| P0-04 wazahat loader | `feat` | `0.0.11` |
+| P0-05 CI misaal, README, audit | `docs` ya `chore` | `0.0.12` |
+
+Agar Claude ka koi docs commit beech mein aaye to woh agla number le leta hai; tag hamesha agla khaali number, purana tag kabhi move nahin.
+
+## Pakke Faisle (badalne se pehle Claude/owner)
+
+- Exit codes 0–5 aur batch 5 > 4 > 3 > 2 > 1 > 0; jo jaanch mukammal na ho woh kabhi PASS nahin.
+- `ValidateOptions::fail_closed(true)`; `Report::is_complete()` false → `INCOMPLETE`.
+- Java nahin, invoice ka network par jaana nahin, disk par copy nahin, logs/panic mein invoice data nahin.
+- `einvoice-validator = "=0.4.0"`, `default-features = false, features = ["fetch"]`. Agar `fetch` bina `cen-ubl` ke Peppol load na kare to ruko aur report mein likho (owner ka faisla, EUPL), khud feature mat jorna.
+- Dependencies sirf D-03 ki list; aur koi chahiye to report mein wajah ke saath, pehle owner.
+- OpenPeppol ki files repo mein commit nahin; conformance job download kare. Fixtures sirf farzi data.
+
+## Claude Se Kya Aayega
+
+P0-04a: `rules-pack/explanations/peppol-3.0.22.toml` aur `bt-map/peppol-3.0.22.toml` (~20 rules). P0-04 ka format pehle bana lo; tab tak ek do misaal wali rows se test karo, phir Claude ki file aane par test dobara. Kaunse 20 rules: demand test hafta 1–2 ke nateeje se; tab tak Claude engine test ke mutation run mein sab se zyada aane wale fatal rules lega.
+
+## Report Aur Handoff
+
+- Har unit ki report ek file mein jorte jao: `Docs/reports/codex-p0-build-<YYYY-MM-DD>.md` (Roman Urdu: kya bana, kaunse checks chale aur nateeja, Break-It tests ki list, kya `Pending`, risks). P0-00 ki alag: `Docs/reports/codex-p0-gap-finder-<YYYY-MM-DD>.md`.
+- Har unit ke baad `Docs/repo-map/status.md` aur `handoff.md` ki "Aakhri update". Aakhri line agla agent, maslan "P0-04 format tayyar, Claude P0-04a likhe".
+- Docs ka matn (PRD, architecture) ghalat lage to khud mat badlo; report mein finding aur Claude theek karega. Sirf woh doc badlo jo layer AGENTS.md usi commit mein kehta hai (maslan naya flag → `04-api-contracts.md`).
+
+## Owner Ko Pehle Batana
+
+Production, release, crates.io publish, koi public post ya nayi dependency: sirf owner ki manzoori se. P0 mein inmein se kuch nahin.

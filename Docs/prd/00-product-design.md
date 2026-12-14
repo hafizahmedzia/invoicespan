@@ -1,4 +1,4 @@
-Document Status: Draft. Research, owner ke 10 jawab aur Codex `gap-finder quick` (2026-12-14) ki 10 kamiyon ke hal shamil; ab owner ka "Product Design Approved" baqi.
+Document Status: Approved (owner: "Product Design Approved", 2026-12-14). Ab sirf record; aage ka sach PRD `01`–`05`.
 
 # InvoiceSpan — Product Design
 
@@ -249,7 +249,7 @@ Hafta 1–2 bina code (baat cheet aur haath se banayi namoona report); hafta 3�
 
 ### Demand Prototype (P0)
 
-`Owner se tasdeeq`: prototype ki manzoori aur Phase 1 ki manzoori alag. Yeh Console lifecycle (PRD, architecture, roadmap) se pehle code hai, is liye owner ki alag ijazat.
+`Pakka` (owner ne P0 manzoor kiya, 2026-12-14; [ADR-004](../decisions/ADR-004-p0-prototype.md)). Prototype ki manzoori aur Phase 1 ki manzoori alag. Yeh Console lifecycle (PRD, architecture, roadmap) se pehle code hai, is liye owner ki alag ijazat.
 
 - **Scope:** `ispan check` sirf Peppol 3.0.22 UBL Invoice; text aur JSON report; exit codes 0–5; masked values; hafta 1–2 mein sab se zyada aane wale taqreeban 20 fatal rules ki wazahat; ek CI misaal (GitHub Actions).
 - **Nahin:** compare, XRechnung, CII, web, hosted API.

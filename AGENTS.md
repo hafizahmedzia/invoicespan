@@ -37,7 +37,8 @@ Database aur mobile layer nahin.
 - **Choices:** Core, CLI aur API server Rust mein (server Axum); web checker Astro, Cloudflare Pages par. Tafseel aur versions Stage 7 par `Docs/architecture/` aur ADR mein.
 - **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
 - **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
-- **Engineering Rules:** Pending. Owner ki manzoori ke baad "Locked (Console <tag>)" likha jayega.
+- **Engineering Rules:** `Candidate`: "Locked (Console 0.2.11)", CLI par login, API, database, files, email aur mobile ke hisse `Not applicable` ([ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). Owner ki haan ke baad pakka.
+- **P0 Dhancha:** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)).
 
 ## Architecture Boundaries
 
@@ -50,8 +51,13 @@ Database aur mobile layer nahin.
 
 ## Commands
 
-- **Run Locally:** Pending (Stage 7).
-- **Checks:** Pending (Stage 7; har layer ke format, lint, type check, test aur build commands).
+- **Run Locally:** `cargo run -p invoicespan -- rules fetch peppol`, phir `cargo run -p invoicespan -- check <file.xml> --profile peppol`.
+- **Checks (Quality Gates, har commit se pehle):**
+  - `cargo fmt --all --check`
+  - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo test --workspace`
+  - `cargo deny check`
+- **Conformance (CI job, aur engine ya rules badlein to local):** Peppol official unit tests pinned commit se; ghalat PASS 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#ci)).
 - **Secrets Scan:** `gitleaks git . --redact` push se pehle (aur CI mein).
 
 ## Environments

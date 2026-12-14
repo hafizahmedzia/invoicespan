@@ -2,28 +2,33 @@ Document Status: Draft
 
 # InvoiceSpan
 
-Aakhri update 2026-12-14, Claude: Codex `gap-finder quick` ki 10 kamiyan product design, ADR-003 aur engine test report mein hal, `0.0.5`, branch `claude/project-thread-mwgmve` par. Codex merge kare aur tag `0.0.5` lagaye.
+Aakhri update 2026-12-14, Claude: owner ki manzoori darj; P0 ka PRD (01–05), architecture (00–05), ADR-004, layer AGENTS.md, roadmap aur Codex ki build brief likhi, `0.0.6`, branch `claude/project-thread-mwgmve` par. Codex merge kare aur tag `0.0.6` lagaye. Owner D-01–D-08 par haan kahein to Codex [brief](../briefs/codex-p0-build-2026-12-14.md) se P0-00 shuru kare.
 
 ## Abhi Kahan Hain
 
-[InvoiceSpan](https://github.com/hafizahmedzia/invoicespan) public Large project hai. Kaam `development` par hai; `0.0.4` tak `development` mein merge aur tag; `0.0.5` abhi `claude/project-thread-mwgmve` par. Kickoff skeleton mukammal: root [AGENTS.md](../../AGENTS.md) bhara hua, Apache-2.0 `LICENSE`, [ADR-001](../decisions/ADR-001-public-open-source.md), aur paanch layers ke folder (`core/`, `cli/`, `rules-pack/`, `web/`, `server/`) khaali `AGENTS.md` ke saath. Baqi skeleton files khaali hain. [Product design](../prd/00-product-design.md) Draft hai aur poora likha gaya: research, owner ke 10 jawab, [ADR-002](../decisions/ADR-002-engine-slot.md) (engine slot), [ADR-003](../decisions/ADR-003-v1-hadein.md) (unsupported, exit codes, data, licenses), [engine test](../reports/engine-test-2026-12-14.md), support table, roles, safar J1–J8, V1, prototype aur kamyabi. Marhala: Stage 3, approval se pehle.
+[InvoiceSpan](https://github.com/hafizahmedzia/invoicespan) public Large project hai. Kaam `development` par; `0.0.5` tak merge aur tag; `0.0.6` `claude/project-thread-mwgmve` par. [Product design](../prd/00-product-design.md) `Approved` (owner, 2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)): PRD aur architecture P0 ki had tak `Draft`, [phase-00 roadmap](../roadmap/phase-00-roadmap.md) `In Use`. Code abhi nahin.
 
 ## Agla Qadam
 
-Owner [product design](../prd/00-product-design.md) parh kar "Product Design Approved" kahein, ya ADR-003 ke defaults (UNSUPPORTED, exit codes, masking) badlein. Saath hi demand prototype (P0) ki alag manzoori aur upstream `einvoice-validator` issue post karne ki ijazat ka faisla.
+1. Codex `0.0.6` merge aur tag kare.
+2. Owner ADR-004 ke D-01–D-08 par haan kahein ("P0 Architecture Agreed") ya badlein.
+3. Codex [brief](../briefs/codex-p0-build-2026-12-14.md): P0-00 gap-finder `phase`, phir P0-01 se.
 
 ## Faisle Baqi
 
 - Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
 - Peppol 3.1.0: `einvoice-validator` mein `format-integer()` (upstream issue owner ki ijazat se, ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
-- Demand prototype (P0) banane ki manzoori.
+- P0 ke technical faisle D-01–D-08 ([ADR-004](../decisions/ADR-004-p0-prototype.md)): owner ki haan.
+- CI mein `--show-values` rokna (`Candidate`).
+- `production` mein `.github/workflows/` jaye ya nahin (Release phase).
 - OpenPeppol rule files ki license (repo mein LICENSE nahin mili).
-- Engineering Rules ki manzoori (Stage 7).
+- Engineering Rules "Locked (Console 0.2.11)" (D-08, `Candidate`).
 - Console mein `projects/invoicespan.md` banana.
 
 ## Tay Ho Chuka
 
+- 2026-12-14, owner. "Product Design Approved" aur demand prototype (P0) banane ki ijazat ("Dono approved"). ADR-003 ke defaults (UNSUPPORTED, exit codes 0–5, masking) isi ke saath manzoor.
 - 2026-12-14, owner. Product design ke sawal 1–9 manzoor: pehla user German ERP/billing developers; V1 English, German baad mein; sirf fix ka ishara; invoices kabhi save nahin; pehle 30 din ka demand test; sirf muft services aur apna server; issues shuru se, PRs Phase 1 ke baad; risk Medium; doosre mulk baad mein.
 - 2026-12-14, owner. Engine: core mein slot, V1 mein `einvoice-validator`, Java sirf testing aur zaroorat par fallback, apna engine baad mein ([ADR-002](../decisions/ADR-002-engine-slot.md)).
 
@@ -36,14 +41,16 @@ Owner [product design](../prd/00-product-design.md) parh kar "Product Design App
 
 ## Kaam Baqi
 
-- Owner "Product Design Approved".
-- Gap-finder ke baqi hisse: GF-07 compare ke option naam aur CI policy (Stage 7, `architect`, Codex); GF-08 install channels pakke (Roadmap); GF-09 prototype ki manzoori (owner); GF-10 wazahat wale fatal rules ki ginti (Stage 7; matn Claude, jorna Codex).
+- P0-04a: ~20 fatal rules ki wazahat aur BT map (Claude), Codex ke P0-04 format ke baad.
+- Gap-finder ke baqi hisse: GF-07 compare ke option naam aur CI policy (Stage 7, `architect`, Codex); GF-08 install channels pakke (Roadmap); GF-10 wazahat wale fatal rules ki ginti (Stage 7; matn Claude, jorna Codex).
 - Release se pehle privacy test aur license review (public binary mein kya jaye).
 - Poori research reports repo se bahar rahein; sirf tasdeeq shuda nateeje aur sources product design mein.
 - Pehli dafa `production` ke liye kaam ya prompt banate waqt "production mein docs nahin" wala qaida us mein likhna aur bheji jaane wali files ki list owner se manzoor karwana.
 
 ## Ho Chuka
 
+- 2026-12-14, Claude. Product design `Approved` darj; PRD 01–05 aur architecture 00–05 (P0 ki had tak), ADR-004, core/cli/rules-pack AGENTS.md, root AGENTS.md ke commands, master aur phase-00 roadmap, Docs README, repo-map aur Codex ki P0 build brief.
+- 2026-12-14, Codex. `0.0.5` merge aur tag.
 - 2026-12-14, Claude. Gap-finder GF-01 se GF-10: support table, engine ke paimane, engine test report, ADR-003 (Java ship nahin, `UNSUPPORTED`, exit codes 0–5, data masking, licenses alag), compare qaida, J6–J8 aur R4, demand prototype, wazahat coverage; ADR-001/002 status notes aur AGENTS.md boundaries.
 - 2026-12-14, Codex. `0.0.2`–`0.0.4` merge aur tags; product design par `gap-finder quick` (10 kamiyan).
 
