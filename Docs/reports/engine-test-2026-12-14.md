@@ -1,3 +1,5 @@
+Document Status: Locked (record, 2026-12-14). Yeh `einvoice-validator` main (2026-12-05) par tha, published 0.4.0 par nahin; published package ka saboot P0-02 `conformance` (P0G-06).
+
 # Engine Test: einvoice-validator Bamuqabla Saxon-HE
 
 - **Date:** 2026-12-14

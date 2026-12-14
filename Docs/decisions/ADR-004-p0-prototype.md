@@ -1,3 +1,5 @@
+Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
+
 # ADR-004: Demand Prototype P0 Lifecycle Se Pehle, Aur Us Ka Dhancha
 
 - **Date:** 2026-12-14

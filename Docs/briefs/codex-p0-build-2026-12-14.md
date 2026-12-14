@@ -1,3 +1,5 @@
+Document Status: In Use (2026-12-14; P0-00 ke baad dobara-jaanch ke liye update)
+
 # Brief: InvoiceSpan Phase 0 (P0) Build
 
 - **Kis Ke Liye:** Codex
@@ -5,26 +7,14 @@
 - **Likha:** Claude
 - **Branch:** `development` (seedha). Claude ke docs `claude/project-thread-mwgmve` se aate hain; Codex unhein `development` mein merge aur tag karta hai.
 - **Manzooriyan:** product design aur P0 (owner, 2026-12-14); [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–D-08 "P0 Architecture Agreed" (owner, 2026-12-14).
-- **Abhi sirf P0-00 (owner, 2026-12-14):** is session mein koi code nahin. P0-00 ki report likho aur ruko. P0-01 se code tab shuru hoga jab report ke Blockers Claude theek kar de aur owner alag se code ki haan de.
+- **Abhi sirf P0-00b (owner, 2026-12-14):** koi code nahin. P0-00 ho chuka (`0.0.8`); Claude ne 18 findings ka hal kiya (`0.0.9`). Ab tum dobara jaanch karo (neeche). P0-01 se code tab jab P0-00b mein koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
 
-## P0-00: Poore Docs Par Gap Finder
+## P0-00b: Dobara Jaanch
 
-Console `skills/gap-finder`: modes `architecture` aur `phase` ek hi report mein, aur PRD ka silsila (mode `prd` ka woh hissa; design canvas ka hissa CLI par laagu nahin). Docs Claude ne likhe, is liye jaanch tum karo.
-
-**Kya parhna hai (sab):** `Docs/prd/00-product-design.md`, ADR-001 se ADR-004 aur `Docs/decisions/README.md`, `Docs/prd/01`–`05`, `Docs/architecture/00`–`05`, `Docs/roadmap/master-roadmap.md` aur `phase-00-roadmap.md`, yeh brief, root `AGENTS.md`, `core/`, `cli/`, `rules-pack/` ke `AGENTS.md`, `Docs/repo-map/` (status, source of truth, handoff), aur `Docs/reports/engine-test-2026-12-14.md`.
-
-**Kya dhoondhna hai:**
-1. **Takraao:** do files ek cheez alag batayen (exit codes, verdicts, flags, masking fields, versions, tags, kaun kya karega, labels `Approved`/`Candidate`).
-2. **Chhooti cheez:** product design ka koi faisla, safar (J), "agar aisa ho to" ya qaida jo PRD, architecture ya roadmap mein kahin nahin pohancha; ya P0 ke scope ki cheez jis ka unit ya test nahin.
-3. **Toote silsile:** J → UF → PG; BR → architecture → test; har exit code aur har Break-It case ka test; har error code (`02-data-model`) ka kahin istemal.
-4. **Engine ki haqeeqat:** architecture mein `einvoice-validator` 0.4.0 ke jo naam aur rawayye likhe (`fail_closed`, `Report::is_complete`, `Error` variants, `RuleSetCache`, `fetch` bina `cen-ubl`) woh crate ki asal docs/source se milao. Agar `fetch` bina `cen-ubl` Peppol load nahin karta to Blocker.
-5. **Codex ke liye kami:** koi cheez jo code likhte waqt andaza lagwaye (naam, shakal, hadd), ya do tareeqon se samjhi ja sake.
-6. **Console qaiday:** Large Project Rules, Engineering Rules (Locked 0.2.11), Document Status, ADR append-only, production mein docs nahin, versioning.
-7. **Over-engineering:** P0 ke liye zaroorat se zyada cheez.
-
-**Report:** `Docs/reports/codex-p0-gap-finder-<YYYY-MM-DD>.md`, findings `P0G-01`… har ek: darja (Blocker / Important / Minor), file aur jagah, kya ghalat, saboot, tajweez, aur kaun theek kare (Claude docs, owner faisla). Aakhir mein owner ke liye Roman Urdu khulasa: code shuru karne ke liye tayyar ya nahin.
-
-**Commit:** sirf report, `status.md` aur `handoff.md` (aakhri line: "P0-00 report tayyar, Claude Blockers theek kare"). `docs: P0 docs par gap-finder report (v0.0.8)`, tag `0.0.8`. Docs khud theek mat karo.
+- **Parho:** apni report `Docs/reports/codex-p0-gap-finder-2026-12-14.md`, Claude ka jawab `Docs/reports/claude-p0-gap-fixes-2026-12-14.md` (har P0G ka hal aur file), aur `git diff 0.0.8 0.0.9`.
+- **Jaancho:** har P0G-01–18 ka hal kaafi hai ya nahin (band / adhoora / ghalat); hal se koi naya takraao to nahin bana (khaas kar `04-api-contracts` ka "Nateeja Ka Silsila", `02-data-model` ka JSON, `03-security` ka masking, `phase-00-roadmap`); engine ke naam aur rawayye crate 0.4.0 ke source se dobara milao (load steps, takmeel, error mapping).
+- **Owner ke sawal** (Claude ki report ka aakhri hissa) ka jawab nahin dena; agar kisi sawal ka jawab code shuru karne ko rokta ho to Blocker likho.
+- **Report:** `Docs/reports/codex-p0-gap-recheck-<YYYY-MM-DD>.md` (har P0G ki ek line + naye findings `P0R-01`…, owner ke liye Roman Urdu khulasa). Sirf report, `status.md`, `handoff.md`; docs khud mat badlo. Commit `docs: P0 gap-finder ki dobara jaanch (v0.0.X)`, agla khaali tag.
 
 ## Parhai (is tarteeb se)
 
@@ -38,7 +28,7 @@ Console `skills/gap-finder`: modes `architecture` aur `phase` ek hi report mein,
 
 ## Kaam
 
-Owner ki code wali haan ke baad units P0-01 se P0-05, roadmap ki tarteeb se. Har unit ke baad:
+Owner ki "P0 Build Approved" ke baad units P0-01 se P0-05, [roadmap](../roadmap/phase-00-roadmap.md) ki tarteeb aur tests ke saath (P0-04a Claude). Har unit ke baad:
 
 1. Quality gates: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`.
 2. `gitleaks git . --redact`.
@@ -46,7 +36,8 @@ Owner ki code wali haan ke baad units P0-01 se P0-05, roadmap ki tarteeb se. Har
 
 | Unit | Commit type | Tag |
 | --- | --- | --- |
-| P0-00 gap-finder report | `docs` | `0.0.8` |
+| P0-00 gap-finder report | `docs` | `0.0.8` (ho chuka) |
+| P0-00b dobara jaanch | `docs` | agla khaali |
 | P0-01 workspace aur CI | `chore` | agla khaali |
 | P0-02 engine, check, rules, exit codes | `feat` | agla khaali |
 | P0-03 masking aur privacy | `feat` | agla khaali |
@@ -58,7 +49,8 @@ P0-00 ke baad Claude ke fixes bhi tag lenge, is liye har unit ka tag us waqt ka 
 ## Pakke Faisle (badalne se pehle Claude/owner)
 
 - Exit codes 0–5 aur batch 5 > 4 > 3 > 2 > 1 > 0; jo jaanch mukammal na ho woh kabhi PASS nahin.
-- `ValidateOptions::fail_closed(true)`; `Report::is_complete()` false → `INCOMPLETE`.
+- `ValidateOptions::fail_closed(true)`; takmeel ka check [01](../architecture/01-system-architecture.md#einvoice-validator-adapter) ke mutabiq (sirf `is_complete()` kaafi nahin).
+- Nateeja ka silsila, JSON aur masking: `04`, `02`, `03` architecture; masking P0-02 se hi.
 - Java nahin, invoice ka network par jaana nahin, disk par copy nahin, logs/panic mein invoice data nahin.
 - `einvoice-validator = "=0.4.0"`, `default-features = false, features = ["fetch"]`. Agar `fetch` bina `cen-ubl` ke Peppol load na kare to ruko aur report mein likho (owner ka faisla, EUPL), khud feature mat jorna.
 - Dependencies sirf D-03 ki list; aur koi chahiye to report mein wajah ke saath, pehle owner.

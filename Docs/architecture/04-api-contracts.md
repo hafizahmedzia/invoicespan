@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` library ka contract hai. Hosted API baad ke phase mein, `api/` folder mein.
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API baad ke phase mein, `api/` folder mein.
 
 # CLI Contract (P0)
 
@@ -6,80 +6,151 @@ Document Status: Draft (P0, 2026-12-14). V1 mein network API nahin; yeh `ispan` 
 
 ```text
 ispan check <PATH>... --profile <ID[@VERSION]> [--format text|json] [--show-values] [--no-color]
-ispan rules fetch <ID> [--from-dir <DIR>]
+ispan rules fetch <ID[@VERSION]> [--from-dir <DIR>]
 ispan rules list [--format text|json]
 ispan --version
 ispan --help
 ```
 
-| Command | Kaam | Network |
-| --- | --- | --- |
-| `check` | Har `PATH` (file, folder ki `*.xml`, ya `-` stdin) check; report stdout par | Kabhi nahin |
-| `rules fetch peppol` | Profile ke rules download, hash check, cache mein | Haan (ya `--from-dir`) |
-| `rules list` | Har profile: version, cache ki haalat (`ready`/`missing`), cache ka folder | Nahin |
-| `--version` | `ispan <ver> (einvoice-validator <ver>)` | Nahin |
-
 - `--profile`: `peppol` (= default version 3.0.22) ya `peppol@3.0.22`. Lazmi (D-04).
-- `--format`: default `text`. JSON hamesha stdout par aur sirf JSON (koi aur line nahin).
-- `--no-color`, aur `NO_COLOR` env ya stdout terminal na ho to rang nahin.
-- Env: `ISPAN_RULES_DIR` (cache folder), `CI` (`--show-values` rok), `NO_COLOR`.
-- Ek se zyada `PATH` aur folder mila sakte hain; tarteeb user ki di hui, folder ke andar naam ke hisaab se.
+- `--format`: default `text`.
+- Rang tab band: `--no-color`, `NO_COLOR` env, ya stdout terminal na ho.
+- Env: `ISPAN_RULES_DIR` (cache folder), `CI`, `NO_COLOR`.
+
+## Profiles Ki Teen Qismein (P0)
+
+`rules-pack/profiles.toml` ([02-data-model](02-data-model.md#rules-packprofilestoml)) teen qism batata hai:
+
+| Qism | Misaal | Nateeja |
+| --- | --- | --- |
+| Supported | `peppol`, `peppol@3.0.22` | Check chalta hai |
+| Maloom, unsupported | `peppol@3.1.0`, `xrechnung`, `xrechnung@3.0.2`, `en16931` | Run ruk jata hai, `NOT_SUPPORTED`, exit 4, wajah ke saath |
+| Anjaana | `xyz`, `peppol@9.9`, `--profile` nahin | Run ruk jata hai, `BAD_ARGUMENT`, exit 2, supported list ke saath |
+
+## Nateeja Ka Silsila (exit code kaise tay hota hai)
+
+Har run in marahil se guzarta hai, upar se neeche. **Jis marhale par pehli rukawat aaye wahi nateeja**; is liye ek hi input ka hamesha ek hi code.
+
+**Run ki satah** (ek dafa):
+
+| # | Marhala | Rukawat | Code | Exit | Aage |
+| --- | --- | --- | --- | --- | --- |
+| R1 | clap argument parse (anjaana flag, flag ki value nahin) | clap error | — | 2 | Ruk. stdout khaali, stderr par clap ka message (JSON bhi nahin) |
+| R2 | `--profile` nahin ya anjaana | `BAD_ARGUMENT` | run_error | 2 | Ruk |
+| R3 | Profile maloom magar unsupported | `NOT_SUPPORTED` | run_error | 4 | Ruk (cache aur files nahin dekhe jaate) |
+| R4 | `--show-values` jab ijazat nahin ([03-security](03-security-architecture.md#--show-values)) | `SHOW_VALUES_NOT_ALLOWED` | run_error | 2 | Ruk |
+| R5 | Ek hi run mein `-` do dafa | `BAD_ARGUMENT` | run_error | 2 | Ruk |
+| R6 | Rules load: cache folder na bane | `RULES_MISSING` | run_error | 5 | Ruk |
+| R6 | Rules load: pack `Missing` | `RULES_MISSING` | run_error | 5 | Ruk |
+| R6 | Rules load: pack `Invalid` (kharab file, hash na mile) | `RULES_CORRUPT` | run_error | 5 | Ruk |
+| R6 | Rules load: engine ka version profile se na mile | `RULES_MISMATCH` | run_error | 5 | Ruk |
+| R7 | Inputs jama karna (neeche "Input") | Har input ki apni entry | — | — | Har document par D1–D8 |
+
+Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi code.
+
+**Document ki satah** (har file/stdin, alag alag; ek ki rukawat doosron ko nahin rokti):
+
+| # | Marhala | Rukawat | Verdict | Code | Exit |
+| --- | --- | --- | --- | --- | --- |
+| D1 | Parhna (had ke saath, neeche) | Parh na saka, mit gayi | `INPUT_ERROR` | `READ_FAILED` | 2 |
+| D1 | | 20 MiB se zyada | `INPUT_ERROR` | `TOO_LARGE` | 2 |
+| D2 | Encoding: sirf UTF-8 (BOM theek; XML declaration mein encoding na ho ya `UTF-8`) | UTF-16, doosri encoding, ghalat UTF-8 bytes | `INPUT_ERROR` | `UNSUPPORTED_ENCODING` | 2 |
+| D3 | DOCTYPE | Document mein `<!DOCTYPE` | `INPUT_ERROR` | `DOCTYPE_NOT_ALLOWED` | 2 |
+| D4 | XML parse (roxmltree, depth 256) | Kharab XML | `INPUT_ERROR` | `NOT_XML` | 2 |
+| D4 | | Depth 257 ya zyada | `INPUT_ERROR` | `TOO_DEEP` | 2 |
+| D5 | Root element aur namespace | UBL `CreditNote`, CII, ya koi aur root/namespace | `UNSUPPORTED` | `NOT_SUPPORTED` | 4 |
+| D6 | Engine validate | Engine ka error ([01](01-system-architecture.md#engine-errors)) | `INCOMPLETE` (ya mapping ke mutabiq `INPUT_ERROR`) | `ENGINE_FAILED` / `NOT_XML` / `TOO_DEEP` | 3 / 2 |
+| D7 | Mukammal jaanch | Koi stylesheet ya schema check na chala/fail | `INCOMPLETE` | `INCOMPLETE` | 3 |
+| D8 | Findings | Fatal ya schema error | `FAIL` | — | 1 |
+| D8 | | Koi fatal nahin (warnings ho sakti hain) | `PASS` | — | 0 |
+
+- D1–D5 hamara code engine se pehle karta hai, is liye DOCTYPE, encoding aur depth ka nateeja engine par munhasir nahin. Engine phir bhi inhein de (naya rawayya) to D6 ki mapping.
+- D7 mein findings phir bhi report mein; verdict `INCOMPLETE` (BR-01).
+
+**Run ka exit:** run ruka to us ka code; warna sab documents ka sab se bura code, 5 > 4 > 3 > 2 > 1 > 0. Kam az kam ek entry na ho (maslan sirf khaali folder) to bhi entry `EMPTY_INPUT` ki wajah se 2.
+
+**Misalein (P0G-04 ke cases):**
+
+| Input | Nateeja |
+| --- | --- |
+| `--profile` nahin | R2, exit 2 |
+| `--profile xyz` | R2, exit 2 |
+| `--profile xrechnung`, cache khaali | R3, exit 4 |
+| `--profile peppol@3.1.0`, cache khaali | R3, exit 4 |
+| `--profile peppol`, cache khaali, file CreditNote | R6, exit 5 |
+| `--profile peppol`, cache ready, CreditNote | D5, exit 4 |
+| Ghalat namespace wala `Invoice` | D5, exit 4 |
+| DOCTYPE wali invoice | D3, exit 2 |
+| Kharab XML + PASS file + CreditNote | 2, 0, 4 → exit 4 |
+
+## Input
+
+- `PATH` file ho to wahi; user ka diya hua symlink follow hota hai (user ki apni marzi).
+- `PATH` folder ho to sirf us folder ki `*.xml` (chhote/bare harf ka farq nahin), andar ke folder nahin, folder ke andar ke symlinks follow nahin. Tarteeb: file naam ke bytes ke hisaab se.
+- Folder parh na sake → folder ki ek entry, `READ_FAILED`. Folder mein koi `.xml` nahin → folder ki ek entry, `EMPTY_INPUT` (exit 2); baqi inputs chalte hain.
+- `-` = stdin, path `<stdin>`, ek run mein ek dafa.
+- Inputs user ki di hui tarteeb se; ek document ek waqt mein (parallel nahin). Document ke bytes check ke baad chhor diye jate hain; sirf report rehti hai.
+- Had: 20 MiB = 20,971,520 bytes tak theek; 20,971,521 `TOO_LARGE`. Parhte waqt hi had (had + 1 byte tak parh kar ruk), file aur stdin dono par. `Candidate`, owner tasdeeq.
+
+## `check` Ka Output
+
+- **text:** report stdout par ([05](05-ui-design-system.md)); run_error par stdout khaali aur stderr par `error:` aur `hint:` lines.
+- **json:** R1 ke ilawa har haalat mein stdout par **ek** JSON object ([02-data-model](02-data-model.md#json-report-schema-v0)), aur kuch nahin; stderr khaali (sirf panic ka generic message, neeche).
+
+## `rules fetch`
+
+| Haalat | Kya hota hai | Exit |
+| --- | --- | --- |
+| Pack pehle se `Cached` (theek) | Network nahin; "already ready" | 0 |
+| `Missing` ya `Invalid` | Engine ka fetch: `--from-dir` ho to pehle wahan se, phir engine ka pichla download, phir network | 0 kamyab, 5 `FETCH_FAILED` |
+| Profile anjaana / unsupported | Kuch nahin | 2 / 4 |
+
+- `--from-dir` sirf **tarjeeh** hai; network band hone ka wada nahin.
+- Kamyabi ka matlab: engine ka install mukammal aur `status` `Cached`. Fetch fail ho to pehle wala `Cached` pack (agar tha) salamat; aadha pack kabhi `Cached` nahin.
+- Do fetch ek saath: aakhir mein pack `Cached` aur theek; doosra command 0 de ya 5 (`FETCH_FAILED`, "try again"); dono 0 ka wada nahin.
+- Progress stderr par; aakhri line stdout par. P0 mein `--format json` nahin.
+
+## `rules list`
+
+Har profile ki ek row: id, version, haalat (`ready`, `missing`, `invalid`, `unsupported`), cache folder, aur `ready` par rules ki pehchan. Kabhi network nahin. Exit 0; cache folder tay na ho sake to 5. JSON: [02-data-model](02-data-model.md#rules-list-json).
 
 ## Exit Codes
 
-[ADR-003](../decisions/ADR-003-v1-hadein.md) se, `Approved`:
+[ADR-003](../decisions/ADR-003-v1-hadein.md), `Approved`; matlab nahin badla, sirf upar ka silsila tay hua.
 
 | Code | Kab |
 | --- | --- |
 | 0 | Sab documents `PASS` (warnings samet); `rules fetch`/`list` kamyab |
 | 1 | Kam az kam ek `FAIL`, aur is se bura kuch nahin |
-| 2 | `INPUT_ERROR`, ghalat argument, `--profile` nahin, anjaana profile, khaali folder, `--show-values` CI mein |
-| 3 | `INCOMPLETE` ya engine failure, panic |
-| 4 | `UNSUPPORTED` (profile version, document type) |
-| 5 | Rules nahin, hash ghalat, cache kharab, fetch fail |
+| 2 | Argument, input, encoding, DOCTYPE, kharab XML, khaali folder, values ki ijazat nahin |
+| 3 | `INCOMPLETE`, engine failure, panic |
+| 4 | Unsupported profile, version ya document type |
+| 5 | Rules nahin, kharab, version mismatch, fetch fail |
 
-Batch: 5 > 4 > 3 > 2 > 1 > 0. clap ka apna parse error bhi 2 (clap ka default 2 hai; `--help`/`--version` 0).
+## Panic Aur Crash
 
-## Text Report (PG-01)
-
-```text
-samples/inv-001.xml  FAIL  (2 fatal, 1 warning)
-  FATAL  PEPPOL-EN16931-R001  BT-23  /Invoice
-         Business process (BT-23) is missing
-         Why: Peppol needs the process ID to route the invoice.
-         Fix: Set cbc:ProfileID to the Peppol BIS Billing 3.0 process ID.
-  FATAL  BR-CO-15  BT-112  /Invoice/cac:LegalMonetaryTotal
-         Rule text: [BR-CO-15]-Invoice total amount with VAT (BT-112) = … (no explanation yet)
-  WARN   PEPPOL-EN16931-R005  …
-samples/inv-002.xml  PASS
-samples/cn-001.xml   UNSUPPORTED  (UBL Credit Note is not supported in this version)
-
-3 documents: 1 pass, 1 fail, 1 unsupported. 1 of 3 findings explained.
-Profile peppol 3.0.22 · rules sha256 <short> · einvoice-validator 0.4.0 · values masked
-Exit code 4
-```
-
-Tafseeli qaiday: [05-ui-design-system](05-ui-design-system.md).
-
-## JSON Report (PG-02)
-
-Schema v0: [02-data-model](02-data-model.md#json-report-schema-v0).
+- `main` poora kaam `std::panic::catch_unwind` mein chalata hai; panic hook default message chhapne nahin deta.
+- Panic par: stderr par sirf `internal error in ispan <version>; please report` (payload, location, backtrace nahin), stdout par kuch nahin (aadha JSON nahin), exit 3.
+- Release profile `panic = "unwind"` (abort nahin).
+- **Had:** stack overflow, out-of-memory ya signal se process ruk jaye to Rust use pakar nahin sakta; tab exit code OS ka (maslan 134/139), output adhoora ho sakta hai. Yeh kabhi 0 nahin, is liye CI fail hoga. `Pakka` (Rust docs).
 
 ## Library API (`invoicespan-core`, P0)
 
 ```rust
-pub struct CheckRequest<'a> { pub profile: ProfileRef, pub inputs: Vec<Input<'a>>, pub show_values: bool }
-pub enum Input<'a> { File(PathBuf), Dir(PathBuf), Bytes { name: String, data: &'a [u8] } }
-pub fn load_engine(profile: &ProfileRef, rules_dir: Option<&Path>) -> Result<Box<dyn ValidationEngine>, RunError>;
-pub fn check(engine: &dyn ValidationEngine, req: &CheckRequest) -> RunReport;   // panic nahin, hamesha report
+pub fn load_profile(spec: &str) -> Result<Profile, RunError>;            // R2, R3
+pub fn load_rules(profile: &Profile, rules_dir: Option<&Path>) -> Result<Rules, RunError>; // R6
+pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions) -> RunReport;           // R7, D1–D8
+pub fn list_rules(rules_dir: Option<&Path>) -> RulesList;
+pub fn fetch_rules(profile: &Profile, rules_dir: Option<&Path>, from_dir: Option<&Path>) -> Result<RulesInfo, RunError>;
 pub fn render_text(report: &RunReport, color: bool) -> String;
 pub fn render_json(report: &RunReport) -> String;
-pub fn fetch_rules(profile: &ProfileRef, rules_dir: Option<&Path>, from_dir: Option<&Path>) -> Result<RulesInfo, RunError>;
 impl RunReport { pub fn exit_code(&self) -> u8 }
 ```
 
-Naam rehnumai hain; Codex behtar naam rakh sakta hai, lekin `cli` sirf in public functions se baat kare aur report ki shakal yahi rahe. Library ka public API P0 mein stable nahin (`0.0.x`).
+- Ek hi public check function: `check`. Naam Codex behtar rakh sakta hai, lekin har marhala (R2–R7, D1–D8) ek hi jagah.
+- `CheckOptions.show_values`: library caller ki zimmedari; CLI R4 ka qaida lagati hai.
+- P0 mein library ka API stable nahin (`0.0.x`).
 
-## Version Compare Aur Support Report
+## P0 Mein Nahin
 
-P0 mein nahin. V1 mein `--compare <VERSION>`, `--fail-on-next` aur `--support-report` ([product design](../prd/00-product-design.md) section 7); options ke pakke naam Phase 1 architecture mein (GF-07).
+Version compare, support report, `rules update`/`use`, doosra engine: Phase 1 ([product design](../prd/00-product-design.md) section 7).

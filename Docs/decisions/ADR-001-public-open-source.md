@@ -1,3 +1,5 @@
+Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
+
 # ADR-001: Public Open-Source Repo
 
 - **Date:** 2026-12-14

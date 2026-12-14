@@ -2,24 +2,25 @@ Document Status: In Use (14 December 2026)
 
 # InvoiceSpan
 
-Aakhri update 14 December 2026, Codex. [P0-00 ki report](../reports/codex-p0-gap-finder-2026-12-14.md) tayyar hai. Claude ki baari hai.
+Aakhri update 2026-12-14, Claude: Codex ke P0-00 (18 findings) ka hal docs mein kiya: 5 Blockers band, 10 Important ka zimmedar aur unit roadmap mein, 3 Minor theek; [jawab ki report](../reports/claude-p0-gap-fixes-2026-12-14.md) mein owner ke 6 sawal. `0.0.9` branch `claude/project-thread-mwgmve` par. Codex merge aur tag `0.0.9` kare, phir [brief](../briefs/codex-p0-build-2026-12-14.md) ka P0-00b (dobara jaanch) chalaye; code nahin.
 
 ## Abhi Kahan Hain
 
-InvoiceSpan public Large project hai. `0.0.6` aur `0.0.7` development mein merge aur tag ho chuke. `0.0.8` sirf report, status aur handoff hai. [Product design](../prd/00-product-design.md) Approved aur [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–08 Agreed hain. P0 ki PRD aur architecture Draft hain. Code shuru nahi hua.
+Public Large project, kaam `development` par; `0.0.8` tak merge aur tag; `0.0.9` `claude/project-thread-mwgmve` par. Product design `Approved`; ADR-004 D-01–D-08 `Agreed`. P0 ke PRD aur architecture `Draft`, [phase-00 roadmap](../roadmap/phase-00-roadmap.md) `In Use`. Code abhi nahin.
 
 ## Agla Qadam
 
-1. Claude taaza `development` se [report](../reports/codex-p0-gap-finder-2026-12-14.md) ke P0G-01 se 05 tak theek kare. Pehle se manzoor faisla badalna ho to owner se poochhe. P0G-06 se 15 tak har Important ka zimmedar aur unit roadmap mein darj kare.
-2. Codex durustiyon ka milaan kare. Uske baad owner ki alag haan par P0-01. [Build brief](../briefs/codex-p0-build-2026-12-14.md) ka code wala hissa abhi ruka hai.
+1. Codex `0.0.9` merge aur tag kare.
+2. Codex P0-00b: Claude ke hal ki dobara jaanch ([brief](../briefs/codex-p0-build-2026-12-14.md)).
+3. Owner 6 sawalon ka jawab ([report](../reports/claude-p0-gap-fixes-2026-12-14.md)); phir "P0 Build Approved" aur Codex P0-01.
 
 ## Faisle Baqi
 
 - Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
 - Peppol 3.1.0: `einvoice-validator` mein `format-integer()`; upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka, jawab ka intezar (ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
-- P0 ka code shuru karne ki haan: P0-00 gap-finder report ke baad (owner).
-- CI mein `--show-values` rokna (`Candidate`).
+- P0 ka code: "P0 Build Approved" (owner), P0-00b ke baad.
+- Owner ke 6 sawal ([report](../reports/claude-p0-gap-fixes-2026-12-14.md)): `--show-values` ki had, 20 MiB, sirf UTF-8, BR-12 authority, demand test ki tareekhein aur rabta, OpenPeppol se license ki wazahat.
 - `production` mein `.github/workflows/` jaye ya nahin (Release phase).
 - OpenPeppol rule files ki license (repo mein LICENSE nahin mili).
 - Console mein `projects/invoicespan.md` banana.
@@ -49,6 +50,8 @@ InvoiceSpan public Large project hai. `0.0.6` aur `0.0.7` development mein merge
 
 ## Ho Chuka
 
+- 2026-12-14, Claude. P0-00a: 18 findings ka hal (architecture 00–05, PRD 01–04, roadmap, Docs README, Document Status headers, brief mein P0-00b).
+- 2026-12-14, Codex. `0.0.6`, `0.0.7` merge aur tag; P0-00 gap-finder report (`0.0.8`).
 - 14 December 2026, Codex. `0.0.6` / `d05986f` aur `0.0.7` / `f8e8db2` ki GitHub par tasdeeq ki. P0-00 mein 5 Blocker, 10 Important aur 3 Minor mile. Published 0.4.0 mein fetch ka source dekha. Koi build, install ya engine test nahi chalaya. P0-00 mein kisi PRD, architecture ya ADR ka matn nahi badla.
 - 2026-12-14, Claude. D-01–D-08 ki manzoori aur issue #57 ADR-002/004, engine report, AGENTS.md, roadmap aur status mein darj; Codex brief mein P0-00 ka scope poore docs tak aur code ki rok.
 - 2026-12-14, Claude. Product design `Approved` darj; PRD 01–05 aur architecture 00–05 (P0 ki had tak), ADR-004, core/cli/rules-pack AGENTS.md, root AGENTS.md ke commands, master aur phase-00 roadmap, Docs README, repo-map aur Codex ki P0 build brief.

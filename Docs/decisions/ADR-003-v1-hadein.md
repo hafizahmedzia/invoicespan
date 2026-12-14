@@ -1,3 +1,5 @@
+Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
+
 # ADR-003: V1 Ki Hadein: Unsupported, Exit Codes, Data Aur Licenses
 
 - **Date:** 2026-12-14

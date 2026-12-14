@@ -1,3 +1,5 @@
+Document Status: In Use (2026-12-14). Kuch ADRs par 2026-12-14 tak pehli line ka Document Status nahin tha; 2026-12-14 ko jora gaya (P0G-17), faisle ka matn nahin badla.
+
 # Decisions (ADR Index)
 
 | ADR | Status | Faisla |

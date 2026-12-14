@@ -20,7 +20,9 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 
 - `check()` kabhi panic nahin karta aur hamesha `RunReport` deta hai; har document ka ek verdict.
 - Koi `println!`, `std::process::exit`, clap ya terminal ka code nahin; output strings lautao.
-- Jo jaanch mukammal na chale woh `PASS` kabhi nahin (BR-01). Engine ke naye error variants (`#[non_exhaustive]`) `Engine` (exit 3) mein.
+- Jo jaanch mukammal na chale woh `PASS` kabhi nahin (BR-01). Engine ke naye error variants (`#[non_exhaustive]`) `ENGINE_FAILED` (exit 3) mein.
+- Har run aur document [04-api-contracts](../Docs/architecture/04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai) ke marahil se, ek hi jagah; pehli rukawat hi nateeja.
+- Engine ka error ya parser ka matn kabhi output mein nahin.
 
 ## Security
 

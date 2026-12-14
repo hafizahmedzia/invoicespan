@@ -24,7 +24,8 @@ Rust; `clap` (derive). Dev: `assert_cmd`, `predicates`, `tempfile` (sirf tests).
 ## Security
 
 - Panic hook mein payload ya backtrace nahin; sirf generic message aur exit 3.
-- `--show-values` aur `CI=true` → exit 2.
+- `--show-values` sirf jab stdout aur stderr terminal hon aur `CI` set na ho; warna exit 2.
+- Poora kaam `catch_unwind` mein; panic par stdout khaali, exit 3.
 - Koi network call `rules fetch` ke ilawa nahin.
 
 ## Checks Aur Docs

@@ -1,3 +1,5 @@
+Document Status: Locked (record; research ka kaam mukammal, 2026-12-14)
+
 # Brief: InvoiceSpan Product Research
 
 - **Kis Ke Liye:** Claude, Codex aur Gemini; har ek alag session mein, doosron ki report dekhe baghair.

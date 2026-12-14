@@ -2,7 +2,7 @@ Document Status: Draft (P0 ki had tak, 2026-12-14). Phase 1 se pehle poora PRD a
 
 # InvoiceSpan — PRD
 
-Asal sach: [product design](00-product-design.md) (Approved, owner, 2026-12-14). Yeh file us ka khulasa aur P0 ka scope hai; farq ho to product design ke faisle maane jayen aur yeh file theek ho.
+Bunyaad: [product design](00-product-design.md) (Approved record, owner, 2026-12-14). Scope, qaidon aur flows ka owner ab yeh PRD (`01`–`05`) hai ([source of truth](../repo-map/01-source-of-truth.md)). Agar yeh kisi Approved product design faisle se takraye to chupke se kisi ek ko na maano: Claude ko batao, owner faisla kare. Kya cheez P0 ka code chalane ki ijazat deti hai: [Docs README](../README.md#kaunsi-file-faisla-karti-hai).
 
 ## 1. Masla
 
@@ -21,7 +21,7 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | `ispan check` (file, folder, stdin) | Sirf Peppol 3.0.22 UBL Invoice | Support table ke mutabiq | `Approved` |
 | Text aur JSON report | Haan | Haan | `Approved` |
 | Exit codes 0–5, batch ka sab se bura code | Haan | Haan | `Approved` (ADR-003) |
-| Masked values, `--show-values` sirf local | Haan | Haan | `Approved` (ADR-003) |
+| Masked values, `--show-values` sirf local terminal | Haan | Haan | `Approved` (ADR-003); terminal/CI ka qaida `Candidate` |
 | English wazahat | Taqreeban 20 fatal rules | Har supported profile ke har fatal rule | `Approved` |
 | `ispan rules fetch` aur `rules list` | Haan | Haan, `update` aur `use` ke saath | `Approved` |
 | GitHub Actions ki CI misaal | Haan | Haan | `Approved` |
@@ -33,7 +33,18 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 
 ## 4. Kamyabi Ka Naap
 
-- **P0:** 30 din ke demand test ke hafta 3–4 mein 2 teams bina samjhaye chalayein aur 1 team CI mein pilot kare; koi ghalat PASS nahin ([product design](00-product-design.md) section 11).
+- **P0 (demand test ki shart, sab alag gine jayen):** 3 dohraye gaye asal masle (hafta 1–2), 2 teams bina samjhaye dobara chalayen (hafta 3), 1 team CI pilot (hafta 4), aur ghalat PASS 0 ([product design](00-product-design.md) section 11). Na mile to bara build ruk kar sirf wazahat layer.
+
+### Demand Test Ka Calendar (P0G-12)
+
+| Hafta | Kya | Kaun | P0 se rishta |
+| --- | --- | --- | --- |
+| 1–2 | 5 teams se baat, 3 teams ke farzi cases | Owner rabta (ijazat owner ki); Claude sawal aur namoona report | P0 ka build isi doran (code ki zaroorat nahin) |
+| 2 ke aakhir | Sab se zyada aane wale masle → wazahat wale ~20 rules | Claude | P0-04a ka doosra round (pehla round engine test ke mutation nateejon se, sirf aarzi) |
+| 3 | 2 teams naye sample par bina samjhaye | Owner, Claude ki guide | P0-05 ki "source se install" guide aur farzi samples |
+| 4 | 1 team CI pilot | Owner | P0-05 ki GitHub Actions misaal |
+
+Tester ko tool: public release nahin; Git tag se source build (`cargo install --git … --tag <P0 tag> invoicespan`) aur README ki guide. Calendar ki tareekhein owner tay karein.
 - **V1:** engine ke paimane (section 4) har supported profile par; wazahat coverage report mein ginti ke saath.
 
 ## 5. Mafrooze
