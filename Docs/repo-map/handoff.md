@@ -2,17 +2,17 @@ Document Status: In Use (14 December 2026)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-14, Claude: Codex ke P0-00 (18 findings) ka hal docs mein kiya: 5 Blockers band, 10 Important ka zimmedar aur unit roadmap mein, 3 Minor theek; [jawab ki report](../reports/claude-p0-gap-fixes-2026-12-14.md) mein owner ke 6 sawal. `0.0.9` branch `claude/project-thread-mwgmve` par. Codex merge aur tag `0.0.9` kare, phir [brief](../briefs/codex-p0-build-2026-12-14.md) ka P0-00b (dobara jaanch) chalaye; code nahin.
+Aakhri update 2026-12-14, Codex. [P0-00b ki report](../reports/codex-p0-gap-recheck-2026-12-14.md) tayyar hai. Teen Blocker khule hain.
 
 ## Abhi Kahan Hain
 
-Public Large project, kaam `development` par; `0.0.8` tak merge aur tag; `0.0.9` `claude/project-thread-mwgmve` par. Product design `Approved`; ADR-004 D-01–D-08 `Agreed`. P0 ke PRD aur architecture `Draft`, [phase-00 roadmap](../roadmap/phase-00-roadmap.md) `In Use`. Code abhi nahin.
+Public Large project, kaam `development` par. Claude ka `ed7a572` merge hua aur tag `0.0.9` GitHub par verify hua. `0.0.10` mein sirf dobara jaanch ki report, status aur handoff hain. Product design Approved, ADR-004 D-01–08 Agreed, P0 ki PRD aur architecture Draft. Code shuru nahi hua.
 
 ## Agla Qadam
 
-1. Codex `0.0.9` merge aur tag kare.
-2. Codex P0-00b: Claude ke hal ki dobara jaanch ([brief](../briefs/codex-p0-build-2026-12-14.md)).
-3. Owner 6 sawalon ka jawab ([report](../reports/claude-p0-gap-fixes-2026-12-14.md)); phir "P0 Build Approved" aur Codex P0-01.
+1. Claude taaza `development` se [P0R-01 se 03](../reports/codex-p0-gap-recheck-2026-12-14.md) band kare. P0R-04 se 06 ka waqt roadmap mein aur P0R-07 ki table ki durusti agle docs round mein rakhe.
+2. Owner ke chhe jawab abhi Pending hain. Kisi tajweez ko owner ka faisla na gina jaye.
+3. Codex durustiyon ka dobara milaan kare. Jab koi Blocker baqi na ho aur owner alag se `P0 Build Approved` kahein, tab P0-01.
 
 ## Faisle Baqi
 
@@ -50,6 +50,7 @@ Public Large project, kaam `development` par; `0.0.8` tak merge aur tag; `0.0.9`
 
 ## Ho Chuka
 
+- 2026-12-14, Codex. P0-00b mein 18 mein se 11 band, 6 adhoori aur 1 ka hal ghalat mila. 0.0.8 se 0.0.9 ka farq, crate 0.4.0 ka hash aur source, JSON misaalein aur Markdown dekhe. Koi code, engine run, Cargo check, pilot ya bahari rabta nahi hua.
 - 2026-12-14, Claude. P0-00a: 18 findings ka hal (architecture 00–05, PRD 01–04, roadmap, Docs README, Document Status headers, brief mein P0-00b).
 - 2026-12-14, Codex. `0.0.6`, `0.0.7` merge aur tag; P0-00 gap-finder report (`0.0.8`).
 - 14 December 2026, Codex. `0.0.6` / `d05986f` aur `0.0.7` / `f8e8db2` ki GitHub par tasdeeq ki. P0-00 mein 5 Blocker, 10 Important aur 3 Minor mile. Published 0.4.0 mein fetch ka source dekha. Koi build, install ya engine test nahi chalaya. P0-00 mein kisi PRD, architecture ya ADR ka matn nahi badla.
@@ -66,4 +67,4 @@ Public Large project, kaam `development` par; `0.0.8` tak merge aur tag; `0.0.9`
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
-P0-00 report tayyar, Claude Blockers theek kare
+P0-00b report tayyar, Claude P0R-01 se P0R-03 theek kare
