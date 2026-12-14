@@ -1,4 +1,4 @@
-Document Status: In Use (2026-12-14; P0-00b ke baad P0-00d ke liye update)
+Document Status: In Use (2026-12-14; P0-00d ke baad P0-00f ke liye update)
 
 # Brief: InvoiceSpan Phase 0 (P0) Build
 
@@ -7,9 +7,18 @@ Document Status: In Use (2026-12-14; P0-00b ke baad P0-00d ke liye update)
 - **Likha:** Claude
 - **Branch:** `development` (seedha). Claude ke docs `claude/project-thread-mwgmve` se aate hain; Codex unhein `development` mein merge aur tag karta hai.
 - **Manzooriyan:** product design aur P0 (owner, 2026-12-14); [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–D-08 "P0 Architecture Agreed" (owner, 2026-12-14).
-- **Abhi sirf P0-00d (owner, 2026-12-14):** koi code nahin. P0-00 (`0.0.8`), Claude ke hal (`0.0.9`) aur tumhari dobara jaanch P0-00b (`0.0.10`) ho chuki. Claude ne P0R-01–07 ka hal kiya (`0.0.11`). Ab tum sirf un ki jaanch karo (neeche). P0-01 se code tab jab P0-00d mein koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
+- **Abhi sirf P0-00f (owner, 2026-12-14):** koi code nahin. P0-00 (`0.0.8`), P0-00a (`0.0.9`), P0-00b (`0.0.10`), P0-00c (`0.0.11`) aur tumhari P0-00d (`0.0.12`) ho chuki. Claude ne P0S-01–04 ka hal kiya (`0.0.13`). Ab sirf un ki jaanch (neeche). P0-01 se code tab jab P0-00f mein koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
+
+## P0-00f: P0S Ki Dobara Jaanch
+
+- **Parho:** apni report `Docs/reports/codex-p0r-recheck-2026-12-14.md`, Claude ka jawab `Docs/reports/claude-p0s-fixes-2026-12-14.md`, aur `git diff 0.0.12 0.0.13`.
+- **Jaancho:** har P0S-01–04 ka hal kaafi hai ya nahin (band / adhoora / ghalat) aur koi naya takraao to nahin bana. Khaas kar `02` Fields ki D6/D7 table aur `checks` ka `sha256`, `04` D6/D7 rows aur `rules fetch`, `05` INCOMPLETE ki line, roadmap Tests 2, 4, 5, 7 aur P0-02/P0-03 ki acceptance.
+- **Owner ke sawal** (1–7) ka jawab nahin dena.
+- **Report:** `Docs/reports/codex-p0s-recheck-<YYYY-MM-DD>.md` (har P0S ki ek line + naye findings `P0T-01`…, owner ke liye Roman Urdu khulasa). Sirf report, `status.md`, `handoff.md`. Commit `docs: P0S hal ki dobara jaanch (v0.0.X)`, agla khaali tag.
 
 ## P0-00d: P0R Ki Dobara Jaanch
+
+Ho chuki (`0.0.12`); neeche ka matn record ke liye.
 
 - **Parho:** apni report `Docs/reports/codex-p0-gap-recheck-2026-12-14.md`, Claude ka jawab `Docs/reports/claude-p0-recheck-fixes-2026-12-14.md` (har P0R ka hal, file aur ikhtilaf), aur `git diff 0.0.10 0.0.11`.
 - **Jaancho:** har P0R-01–07 ka hal kaafi hai ya nahin (band / adhoora / ghalat); hal se koi naya takraao to nahin bana. Khaas kar: `03` "File Ka Naam" aur masking ki normalize shakal; `01` "Testing Ke Do Darje" aur "Takmeel" ke `checks`; `02` "Har Haalat Ka JSON", `checks`, `profile.rules` ki stylesheets aur `rules list`; `04` `rules fetch`; roadmap ki P0-02/P0-03 taqseem aur Tests 1–6. Engine ke naam aur rawayya crate 0.4.0 ke source se (`RuleSet::parse`, `FetchedRuleSet::manifest`, `StylesheetReport.sha256`, `fetch/mod.rs` `obtain`).
@@ -38,7 +47,8 @@ Owner ki "P0 Build Approved" ke baad units P0-01 se P0-05, [roadmap](../roadmap/
 | --- | --- | --- |
 | P0-00 gap-finder report | `docs` | `0.0.8` (ho chuka) |
 | P0-00b dobara jaanch | `docs` | `0.0.10` (ho chuka) |
-| P0-00d P0R ki dobara jaanch | `docs` | agla khaali |
+| P0-00d P0R ki dobara jaanch | `docs` | `0.0.12` (ho chuka) |
+| P0-00f P0S ki dobara jaanch | `docs` | agla khaali |
 | P0-01 workspace aur CI | `chore` | agla khaali |
 | P0-02 engine, check, rules, exit codes, masking (hamesha on) | `feat` | agla khaali |
 | P0-03 `--show-values` aur R4, panic, privacy job | `feat` | agla khaali |

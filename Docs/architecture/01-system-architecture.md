@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 aur P0S-01 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
 
 # System Architecture (P0)
 
@@ -104,7 +104,7 @@ pub enum EngineError {
 - **Schema:** engine 0.4.0 mein "schema chala" ka alag flag nahin. Manifest mein `schema` (Peppol: `ubl-2.1`) ho aur `unchecked_schema` `None` ho to engine har validate mein schema chalata hai ya error deta hai (D6); is liye entry `Ran`. `unchecked_schema` `Some` ho → `NotRun`. Saboot P0-02 mein: sirf schema ki ghalti wali farzi invoice ka `SCHEMA` finding.
 - **Scenario:** `no_scenario` `Some` → sab stylesheets `NotRun` (Peppol mein scenario nahin; aaye to anjaana rawayya).
 
-Koi entry `Ran` na ho to verdict `INCOMPLETE`. Schema errors fatal findings hain: mukammal run + schema error = `FAIL`; schema error + kisi stylesheet ki failure (engine aise mein `Transform` ko report ki `failure` banata hai) = `INCOMPLETE` (3).
+Kam az kam ek entry `Ran` na ho to D7, verdict `INCOMPLETE`. Engine report ke bajaye seedhi ghalti de to `checks` bante hi nahin (`[]`) aur D6 ki mapping (neeche) lagti hai, kisi khaas jaanch ko `Failed` nahin kaha jata (P0S-01). Schema errors fatal findings hain: mukammal run + schema error = `FAIL`; schema error + kisi stylesheet ki failure (engine aise mein `Transform` ko report ki `failure` banata hai) = `INCOMPLETE` (3).
 
 **Findings:** `Finding.id` optional hai → `rule_id: None`; engine `location` khaali string de sakta hai → `None`. Severity `Fatal`/`Warning`; `Other` (fail_closed ke baad aana nahin chahiye) → Fatal. Schema error se sirf kind, element, line, column.
 

@@ -1,11 +1,11 @@
-Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01–18 aur dobara jaanch P0R-01–07 ke baad). [Master roadmap](master-roadmap.md) ke taabe.
+Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01–18 aur dobara jaanch P0R-01–07 aur P0S-01–04 ke baad). [Master roadmap](master-roadmap.md) ke taabe.
 
 # Phase 0 — Demand Prototype (P0)
 
 **Maqsad:** 30 din ke demand test ke hafta 3–4 ke liye chhota tool: German developer apni Peppol invoice check kare aur har aam fatal error ki saaf wazahat paye ([PRD](../prd/01-prd.md) section 3 aur 4).
 **Bahar:** compare, support report, XRechnung, EN16931, CII, Credit Note, web, API, public release, doosra engine, Java.
 **Branch:** `development`. Har unit ka apna commit aur us waqt ka agla khaali tag.
-**Code ki shart:** P0-00d mein koi khula Blocker nahin, phir owner "P0 Build Approved" ([Docs README](../README.md#kaunsi-file-faisla-karti-hai)).
+**Code ki shart:** P0-00f mein koi khula Blocker nahin, phir owner "P0 Build Approved" ([Docs README](../README.md#kaunsi-file-faisla-karti-hai)).
 **Har unit ki report:** us unit ke laagu tests ki ginti (kul, chale, pass, chhore wajah ke saath). Chhora ya agli unit par dala test kabhi pass nahin gina jata (P0R-06).
 
 ## Units
@@ -16,10 +16,12 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
 | P0-00a | Claude | 18 findings ka hal docs mein | [Claude ki report](../reports/claude-p0-gap-fixes-2026-12-14.md); Blockers band | P0-00 |
 | P0-00b | Codex | Dobara jaanch: sirf P0G-01–18 ke hal aur un se nikle naye takraao | Ho chuka (`0.0.10`, [report](../reports/codex-p0-gap-recheck-2026-12-14.md)): 3 Blocker, 3 Important, 1 Minor | P0-00a |
 | P0-00c | Claude | P0R-01–07 ka hal docs mein | [Claude ki report](../reports/claude-p0-recheck-fixes-2026-12-14.md) (`0.0.11`) | P0-00b |
-| P0-00d | Codex | Dobara jaanch: sirf P0R-01–07 ke hal aur un se nikle naye takraao | Koi khula Blocker nahin; report | P0-00c |
-| P0-01 | Codex | Workspace, `rust-toolchain.toml`, `versions.lock.json`, `deny.toml` (per-crate exceptions), `clippy.toml` (disk-write mana), CI `checks` aur `fetch-smoke` | CI hara; report mein dependency graph, features, crate checksum, license record (P0G-06/14); `fetch-smoke` fail ho to ruk kar owner (D-02) | P0-00d, owner "P0 Build Approved" |
-| P0-02 | Codex | Profiles (3 qismein), rules load/fetch/list, input (D1–D5), engine adapter, takmeel aur `checks`, verdicts, exit codes, **masking hamesha on** (values aur raasta `#n`), JSON v0 (golden files), text render (wazahat ke baghair), CI `conformance`. `--show-values` flag is unit mein nahin | Tests 1–5 (R4 ke siwa) aur 6a; R4 ke siwa har error code ka test | P0-01 |
-| P0-03 | Codex | `--show-values` flag aur R4 (`SHOW_VALUES_NOT_ALLOWED`) ek saath, un ke golden JSON aur Test 3 ki R4 row; panic (`catch_unwind`, hook); disk guard; CI `privacy` | Tests 6b, 7; Test 3/4 ke R4 hisse | P0-02, owner sawal 1 ka jawab |
+| P0-00d | Codex | Dobara jaanch: sirf P0R-01–07 ke hal aur un se nikle naye takraao | Ho chuka (`0.0.12`, [report](../reports/codex-p0r-recheck-2026-12-14.md)): 1 Blocker, 2 Important, 1 Minor | P0-00c |
+| P0-00e | Claude | P0S-01–04 ka hal docs mein | [Claude ki report](../reports/claude-p0s-fixes-2026-12-14.md) (`0.0.13`) | P0-00d |
+| P0-00f | Codex | Dobara jaanch: sirf P0S-01–04 ke hal aur un se nikle naye takraao | Koi khula Blocker nahin; report | P0-00e |
+| P0-01 | Codex | Workspace, `rust-toolchain.toml`, `versions.lock.json`, `deny.toml` (per-crate exceptions), `clippy.toml` (disk-write mana), CI `checks` aur `fetch-smoke` | CI hara; report mein dependency graph, features, crate checksum, license record (P0G-06/14); `fetch-smoke` fail ho to ruk kar owner (D-02) | P0-00f, owner "P0 Build Approved" |
+| P0-02 | Codex | Profiles (3 qismein), rules load/fetch/list, input (D1–D5), engine adapter, takmeel aur `checks`, verdicts, exit codes, **masking hamesha on** (values aur raasta `#n`), JSON v0 (golden files), text render (wazahat ke baghair), CI `conformance`. `--show-values` flag is unit mein nahin | Tests 1–5 aur 6a, siwaye R4, `masked: false` aur panic ke hisson ke (woh P0-03); R4 ke siwa har error code ka test | P0-01 |
+| P0-03 | Codex | `--show-values` flag aur R4 (`SHOW_VALUES_NOT_ALLOWED`) ek saath, un ke golden JSON aur Test 3 ki R4 row; panic (`catch_unwind`, hook); disk guard; CI `privacy` | Tests 6b, 7; Test 3/4 ke R4, `masked: false` aur panic hisse | P0-02, owner sawal 1 ka jawab |
 | P0-04 | Codex | Explanations aur BT map loader, report mein jorna, coverage ginti | Test 8; tab tak sirf test fixtures mein farzi rows | P0-02 |
 | P0-04a | Claude | ~20 fatal rules ki wazahat aur BT map. Pehla round: engine test ke mutation nateeje (aarzi). Doosra round: demand test hafta 2 ke masle | Har ID asal; fix sirf ishara; Claude ki branch, Codex merge aur agla khaali tag; phir CI `coverage` | P0-04 ka format |
 | P0-05 | Codex | README (source se install, P0 ka istemal), `examples/github-actions.yml`, farzi samples, aakhri audit | Misaal farzi samples par chalti hai; pinned source se pehla run; report aur handoff | P0-03, P0-04a |
@@ -27,16 +29,18 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
 ## Tests
 
 1. **Rule ki satah (`conformance`, P0-02):** [01-system-architecture](../architecture/01-system-architecture.md#testing-ke-do-darje-p0g-01-p0r-02) darja 1 aur 3: sirf Invoice cases; har chalne wala case mukammal (`checks` sab `RAN`); har tawaqqo ID aur darje ke saath; ghalat pass, ghalat reject, ghalat darja aur adhoore case 0; khaali test set ya be-wajah chhora case par job fail. Runner ke do nakami tests (stylesheet hatana, darja badalna) bhi isi unit mein.
-2. **Poori file (P0-02):** darja 2: PASS, FAIL, warning-only PASS, XSD-only FAIL (schema chalne ka saboot), XSD + stylesheet failure → INCOMPLETE 3, finding bina rule ID ke, khaali location → `null`, R001 case jahan rule theek magar file FAIL.
+2. **Poori file (P0-02):** darja 2: PASS, FAIL, warning-only PASS, XSD-only FAIL (schema chalne ka saboot), XSD + stylesheet failure → D7 INCOMPLETE 3 (`checks` mein teen entries, kam az kam ek `FAILED`/`NOT_RUN`), engine ki seedhi ghalti (`Internal`, test seam se) → D6 `ENGINE_FAILED` 3 aur `checks: []`, engine `NotXml` → 2, finding bina rule ID ke, khaali location → `null`, R001 case jahan rule theek magar file FAIL.
 3. **Nateeja ka silsila:** [04-api-contracts](../architecture/04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai) ki har row aur "Misalein" table, akele aur ikatthe; inputs ki tarteeb badal kar wahi exit aur summary. P0-02: R1–R3, R5, R6, D1–D8 (P0-02 mein `--show-values` diya jaye to R1, exit 2). P0-03: R4.
-4. **JSON:** [02 "Har Haalat Ka JSON"](../architecture/02-data-model.md#har-haalat-ka-json-p0r-03) ki har row ka golden file (R4 aur `masked: false` P0-03 mein); summary documents se dobara gini; R1 aur panic par stdout khaali (JSON parse nahin); `checks` ki teeno haalatein; `rules list` JSON, `cache_dir: null` wali haalat samet.
+4. **JSON:** [02 "Har Haalat Ka JSON"](../architecture/02-data-model.md#har-haalat-ka-json-p0r-03) ki har row ka golden file (R4, `masked: false` aur panic P0-03 mein; OS ka achanak rokna kisi golden file se nahin milaya jata); summary documents se dobara gini; R1 par stdout khaali (P0-02), panic par stdout khaali (P0-03; JSON parse nahin); D6/D7 ki dono `INCOMPLETE` shaklein; golden files mein poore objects, misaal wale "…" nahin; `checks` ki teeno haalatein; `rules list` JSON, `cache_dir: null` wali haalat samet.
 5. **Rules aur fetch (network band kar ke bhi, P0-02), `check` aur `rules fetch` alag:**
-   - `fetch`: pehli fetch → 0, `ready`; `ready` par fetch → network nahin, 0; `missing` + network band + koi pichli download nahin → 5; `--from-dir` adhoora + pichli download nahin + network band → 5; `--from-dir` adhoora magar ghayab files ki sahi pichli download maujood → 0 mumkin; `--from-dir` ki file ka hash ghalat → 5, network ki koshish nahin; `invalid` par fetch → marammat ki koshish, kamyab ho to `ready`; do fetch saath → aakhir mein `ready`; fetch ko beech mein maar do (har darje par, renames ke beech samet) → `ready` kabhi aadha nahin, haalat `missing` ya `invalid` ho sakti hai, dobara fetch → `ready`; cache folder par likhne ki ijazat nahin → 5.
+   - `fetch`, pehle se tayyar pack: `ready` par fetch → network nahin, 0. Yeh alag test hai.
+   - `fetch`, `missing` se shuru (P0S-02): pehli fetch → 0, `ready`; network band + koi pichli download nahin → 5; `--from-dir` adhoora + pichli download nahin + network band → 5; `--from-dir` adhoora magar ghayab files ki sahi pichli download → 0 mumkin. Ghalat local hash: (a) archive (pehli file) ka hash ghalat → 5 aur poore run mein network zero; (b) archive local aur durust, skeleton (doosri file) ghalat → 5 aur network zero; (c) archive na local na pichli download (network se aaye), skeleton local ghalat → 5, aur jaancho ke skeleton network se nahin aaya (archive ka aana theek hai).
+   - `fetch`, baqi: `invalid` par fetch → marammat ki koshish, kamyab ho to `ready`; do fetch saath → aakhir mein `ready`; fetch ko beech mein maar do (har darje par, renames ke beech samet) → `ready` kabhi aadha nahin, haalat `missing` ya `invalid` ho sakti hai, dobara fetch → `ready`; cache folder par likhne ki ijazat nahin → 5.
    - `check`: `missing` → `RULES_MISSING` 5; `invalid` → `RULES_CORRUPT` 5 (marammat nahin); version mismatch → `RULES_MISMATCH` 5; `check` kabhi network nahin.
 6. **Privacy:**
    - **6a (P0-02, masking unit aur golden):** farzi pehchani values: lambi, 1–2 character wali (poore lafz par masked, lafz ke andar nahin), do spaces ya newline wali value (engine ki normalize ki hui shakal bhi masked), XSD error wali value. File ke naam mein farzi value (`XX00TEST…`) kharab XML, na milne wali, 20 MiB se bari aur durust file par: text, JSON aur stderr mein raasta nahin, sirf `#n`.
    - **6b (P0-03, CI `privacy`):** upar sab end-to-end, panic output aur disk (temp, cache) samet. `--show-values`: stdout ya stderr mein se koi ek alag alag file/pipe mein redirect, aur `CI` set/unset, har mel par nateeja (sirf dono terminal aur `CI` unset par ijazat, warna R4 exit 2). Terminal wale case ke liye pty chahiye; agar is ke liye nayi dependency lage to pehle owner (D-03), tab tak woh case report mein "chhora, wajah" (pass nahin).
-7. **Panic (P0-03):** child process mein jaan boojh kar panic: stderr par sirf generic line, stdout khaali, exit 3, koi payload ya backtrace nahin.
+7. **Panic (P0-03):** child process mein jaan boojh kar panic, text aur JSON dono mode mein: stderr par sirf generic line, stdout khaali, exit 3, koi payload ya backtrace nahin.
 8. **Wazahat (P0-04):** wazahat wali finding par title/why/fix; BT sirf map se; baqi par masked matn aur "no explanation yet"; duplicate ID ya ghalat profile wali file load fail; ginti sahi.
 
 ## Break-It
@@ -57,7 +61,7 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
 | CreditNote, CII, ghalat namespace, anjaana root | `NOT_SUPPORTED` 4 |
 | `peppol@3.1.0`, `xrechnung` (cache khaali bhi) | 4; `xyz`, `--profile` nahin → 2 |
 | Cache kharab, hash na mile, version mismatch | 5 |
-| `--from-dir` mein ghalat hash wali file | `FETCH_FAILED` 5, network nahin |
+| `--from-dir` mein ghalat hash wali file | `FETCH_FAILED` 5; us file ke liye network nahin (pehle wali file network se aa chuki ho sakti hai) |
 | Fetch renames ke beech maara | Kabhi aadha `ready` nahin; dobara fetch → `ready` |
 | File ka naam `XX00TEST….xml`, XML kharab | `NOT_XML` 2, output mein naam nahin, sirf `#n` |
 

@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 ke baad).
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 aur P0S-01 ke baad).
 
 # Output Design (CLI)
 
@@ -24,7 +24,7 @@ Exit code 4
 
 ## Qaiday
 
-- **Pehle nateeja:** har entry ki pehli line: `#n` (masked mode mein raasta kabhi nahin, [03](03-security-architecture.md#file-ka-naam-p0r-01); `--show-values` par `#n` ke baad raasta; stdin `#n <stdin>`), verdict, ginti ya wajah. `INCOMPLETE` par wajah mein na chalne wali jaanch ke naam, maslan `not run: PEPPOL-EN16931-UBL (failed)`. Phir findings: fatal pehle, phir warnings; ek darje ke andar engine ki tarteeb.
+- **Pehle nateeja:** har entry ki pehli line: `#n` (masked mode mein raasta kabhi nahin, [03](03-security-architecture.md#file-ka-naam-p0r-01); `--show-values` par `#n` ke baad raasta; stdin `#n <stdin>`), verdict, ginti ya wajah. `INCOMPLETE` par wajah: D7 (engine ki adhoori report) mein na chalne wali jaanchon ke naam, maslan `not run: PEPPOL-EN16931-UBL (failed)`; D6 (engine ki seedhi ghalti) mein koi naam nahin, sirf `engine failed (ENGINE_FAILED)`. Phir findings: fatal pehle, phir warnings; ek darje ke andar engine ki tarteeb.
 - **Finding ki line:** darja, rule ID (na ho to `schema` ya `(no rule id)`), BT sirf bt-map se (na ho to khaali), location ya `line L:C`. Phir wazahat ki teen lines, ya engine ka masked matn aur `(no explanation yet)`. Andaze ka fix kabhi nahin.
 - **Aakhri teen lines:** (1) ginti aur kitni findings ki wazahat thi, (2) profile, `rules archive sha256` aur release archive ke digest ke pehle 12 characters, engine version, "values and file names masked" ya "values shown", (3) `Exit code N`.
 - **Zaban:** English, saada.

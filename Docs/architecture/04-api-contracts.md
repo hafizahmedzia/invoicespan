@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API baad ke phase mein, `api/` folder mein.
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API baad ke phase mein, `api/` folder mein.
 
 # CLI Contract (P0)
 
@@ -59,8 +59,9 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 | D4 | XML parse (roxmltree, depth 256) | Kharab XML | `INPUT_ERROR` | `NOT_XML` | 2 |
 | D4 | | Depth 257 ya zyada | `INPUT_ERROR` | `TOO_DEEP` | 2 |
 | D5 | Root element aur namespace | UBL `CreditNote`, CII, ya koi aur root/namespace | `UNSUPPORTED` | `NOT_SUPPORTED` | 4 |
-| D6 | Engine validate | Engine ka error ([01](01-system-architecture.md#engine-errors)) | `INCOMPLETE` (ya mapping ke mutabiq `INPUT_ERROR`) | `ENGINE_FAILED` / `NOT_XML` / `TOO_DEEP` | 3 / 2 |
-| D7 | Mukammal jaanch | Koi stylesheet ya schema check na chala/fail | `INCOMPLETE` | `INCOMPLETE` | 3 |
+| D6 | Engine validate | Engine ne report ke bajaye seedhi ghalti di ([01](01-system-architecture.md#engine-errors)); `checks: []` | `INCOMPLETE` | `ENGINE_FAILED` | 3 |
+| D6 | | Engine ki `NotXml` ya depth ghalti; `checks: []` | `INPUT_ERROR` | `NOT_XML` / `TOO_DEEP` | 2 |
+| D7 | Mukammal jaanch | Engine ne report di, magar koi stylesheet ya schema `FAILED`/`NOT_RUN` ([02](02-data-model.md#fields)) | `INCOMPLETE` | `INCOMPLETE` | 3 |
 | D8 | Findings | Fatal ya schema error | `FAIL` | — | 1 |
 | D8 | | Koi fatal nahin (warnings ho sakti hain) | `PASS` | — | 0 |
 
@@ -103,7 +104,7 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 | Haalat | Kya hota hai | Exit |
 | --- | --- | --- |
 | Pack pehle se `Cached` (theek) | Network nahin; "already ready" | 0 |
-| `Missing` ya `Invalid` | Engine ka fetch, **har source file alag** (engine 0.4.0 `fetch/mod.rs` `obtain`): (1) `--from-dir` mein woh file ho to wahi; us ka hash na mile to fetch **wahin ruk** jata hai, network par nahin jata. (2) Wahan na ho to engine ki pichli mukammal download, hash sahi ho to. (3) Warna network | 0 kamyab, 5 `FETCH_FAILED` |
+| `Missing` ya `Invalid` | Engine ka fetch, **har source file alag** (engine 0.4.0 `fetch/mod.rs` `obtain`): (1) `--from-dir` mein woh file ho to wahi; us ka hash na mile to fetch **wahin ruk** jata hai aur **us file** ke liye network nahin. (2) Wahan na ho to engine ki pichli mukammal download, hash sahi ho to. (3) Warna network. Peppol mein tarteeb: pehle archive, phir skeleton; is liye archive network se aa chuka ho aur phir local skeleton ghalat nikle, yeh mumkin hai (P0S-02) | 0 kamyab, 5 `FETCH_FAILED` |
 | Profile anjaana / unsupported | Kuch nahin | 2 / 4 |
 
 - `--from-dir` sirf **tarjeeh** hai; network band hone ka wada nahin. Adhoora folder akela nakami ki wajah nahin: ghayab files pichli download ya network se aa sakti hain. Adhoora folder, koi pichli download nahin aur network band → 5.

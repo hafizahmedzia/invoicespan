@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 ke baad).
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad).
 
 # Data Model (P0)
 
@@ -8,7 +8,7 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 
 - **Akela authority (`Candidate`, BR-12, owner sawal 4):** `einvoice-validator` 0.4.0 ke pins aur catalogue. InvoiceSpan khud koi rules hash nahin likhta aur na banata. `rules-pack/profiles.toml` mein hash nahin.
 - Do alag cheezein, do alag jagah:
-  1. **Load hua pack** (`profile.rules`, run mein ek dafa, R6 ke baad): `FetchedRuleSet` se. `release` = `version()`. `sources` = `sources()` ki har entry `{ what, file, algorithm, digest }` (Peppol 3.0.22: release archive aur ISO skeleton). `stylesheets` = `RuleSet::parse(fetched.manifest())?.stylesheets()` ki har entry `{ name, version, sha256 }`, poora 64 character SHA-256 (Peppol 3.0.22: `CEN-EN16931-UBL` 1.3.16 aur `PEPPOL-EN16931-UBL` 3.0.22). Pack load ho to dono lists kabhi khaali nahin; khaali hon to load `RULES_CORRUPT`.
+  1. **Load hua pack** (`profile.rules`, run mein ek dafa, R6 ke baad): `FetchedRuleSet` se. `release` = `version()`. `sources` = `sources()` ki har entry `{ what, file, algorithm, digest }`, engine ke lafz bilkul waise (`algorithm` = `"SHA-256"`, `digest` chhote harf hex; koi badlao nahin) (Peppol 3.0.22: release archive aur ISO skeleton). `stylesheets` = `RuleSet::parse(fetched.manifest())?.stylesheets()` ki har entry `{ name, version, sha256 }`, poora 64 character SHA-256 (Peppol 3.0.22: `CEN-EN16931-UBL` 1.3.16 aur `PEPPOL-EN16931-UBL` 3.0.22). Pack load ho to dono lists kabhi khaali nahin; khaali hon to load `RULES_CORRUPT`.
   2. **Is file par jo waqai chala** (`documents[].checks`, har document ka): engine ki `Report` se, neeche "Fields".
 - Text report ki aakhri lines mein sirf `rules archive sha256 0bec0d84c444`, yani **release archive** ke digest ke pehle 12 characters ([05](05-ui-design-system.md)); poori list JSON mein.
 - Pack `Missing`/`Invalid`/mismatch ho to `profile.rules` = `null`; koi hash ghara nahin jata.
@@ -28,9 +28,9 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
     "rules": {
       "release": "3.0.22",
       "sources": [
-        { "what": "the Peppol BIS Billing 3.0.22 release archive", "file": "peppol-bis-invoice-3-3.0.22.tar.gz", "algorithm": "sha256",
+        { "what": "the Peppol BIS Billing 3.0.22 release archive", "file": "peppol-bis-invoice-3-3.0.22.tar.gz", "algorithm": "SHA-256",
           "digest": "0bec0d84c444fd5afa3a4a2d6462e162afc157560bd100052b7e589bd94ebd13" },
-        { "what": "the ISO Schematron skeleton of ph-schematron-isosch 10.3.1", "file": "ph-schematron-isosch-10.3.1.jar", "algorithm": "sha256",
+        { "what": "the ISO Schematron skeleton of ph-schematron-isosch 10.3.1", "file": "ph-schematron-isosch-10.3.1.jar", "algorithm": "SHA-256",
           "digest": "f87dbacccf4a896ca315851107b2099ee210f83418cda6f65e8b1b87e3720bc0" }
       ],
       "stylesheets": [
@@ -72,7 +72,7 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 }
 ```
 
-(`"…pehli entry jaise…"` sirf is misaal ka chhota karna hai; asal JSON mein poori entries.)
+(`"…pehli entry jaise…"` aur neeche `"…upar wali…"` sirf is page par misaal chhoti karne ke liye hain; golden files aur asal JSON mein har jagah poore objects.)
 
 ### Fields
 
@@ -87,7 +87,7 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 | `documents[].path` | Masked mode mein `null` (P0R-01, [03](03-security-architecture.md#file-ka-naam-p0r-01)); stdin par hamesha `"<stdin>"`; `--show-values` par user ka raasta |
 | `document_type` | `UBL_INVOICE`, `UBL_CREDIT_NOTE`, `CII`, `UNKNOWN`, ya `null` (D1–D4 par, aur folder) |
 | `verdict` | `PASS`, `FAIL`, `INCOMPLETE`, `UNSUPPORTED`, `INPUT_ERROR` |
-| `checks[]` | Engine tak pahunchne wale document (D6 ke baad) par har **mutawaqqa** jaanch ki ek entry, manifest ki tarteeb mein: pehle schema, phir stylesheets. `{ "name", "kind": "SCHEMA" ya "STYLESHEET", "sha256", "status" }`. `sha256` stylesheet par engine ki `StylesheetReport.sha256` se (jo chali), schema par `null`. `status`: `RAN`, `FAILED` (report mein `failure`), ya `NOT_RUN` (report mein entry hi nahin). D1–D5 aur D6 ke engine error par `[]` |
+| `checks[]` | Sirf jab engine ne **report wapas di** (D7/D8) to har **mutawaqqa** jaanch ki ek entry, manifest ki tarteeb mein: pehle schema, phir stylesheets. `{ "name", "kind": "SCHEMA" ya "STYLESHEET", "sha256", "status" }`. `status`: `RAN`, `FAILED` (report mein `failure`), ya `NOT_RUN` (report mein entry hi nahin). `sha256`: `RAN` aur `FAILED` par engine ki `StylesheetReport.sha256` (jo report mein hai); `NOT_RUN` par `null`, kyunke report nahin (pack mein likha hash `profile.rules` mein hai); schema par hamesha `null`. D1–D5 par, aur D6 par (engine ki seedhi ghalti, koi report nahin) `[]` |
 | `findings[].source` | `SCHEMATRON` ya `SCHEMA` |
 | `findings[].stylesheet` | Us jaanch ka `checks[].name` jis ne finding di |
 | `findings[].rule_id` | Engine ki ID; engine ID na de to `null` (wazahat aur BT phir khaali; ID kabhi ghari nahin jati) |
@@ -99,7 +99,14 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 | `run_error` | Run ruka (R2–R6) to `{ "code", "message" }`; warna `null` |
 
 - `message` hamesha hamare template se ya masked engine matn se; parser ke apne error ka matn kabhi nahin. Kisi `message` mein user ka raasta nahin.
-- `INCOMPLETE` document ke `checks` mein kam az kam ek `FAILED` ya `NOT_RUN`; `PASS`/`FAIL` mein sab `RAN` ([01](01-system-architecture.md#einvoice-validator-adapter) "Takmeel").
+- `PASS`/`FAIL` ke `checks` mein sab `RAN`. `INCOMPLETE` ki do qismein ([01](01-system-architecture.md#einvoice-validator-adapter) "Takmeel", P0S-01):
+
+| Marhala | Kab | `checks` | `error.code` | Exit |
+| --- | --- | --- | --- | --- |
+| D6 | Engine ne seedhi ghalti di (maslan `Internal`, `Transform` bina schema error, naya variant), koi report nahin | `[]` (kisi khaas jaanch ko nakam kehna andaza hota) | `ENGINE_FAILED` | 3 |
+| D6 | Engine ki `NotXml` ya depth ghalti | `[]` | `NOT_XML` / `TOO_DEEP` (verdict `INPUT_ERROR`) | 2 |
+| D7 | Engine ne report di magar adhoori | Saari mutawaqqa entries (Peppol: schema aur do stylesheets), kam az kam ek `FAILED` ya `NOT_RUN` | `INCOMPLETE` | 3 |
+
 - **Error codes (P0):** run: `BAD_ARGUMENT`, `NOT_SUPPORTED`, `SHOW_VALUES_NOT_ALLOWED` (P0-03 se), `RULES_MISSING`, `RULES_CORRUPT`, `RULES_MISMATCH`. Document: `READ_FAILED`, `TOO_LARGE`, `UNSUPPORTED_ENCODING`, `DOCTYPE_NOT_ALLOWED`, `NOT_XML`, `TOO_DEEP`, `NOT_SUPPORTED`, `ENGINE_FAILED`, `INCOMPLETE`, `EMPTY_INPUT`. Fetch (sirf exit code aur stderr): `FETCH_FAILED`. Har code ka kam az kam ek test, us unit mein jahan woh code banta hai ([roadmap](../roadmap/phase-00-roadmap.md)).
 - **Jaanch ka tareeqa:** naya tool nahin. `RunReport` serde types hain; Codex har haalat ka golden JSON (`cli/tests/golden/*.json`) rakhe aur test exact milaye (version jaise badalne wale fields normalize kar ke). Summary ka hisaab test mein documents se dobara gina jaye. Jahan stdout khaali hona chahiye (R1, panic) wahan test khaali-pan milaye, JSON parse na kare. `report-v0.schema.json` sirf documentation ke liye, P0 mein machine jaanch nahin (D-03 se bahar tool nahin).
 
@@ -139,7 +146,7 @@ R2–R6 ka `message` hamara template; us mein user ka raasta ya cache folder ka 
 ```
 
 - `status`: `READY`, `MISSING`, `INVALID`, `UNSUPPORTED`. `READY` par `rules` bilkul `check` ke `profile.rules` jaisa (poori lists); baqi par `null`.
-- `reason`: `READY` par `null`; `INVALID` par engine ki wajah ka hamara template (engine ka matn nahin); `UNSUPPORTED` par profiles.toml ki wajah.
+- `reason`: `READY` par `null`; `MISSING` par hamesha `"not fetched; run: ispan rules fetch <id>"`; `INVALID` par hamara template `"rules cache is damaged; run: ispan rules fetch <id>"` (engine ka matn nahin); `UNSUPPORTED` par profiles.toml ki wajah.
 - Cache folder tay na ho sake (`RuleSetCache::new()` fail): `cache_dir` = `null`, `profiles` = `[]`, `run_error` = `{ "code": "RULES_MISSING", "message": "rules cache folder could not be determined; set ISPAN_RULES_DIR" }`, exit 5.
 - `cache_dir` user ki apni machine ka raasta hai, invoice ka nahin; masking ke bahar.
 
