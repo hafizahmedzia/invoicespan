@@ -1,0 +1,90 @@
+# AGENTS.md — InvoiceSpan
+
+## Project
+
+- **What:** Open-source toolkit jo e-invoices check karta hai aur validation errors saaf zaban mein samjhata hai. Phase 1: Rust core library, `ispan` CLI aur rules pack (Peppol BIS 3.0, XRechnung, EN16931).
+- **Project Type:** Large (`development`, `staging`, `production`).
+- **Risk:** Pending (owner se tasdeeq). Invoices mein karobari data hota hai; hosted web checker aur API server aane par risk dobara dekhna hai.
+- **Customer / Decision Owner:** Hafiz Ahmed Zia (own product).
+- **Repo:** `hafizahmedzia/invoicespan` (public, open source; [ADR-001](Docs/decisions/ADR-001-public-open-source.md)).
+- **Console File:** `/Users/ahmedzia/lab/Console/projects/invoicespan.md`
+- **Project Docs:** `Docs/README.md`
+- **Shared Setup:** `/Users/ahmedzia/lab/Console/AGENTS.md` aur Console `rules/` (GitHub Rules, Project Rules, Large Project Rules; web checker ke liye Design Rules).
+- **Language:** Jawab Roman Urdu mein; code, commands, paths aur identifiers asal shakal mein.
+
+## Layers
+
+Poora project abhi design hota hai; build phases mein (owner, 2026-12-14). Har layer ka andar ka structure Stage 7 (Architecture) par tay hoga.
+
+| Layer | Folder | Kaam | Build |
+| --- | --- | --- | --- |
+| Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | Phase 1 |
+| CLI | `cli/` | `ispan` command, terminal aur CI ke liye | Phase 1 |
+| Rules pack | `rules-pack/` | Peppol, XRechnung aur EN16931 ke rules aur un ki wazahat; code se alag versions | Phase 1 |
+| Web checker | `web/` | Browser mein invoice check karne ka page | Baad ka phase |
+| API server | `server/` | Hosted version (owner ka server) | Baad ka phase |
+
+Database aur mobile layer nahin.
+
+## Read First
+
+- Yeh file → `Docs/repo-map/handoff.md` → `Docs/README.md` → `Docs/repo-map/00-repo-overview.md` → `Docs/repo-map/01-source-of-truth.md` → `Docs/repo-map/status.md` → mutalliq PRD/architecture owner → nearest layer `AGENTS.md` → jin files par kaam hai.
+- **Layer Rules:** `core/AGENTS.md`, `cli/AGENTS.md`, `rules-pack/AGENTS.md`, `web/AGENTS.md`, `server/AGENTS.md`.
+- Har task par sab kuch parhna zaroori nahin; sirf woh jo task ko chahiye.
+
+## Stack
+
+- **Choices:** Core, CLI aur API server Rust mein (server Axum); web checker Astro, Cloudflare Pages par. Tafseel aur versions Stage 7 par `Docs/architecture/` aur ADR mein.
+- **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
+- **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
+- **Engineering Rules:** Pending. Owner ki manzoori ke baad "Locked (Console <tag>)" likha jayega.
+
+## Architecture Boundaries
+
+- Secrets code, docs ya commits mein kabhi nahin. Har credential ki asal value sirf Infisical mein; Dokploy mein sirf aam settings aur `${{vault...}}` references (Console `skills/docker-setup`).
+- Database aur app ke ports public nahin; bahar se raasta Cloudflare Tunnel ya Access se.
+- Repo public hai: asal invoices, asal logon ya companies ka data, IBAN, VAT IDs ya customer files repo, tests, docs, issues aur reports mein kabhi nahin. Tests sirf banaye hue ya official sample invoices se.
+- Rules pack mein bahar se aaye rules (Schematron waghera) sirf unke license ki tasdeeq ke baad, source aur version ke saath.
+
+## Commands
+
+- **Run Locally:** Pending (Stage 7).
+- **Checks:** Pending (Stage 7; har layer ke format, lint, type check, test aur build commands).
+- **Secrets Scan:** `gitleaks git . --redact` push se pehle (aur CI mein).
+
+## Environments
+
+| Environment | Server | Branch / Trigger | URL |
+| --- | --- | --- | --- |
+| Local | MacBook (OrbStack) | — | Pending |
+| Staging | Pending | `staging` branch; trigger Pending | Pending |
+| Production | Pending | `production`; deploy sirf owner manually | Pending |
+
+CLI aur library ka release (crates.io waghera) Pending.
+
+## Project Rules
+
+- **Kaam Ki Taqseem (owner, 2026-12-14):** Documentation ka sara kaam Claude karta hai; code ka sara kaam Codex. Dono ek doosre ka kaam jaanchte hain.
+- **Agents Ka Silsila:** Kaam `Docs/briefs/` ki brief se diya jata hai, report `Docs/reports/` mein, aur `Docs/repo-map/handoff.md` ki aakhri line agle agent ka ishara (Console Large Project Rules → Agent Rules).
+- **Research Reports:** Poori research reports repo se bahar rehti hain; sirf tasdeeq shuda nateeje aur sources `Docs/prd/00-product-design.md` mein.
+- Code Structure (700 / 1,000 lines), Definition of Done aur No Silent Shortcuts Console `rules/project-rules.md` se laagu hain.
+
+## Docs Update
+
+- Har task ke baad Console Large Project Rules ka "Post-Task Audit": sirf mutalliq `Docs/` owners aur `Docs/repo-map/status.md`; jis technical doc ki `.owner.md` maujood ho, woh bhi usi commit mein. Nayi `.owner.md` sirf owner ke kehne par.
+- **Handoff (lazmi):** Jis turn mein kaam hua ya owner ne faisla diya, jawab se pehle `Docs/repo-map/handoff.md` update karo: kya hua, kya tay hua, kya baqi. Secrets nahin.
+
+## Git
+
+- **Commit:** `<type>: <wazahat> (vX.Y.Z)`; types `docs`, `feat`, `fix`, `chore`, `release`.
+- **Tag:** Usi commit par annotated tag `X.Y.Z` (bina `v`); published tag move ya overwrite nahin.
+- **Branches:** Kaam `development` par, test `staging` par, live `production`.
+- **Safety:** Force push nahin; secrets commit nahin; khatarnak commands sirf owner ki manzoori se.
+- **Production Actions:** Jo push, tag ya workflow production badal sakta ho, woh production kaam hai; sirf owner ki manzoori se.
+- **Production Mein Docs Nahin (owner, 2026-12-14):** `production` branch mein sirf code, `README.md`, `LICENSE` aur zaroori public files jayengi. `Docs/` folder aur workflow ki files (handoff, briefs, reports, `AGENTS.md` files) `production` mein kabhi nahin jayengi. Pehle code se pehle `production` mein kuch nahin. Jo agent pehli dafa `production` ke liye kaam ya prompt tayyar kare, woh yeh qaida us mein likhe aur bheji jaane wali files ki list owner se manzoor karwaye.
+- **Docs Abhi Public (owner, 2026-12-14):** Repo public hai, is liye `development` par `Docs/` sab ko nazar aate hain; owner ne yeh maana hai. Project mukammal hone par docs ko alag private repo mein le jaane ka faisla tab hoga.
+- **Full Rules:** Console `rules/github-rules.md`.
+
+## Done
+
+- Kaam tab "done" hai jab Console Definition of Done poori ho, aur aakhri report Roman Urdu mein ho: kya badla, kaunse checks chale ya nahin chale, aur kya risk baqi hai.
