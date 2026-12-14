@@ -1,7 +1,7 @@
 # ADR-004: Demand Prototype P0 Lifecycle Se Pehle, Aur Us Ka Dhancha
 
 - **Date:** 2026-12-14
-- **Status:** Accepted for P0 (owner: "Product Design Approved" aur P0 ki ijazat, 2026-12-14). Technical faisle D-01 se D-08 `Candidate` hain; owner ki ek haan ("P0 Architecture Agreed") ke baad `Agreed`, aur tab Codex code shuru kare.
+- **Status:** Accepted for P0 (owner: "Product Design Approved" aur P0 ki ijazat, 2026-12-14). D-01 se D-08 `Agreed` (owner: "P0 Architecture Agreed", 2026-12-14). Code ka aaghaz phir bhi P0-00 gap-finder report ke baad owner ki alag haan se (owner, 2026-12-14).
 
 ## Context
 

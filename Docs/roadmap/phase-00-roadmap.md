@@ -4,12 +4,12 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14). [Master roadmap]
 
 **Maqsad:** 30 din ke demand test ke hafta 3–4 ke liye chhota tool: German developer apni Peppol invoice check kare aur har aam fatal error ki saaf wazahat paye ([PRD](../prd/01-prd.md) section 3).
 **Bahar:** compare, support report, XRechnung, EN16931, CII, Credit Note, web, API, release/install.
-**Branch:** `development`. Har unit ka apna commit aur tag, `0.0.7` se.
+**Branch:** `development`. Har unit ka apna commit aur tag, `0.0.8` se.
 
 | Unit | Kaun | Kya | Chhoota hai | Acceptance | Depend |
 | --- | --- | --- | --- | --- | --- |
-| P0-00 | Codex | Gap Finder `phase` P0 docs par (PRD 01–05, architecture 00–05, ADR-004, yeh file, brief) | Sirf report | `Docs/reports/codex-p0-gap-finder-<date>.md`; Blocker ho to code se pehle Claude theek kare | Owner D-01–D-08 haan |
-| P0-01 | Codex | Workspace, `rust-toolchain.toml`, `versions.lock.json`, `deny.toml`, `clippy.toml` (disk par likhna mana), CI workflow, khaali crates jo build hon | Root, teeno crates, `.github/workflows/ci.yml` | `cargo fmt/clippy/test/deny` hare; CI hara; actions SHA par | P0-00 |
+| P0-00 | Codex | Gap Finder `architecture` aur `phase` ek report mein, **poore docs** par: product design, ADR 1–4, PRD 01–05, architecture 00–05, roadmap, brief, root aur layer AGENTS.md; aapas ke takraao, chhooti cheezein, toote silsile (product design → PRD → architecture → roadmap → tests) | Sirf report | `Docs/reports/codex-p0-gap-finder-<date>.md`; Blockers Claude theek kare; phir owner code ki haan de | D-01–D-08 (ho chuke) |
+| P0-01 | Codex (owner ki code wali haan ke baad) | Workspace, `rust-toolchain.toml`, `versions.lock.json`, `deny.toml`, `clippy.toml` (disk par likhna mana), CI workflow, khaali crates jo build hon | Root, teeno crates, `.github/workflows/ci.yml` | `cargo fmt/clippy/test/deny` hare; CI hara; actions SHA par | P0-00 |
 | P0-02 | Codex | Engine slot, einvoice adapter, `rules fetch`/`list`, `check` (file, folder, stdin), verdicts, exit codes, batch, JSON schema v0, text render (wazahat ke baghair) | `core`, `cli`, `rules-pack/profiles.toml` | Neeche "Tests"; conformance job: official 3.0.22 unit cases par ghalat PASS 0 | P0-01 |
 | P0-03 | Codex | Masking, `--show-values`, panic hook, disk-write guard, privacy test | `core/mask.rs`, `cli/main.rs` | Privacy aur Break-It tests | P0-02 |
 | P0-04 | Codex | Explanations aur BT map ka loader, report mein jorna, coverage ginti | `rules-pack`, `core/explain.rs`, render | Har wazahat wali finding par title/why/fix; baqi par "no explanation yet"; ginti sahi | P0-02 |

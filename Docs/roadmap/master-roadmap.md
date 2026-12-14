@@ -7,14 +7,14 @@ Document Status: Draft (2026-12-14). Phases ki tarteeb Stage 8 par owner manzoor
 - **Marhala:** Product design `Approved` (2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) Stage 4–8 ke lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
 - **Active phase:** Phase 0, [phase-00-roadmap](phase-00-roadmap.md).
 - **Active brief:** [codex-p0-build-2026-12-14](../briefs/codex-p0-build-2026-12-14.md).
-- **Rok:** Codex code tab shuru kare jab owner D-01–D-08 par haan kahein ("P0 Architecture Agreed").
+- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). Pehle Codex P0-00: poore docs par gap-finder. Code (P0-01 se) sirf report ke Blockers band hone aur owner ki alag haan ke baad.
 - **P0 ke baad:** 30 din ka demand test; shart poori ho to Stage 4–8 (PRD final, lock, architecture lock, roadmap) aur Phase 1.
 
 ## Phases
 
 | Phase | Kya | Version | Start gate | Label |
 | --- | --- | --- | --- | --- |
-| 0 Demand Prototype (P0) | `ispan check` sirf Peppol 3.0.22 UBL Invoice, text/JSON, exit codes, masking, ~20 wazahatein, CI misaal | `0.0.x` | Owner: P0 ijazat (ho chuki) aur D-01–D-08 haan | `Approved` (P0) |
+| 0 Demand Prototype (P0) | `ispan check` sirf Peppol 3.0.22 UBL Invoice, text/JSON, exit codes, masking, ~20 wazahatein, CI misaal | `0.0.x` | P0 ijazat aur D-01–D-08 (ho chuke); code ke liye P0-00 ke baad owner ki haan | `Approved` (P0) |
 | 1 CLI V1 | Support table ke sab profiles (paimane poore hon to), compare, support report, rules update/use, wazahat coverage, install (GitHub Releases, crates.io) | `0.1.0` se | Demand test ki shart, "Product Baseline v1 — Locked", "Architecture Baseline v1 — Locked" | `Candidate` |
 | 2 Web Checker | Astro, Cloudflare Pages, browser mein check (data save nahin) | `0.2.0` se | Phase 1 review; web ka license | `Candidate` |
 | 3 Hosted API | Owner ka server, Axum, invoices save nahin | `0.3.0` se | Phase 2 review; server ka license | `Candidate` |

@@ -37,7 +37,7 @@ Database aur mobile layer nahin.
 - **Choices:** Core, CLI aur API server Rust mein (server Axum); web checker Astro, Cloudflare Pages par. Tafseel aur versions Stage 7 par `Docs/architecture/` aur ADR mein.
 - **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
 - **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
-- **Engineering Rules:** `Candidate`: "Locked (Console 0.2.11)", CLI par login, API, database, files, email aur mobile ke hisse `Not applicable` ([ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). Owner ki haan ke baad pakka.
+- **Engineering Rules:** Locked (Console 0.2.11) (owner, 2026-12-14; [ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). CLI par login, API, database, files, email aur mobile ke hisse `Not applicable`.
 - **P0 Dhancha:** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)).
 
 ## Architecture Boundaries

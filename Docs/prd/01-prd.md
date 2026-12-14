@@ -42,7 +42,6 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 
 ## 6. Sawal (Phase 1 se pehle)
 
-- 🆕 P0 ke technical faisle D-01 se D-08 ([ADR-004](../decisions/ADR-004-p0-prototype.md)): owner ki ek haan.
-- Peppol 3.1.0 ka `format-integer()` (upstream issue owner ki ijazat se).
+- Peppol 3.1.0 ka `format-integer()`: upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka (owner, 2026-12-14); jawab ka intezar.
 - XRechnung, EN16931, CII aur Credit Note ka engine test.
 - OpenPeppol rule files ki license.

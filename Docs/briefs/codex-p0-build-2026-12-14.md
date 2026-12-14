@@ -4,7 +4,27 @@
 - **Date:** 2026-12-14
 - **Likha:** Claude
 - **Branch:** `development` (seedha). Claude ke docs `claude/project-thread-mwgmve` se aate hain; Codex unhein `development` mein merge aur tag karta hai.
-- **Shuru ki shart:** owner ne product design aur P0 manzoor kiye (2026-12-14). Code tab shuru karo jab owner [ADR-004](../decisions/ADR-004-p0-prototype.md) ke D-01–D-08 par haan kahein ("P0 Architecture Agreed"). Tab tak sirf P0-00.
+- **Manzooriyan:** product design aur P0 (owner, 2026-12-14); [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–D-08 "P0 Architecture Agreed" (owner, 2026-12-14).
+- **Abhi sirf P0-00 (owner, 2026-12-14):** is session mein koi code nahin. P0-00 ki report likho aur ruko. P0-01 se code tab shuru hoga jab report ke Blockers Claude theek kar de aur owner alag se code ki haan de.
+
+## P0-00: Poore Docs Par Gap Finder
+
+Console `skills/gap-finder`: modes `architecture` aur `phase` ek hi report mein, aur PRD ka silsila (mode `prd` ka woh hissa; design canvas ka hissa CLI par laagu nahin). Docs Claude ne likhe, is liye jaanch tum karo.
+
+**Kya parhna hai (sab):** `Docs/prd/00-product-design.md`, ADR-001 se ADR-004 aur `Docs/decisions/README.md`, `Docs/prd/01`–`05`, `Docs/architecture/00`–`05`, `Docs/roadmap/master-roadmap.md` aur `phase-00-roadmap.md`, yeh brief, root `AGENTS.md`, `core/`, `cli/`, `rules-pack/` ke `AGENTS.md`, `Docs/repo-map/` (status, source of truth, handoff), aur `Docs/reports/engine-test-2026-12-14.md`.
+
+**Kya dhoondhna hai:**
+1. **Takraao:** do files ek cheez alag batayen (exit codes, verdicts, flags, masking fields, versions, tags, kaun kya karega, labels `Approved`/`Candidate`).
+2. **Chhooti cheez:** product design ka koi faisla, safar (J), "agar aisa ho to" ya qaida jo PRD, architecture ya roadmap mein kahin nahin pohancha; ya P0 ke scope ki cheez jis ka unit ya test nahin.
+3. **Toote silsile:** J → UF → PG; BR → architecture → test; har exit code aur har Break-It case ka test; har error code (`02-data-model`) ka kahin istemal.
+4. **Engine ki haqeeqat:** architecture mein `einvoice-validator` 0.4.0 ke jo naam aur rawayye likhe (`fail_closed`, `Report::is_complete`, `Error` variants, `RuleSetCache`, `fetch` bina `cen-ubl`) woh crate ki asal docs/source se milao. Agar `fetch` bina `cen-ubl` Peppol load nahin karta to Blocker.
+5. **Codex ke liye kami:** koi cheez jo code likhte waqt andaza lagwaye (naam, shakal, hadd), ya do tareeqon se samjhi ja sake.
+6. **Console qaiday:** Large Project Rules, Engineering Rules (Locked 0.2.11), Document Status, ADR append-only, production mein docs nahin, versioning.
+7. **Over-engineering:** P0 ke liye zaroorat se zyada cheez.
+
+**Report:** `Docs/reports/codex-p0-gap-finder-<YYYY-MM-DD>.md`, findings `P0G-01`… har ek: darja (Blocker / Important / Minor), file aur jagah, kya ghalat, saboot, tajweez, aur kaun theek kare (Claude docs, owner faisla). Aakhir mein owner ke liye Roman Urdu khulasa: code shuru karne ke liye tayyar ya nahin.
+
+**Commit:** sirf report, `status.md` aur `handoff.md` (aakhri line: "P0-00 report tayyar, Claude Blockers theek kare"). `docs: P0 docs par gap-finder report (v0.0.8)`, tag `0.0.8`. Docs khud theek mat karo.
 
 ## Parhai (is tarteeb se)
 
@@ -18,7 +38,7 @@
 
 ## Kaam
 
-Units P0-00 se P0-05, roadmap ki tarteeb se. Har unit ke baad:
+Owner ki code wali haan ke baad units P0-01 se P0-05, roadmap ki tarteeb se. Har unit ke baad:
 
 1. Quality gates: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`.
 2. `gitleaks git . --redact`.
@@ -26,14 +46,14 @@ Units P0-00 se P0-05, roadmap ki tarteeb se. Har unit ke baad:
 
 | Unit | Commit type | Tag |
 | --- | --- | --- |
-| P0-00 gap-finder report | `docs` | `0.0.7` |
-| P0-01 workspace aur CI | `chore` | `0.0.8` |
-| P0-02 engine, check, rules, exit codes | `feat` | `0.0.9` |
-| P0-03 masking aur privacy | `feat` | `0.0.10` |
-| P0-04 wazahat loader | `feat` | `0.0.11` |
-| P0-05 CI misaal, README, audit | `docs` ya `chore` | `0.0.12` |
+| P0-00 gap-finder report | `docs` | `0.0.8` |
+| P0-01 workspace aur CI | `chore` | agla khaali |
+| P0-02 engine, check, rules, exit codes | `feat` | agla khaali |
+| P0-03 masking aur privacy | `feat` | agla khaali |
+| P0-04 wazahat loader | `feat` | agla khaali |
+| P0-05 CI misaal, README, audit | `docs` ya `chore` | agla khaali |
 
-Agar Claude ka koi docs commit beech mein aaye to woh agla number le leta hai; tag hamesha agla khaali number, purana tag kabhi move nahin.
+P0-00 ke baad Claude ke fixes bhi tag lenge, is liye har unit ka tag us waqt ka agla khaali number; purana tag kabhi move nahin.
 
 ## Pakke Faisle (badalne se pehle Claude/owner)
 

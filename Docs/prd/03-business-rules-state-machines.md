@@ -18,7 +18,7 @@ Asal: [product design](00-product-design.md) section 7 aur [ADR-003](../decision
 | BR-08 | Report hamesha profile, profile version, engine version aur rules hash dikhaye. | Haan | `Approved` |
 | BR-09 | Hassas values (naam, pata, VAT ID, IBAN, account, email, phone) default masked, har output mein. | Haan | `Approved` |
 | BR-10 | Invoice ki koi copy disk par nahin; logs, panic aur errors mein invoice ka matn ya values nahin. | Haan | `Approved` |
-| BR-11 | P0 mein `--profile` lazmi; invoice se profile ka andaza nahin. | Haan | 🆕 `Candidate` (D-04) |
+| BR-11 | P0 mein `--profile` lazmi; invoice se profile ka andaza nahin. | Haan | `Approved` (D-04, owner 2026-12-14) |
 | BR-12 | Rules ka version aur hash `rules-pack` ke metadata se pinned; doosra hash qabool nahin. | Haan | `Approved` |
 
 ## Document Ka Verdict

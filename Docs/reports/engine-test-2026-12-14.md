@@ -60,4 +60,4 @@ Peppol ki examples (10 aur mulki) se har element ek ek kar ke hataya, aur raqam 
 
 ## Nateeja
 
-Peppol 3.0.22 (UBL) par `einvoice-validator` ne 4,113 cases mein Saxon jaisa nateeja diya: ghalat PASS 0, ghalat reject 0. 3.1.0 ek missing function ki wajah se load nahin hota; function ki jagah ek line badal kar 4,150 cases mein bhi farq zero. Upstream ke liye issue ka draft tayyar hai; GitHub par post karna owner ki ijazat se.
+Peppol 3.0.22 (UBL) par `einvoice-validator` ne 4,113 cases mein Saxon jaisa nateeja diya: ghalat PASS 0, ghalat reject 0. 3.1.0 ek missing function ki wajah se load nahin hota; function ki jagah ek line badal kar 4,150 cases mein bhi farq zero. Upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) owner ne 2026-12-14 ko post kiya.

@@ -2,32 +2,33 @@ Document Status: Draft
 
 # InvoiceSpan
 
-Aakhri update 2026-12-14, Claude: owner ki manzoori darj; P0 ka PRD (01–05), architecture (00–05), ADR-004, layer AGENTS.md, roadmap aur Codex ki build brief likhi, `0.0.6`, branch `claude/project-thread-mwgmve` par. Codex merge kare aur tag `0.0.6` lagaye. Owner D-01–D-08 par haan kahein to Codex [brief](../briefs/codex-p0-build-2026-12-14.md) se P0-00 shuru kare.
+Aakhri update 2026-12-14, Claude: owner ne D-01–D-08 par "P0 Architecture Agreed" di aur Peppol 3.1.0 ka upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post kiya; dono darj. Codex brief badli: code abhi nahin, pehle P0-00 poore docs par gap-finder. `0.0.6` (`d05986f`) aur `0.0.7` branch `claude/project-thread-mwgmve` par. Codex dono merge aur tag kare, phir [brief](../briefs/codex-p0-build-2026-12-14.md) se P0-00 chalaye.
 
 ## Abhi Kahan Hain
 
-[InvoiceSpan](https://github.com/hafizahmedzia/invoicespan) public Large project hai. Kaam `development` par; `0.0.5` tak merge aur tag; `0.0.6` `claude/project-thread-mwgmve` par. [Product design](../prd/00-product-design.md) `Approved` (owner, 2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)): PRD aur architecture P0 ki had tak `Draft`, [phase-00 roadmap](../roadmap/phase-00-roadmap.md) `In Use`. Code abhi nahin.
+[InvoiceSpan](https://github.com/hafizahmedzia/invoicespan) public Large project hai. Kaam `development` par; `0.0.5` tak merge aur tag; `0.0.6` aur `0.0.7` `claude/project-thread-mwgmve` par. [Product design](../prd/00-product-design.md) `Approved` (owner, 2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)): PRD aur architecture P0 ki had tak `Draft`, [phase-00 roadmap](../roadmap/phase-00-roadmap.md) `In Use`. Code abhi nahin.
 
 ## Agla Qadam
 
-1. Codex `0.0.6` merge aur tag kare.
-2. Owner ADR-004 ke D-01–D-08 par haan kahein ("P0 Architecture Agreed") ya badlein.
-3. Codex [brief](../briefs/codex-p0-build-2026-12-14.md): P0-00 gap-finder `phase`, phir P0-01 se.
+1. Codex `0.0.6` aur `0.0.7` merge aur tag kare.
+2. Codex [brief](../briefs/codex-p0-build-2026-12-14.md): P0-00, poore docs par gap-finder (report `0.0.8`).
+3. Claude Blockers theek kare; owner code ki haan de; phir Codex P0-01 se.
 
 ## Faisle Baqi
 
 - Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
-- Peppol 3.1.0: `einvoice-validator` mein `format-integer()` (upstream issue owner ki ijazat se, ya hamara patch); 22 Feb 2027 se pehle.
+- Peppol 3.1.0: `einvoice-validator` mein `format-integer()`; upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka, jawab ka intezar (ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
-- P0 ke technical faisle D-01–D-08 ([ADR-004](../decisions/ADR-004-p0-prototype.md)): owner ki haan.
+- P0 ka code shuru karne ki haan: P0-00 gap-finder report ke baad (owner).
 - CI mein `--show-values` rokna (`Candidate`).
 - `production` mein `.github/workflows/` jaye ya nahin (Release phase).
 - OpenPeppol rule files ki license (repo mein LICENSE nahin mili).
-- Engineering Rules "Locked (Console 0.2.11)" (D-08, `Candidate`).
 - Console mein `projects/invoicespan.md` banana.
 
 ## Tay Ho Chuka
 
+- 2026-12-14, owner. ADR-004 ke D-01–D-08 "P0 Architecture Agreed" (Engineering Rules Locked, Console 0.2.11). Codex abhi code shuru nahin karega; pehle P0-00 poore docs par gap-finder.
+- 2026-12-14, owner. Peppol 3.1.0 ka upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) apne account se post kiya.
 - 2026-12-14, owner. "Product Design Approved" aur demand prototype (P0) banane ki ijazat ("Dono approved"). ADR-003 ke defaults (UNSUPPORTED, exit codes 0–5, masking) isi ke saath manzoor.
 - 2026-12-14, owner. Product design ke sawal 1–9 manzoor: pehla user German ERP/billing developers; V1 English, German baad mein; sirf fix ka ishara; invoices kabhi save nahin; pehle 30 din ka demand test; sirf muft services aur apna server; issues shuru se, PRs Phase 1 ke baad; risk Medium; doosre mulk baad mein.
 - 2026-12-14, owner. Engine: core mein slot, V1 mein `einvoice-validator`, Java sirf testing aur zaroorat par fallback, apna engine baad mein ([ADR-002](../decisions/ADR-002-engine-slot.md)).
@@ -49,6 +50,7 @@ Aakhri update 2026-12-14, Claude: owner ki manzoori darj; P0 ka PRD (01–05), a
 
 ## Ho Chuka
 
+- 2026-12-14, Claude. D-01–D-08 ki manzoori aur issue #57 ADR-002/004, engine report, AGENTS.md, roadmap aur status mein darj; Codex brief mein P0-00 ka scope poore docs tak aur code ki rok.
 - 2026-12-14, Claude. Product design `Approved` darj; PRD 01–05 aur architecture 00–05 (P0 ki had tak), ADR-004, core/cli/rules-pack AGENTS.md, root AGENTS.md ke commands, master aur phase-00 roadmap, Docs README, repo-map aur Codex ki P0 build brief.
 - 2026-12-14, Codex. `0.0.5` merge aur tag.
 - 2026-12-14, Claude. Gap-finder GF-01 se GF-10: support table, engine ke paimane, engine test report, ADR-003 (Java ship nahin, `UNSUPPORTED`, exit codes 0–5, data masking, licenses alag), compare qaida, J6–J8 aur R4, demand prototype, wazahat coverage; ADR-001/002 status notes aur AGENTS.md boundaries.

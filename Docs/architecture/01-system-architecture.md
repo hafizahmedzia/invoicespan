@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Candidate`; owner ki haan ke baad `Agreed`.
+Document Status: Draft (P0, 2026-12-14). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
 
 # System Architecture (P0)
 

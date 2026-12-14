@@ -5,4 +5,4 @@
 | [ADR-001](ADR-001-public-open-source.md) | Accepted | Repo public open source, ek hi repo; `production` mein sirf code, docs nahin; root license Apache-2.0; web checker aur API server ka license Pending |
 | [ADR-002](ADR-002-engine-slot.md) | Accepted | Core mein engine slot; V1 mein `einvoice-validator`; KoSIT/phive (Java) sirf testing; fallback ko ADR-003 ne `UNSUPPORTED` se badla; apna engine baad mein |
 | [ADR-003](ADR-003-v1-hadein.md) | Accepted | Java ship nahin, fail profile `UNSUPPORTED`; exit codes 0–5; data masking aur koi temp copy nahin; har license alag, binary mein rules Pending |
-| [ADR-004](ADR-004-p0-prototype.md) | Accepted (P0); D-01–D-08 `Candidate` | Demand prototype P0 PRD/architecture lock se pehle; workspace (core, cli, rules-pack), engine `fetch` feature, profile lazmi, masking by value, rules cache, test data, Engineering Rules |
+| [ADR-004](ADR-004-p0-prototype.md) | Accepted (P0); D-01–D-08 `Agreed` (owner, 2026-12-14) | Demand prototype P0 PRD/architecture lock se pehle; workspace (core, cli, rules-pack), engine `fetch` feature, profile lazmi, masking by value, rules cache, test data, Engineering Rules |
