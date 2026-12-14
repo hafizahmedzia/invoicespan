@@ -2,30 +2,30 @@ Document Status: In Use (14 December 2026)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-14, Codex. [P0-00f ki report](../reports/codex-p0s-recheck-2026-12-14.md) tayyar hai. P0S-01 se 04 band hain. Koi naya takraao nahi mila.
+Aakhri update 2026-12-14, Claude. Owner ne saaton sawal aur "P0 Build Approved" manzoor kiye; [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) mein darj (`0.0.15`). Codex P0-01 se code shuru kare.
 
 ## Abhi Kahan Hain
 
-Public Large project, kaam `development` par. Claude ka `d2e15ea` merge hua aur GitHub par tag `0.0.13` verify hua. `0.0.14` mein sirf report, status aur handoff hain. Product design Approved, ADR-004 D-01–08 Agreed, P0 ki PRD aur architecture Draft. Code shuru nahi hua.
+Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings. `0.0.15` mein ADR-005, labels `Approved`, roadmap, brief aur OpenPeppol email ka draft. Product design Approved, ADR-004 D-01–08 Agreed, ADR-005 Accepted, P0 ki PRD aur architecture Draft. Code abhi shuru nahi hua.
 
 ## Agla Qadam
 
-1. Saaton sawal aur `P0 Build Approved` owner ke paas Pending hain. Kisi tajweez ko manzoor na samjhein.
-2. P0-00f mein koi khula Blocker nahi mila. Owner ki alag build manzoori ke baad hi Codex [P0-01](../roadmap/phase-00-roadmap.md) shuru kare. P0-03 ke liye sawal 1 ka jawab darkar hai.
+1. Codex `0.0.15` merge aur tag kare, phir [brief](../briefs/codex-p0-build-2026-12-14.md#kaam) ke mutabiq [P0-01](../roadmap/phase-00-roadmap.md) shuru kare.
+2. Owner: 5 German teams se rabta aur demand test ki tareekhein; OpenPeppol ko [license email](../briefs/owner-openpeppol-license-email-2026-12-14.md) khud bhejna.
 
 ## Faisle Baqi
 
 - Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
 - Peppol 3.1.0: `einvoice-validator` mein `format-integer()`; upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka, jawab ka intezar (ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
-- P0 ka code abhi ruka hai. P0-00f ke baad owner ki alag `P0 Build Approved` baqi hai.
-- Owner ke 7 sawal ([1–6](../reports/claude-p0-gap-fixes-2026-12-14.md), [7](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)): `--show-values` ki had, 20 MiB (20,971,520 bytes), sirf UTF-8, BR-12 authority, demand test ki tareekhein aur rabta, OpenPeppol se license ki wazahat, masked report mein file ka naam.
+- Demand test ki tareekhein aur 5 teams se rabta (owner).
 - `production` mein `.github/workflows/` jaye ya nahin (Release phase).
-- OpenPeppol rule files ki license (repo mein LICENSE nahin mili).
+- OpenPeppol rule files ki license (repo mein LICENSE nahin mili). Email ka draft tayyar, owner bhejenge; jawab bahari pilot (hafta 3) se pehle chahiye.
 - Console mein `projects/invoicespan.md` banana.
 
 ## Tay Ho Chuka
 
+- 2026-12-14, owner. "Sub manzoor p0 approved": saaton sawal Claude ki tajweez ke mutabiq aur "P0 Build Approved" ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). `--show-values` sirf terminal; had 20 MiB = 20,971,520 bytes; sirf UTF-8, DOCTYPE mana; rules ki pehchan engine se; demand test build ke saath, rabta aur tareekhein owner; OpenPeppol license wazahat pilot se pehle, email owner bhejenge; masked mode mein file ka naam nahin, `#n`.
 - 2026-12-14, owner. ADR-004 ke D-01–D-08 "P0 Architecture Agreed" (Engineering Rules Locked, Console 0.2.11). Codex abhi code shuru nahin karega; pehle P0-00 poore docs par gap-finder.
 - 2026-12-14, owner. Peppol 3.1.0 ka upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) apne account se post kiya.
 - 2026-12-14, owner. "Product Design Approved" aur demand prototype (P0) banane ki ijazat ("Dono approved"). ADR-003 ke defaults (UNSUPPORTED, exit codes 0–5, masking) isi ke saath manzoor.
@@ -49,6 +49,7 @@ Public Large project, kaam `development` par. Claude ka `d2e15ea` merge hua aur 
 
 ## Ho Chuka
 
+- 2026-12-14, Claude. `0.0.15`: ADR-005 aur index, saat jagah labels `Approved` (architecture 02–04, PRD 01–04, `cli/AGENTS.md`), roadmap aur brief mein build ki ijazat, OpenPeppol email ka draft. Koi code nahin.
 - 2026-12-14, Codex. P0-00f mein chaaron P0S hal band aur koi nayi P0T finding nahi mili. 0.0.12 se 0.0.13 ka farq, engine 0.4.0 ka source, JSON misaalein, hashes aur tests ki likhi hui shartein milayin. Koi code, build, engine run ya CI test nahi hua.
 - 2026-12-14, Claude. P0-00e: P0S-01–04 ka hal (architecture 01, 02, 04, 05, roadmap, brief mein P0-00f); D6/D7 `INCOMPLETE` alag, `NOT_RUN` ka hash `null`, fetch ka network wada sirf usi file tak, panic tests P0-03 mein, `SHA-256` aur `reason` tay. Koi code ya engine run nahin.
 - 2026-12-14, Codex. P0-00d mein P0R ke 4 hal band, 3 adhoore aur 0 ghalat mile. Claude ke teen ikhtilaf, 0.0.10 se 0.0.11 ka farq, 0.4.0 ka source, JSON misaalein, hashes aur Markdown jaanche. Koi code, Cargo, engine ya CI test nahi chalaya.
@@ -70,4 +71,4 @@ Public Large project, kaam `development` par. Claude ka `d2e15ea` merge hua aur 
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
-P0-00f mukammal, owner ki build manzoori aur saat jawabon ka intezar hai.
+Build approved; agla: Codex `0.0.15` merge aur tag, phir P0-01.

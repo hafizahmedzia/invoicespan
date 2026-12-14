@@ -92,7 +92,7 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 - `-` = stdin, naam `<stdin>`, ek run mein ek dafa.
 - **Report mein pehchan (P0R-01):** masked mode mein entry ka raasta kahin nahin likha jata; har entry `#n` (1 se, isi tarteeb mein), JSON mein `input`. Asal raasta sirf `--show-values` par ([03](03-security-architecture.md#file-ka-naam-p0r-01)). stderr ke document messages bhi `#n` se.
 - Inputs user ki di hui tarteeb se; ek document ek waqt mein (parallel nahin). Document ke bytes check ke baad chhor diye jate hain; sirf report rehti hai.
-- Had: 20 MiB = 20,971,520 bytes tak theek; 20,971,521 `TOO_LARGE`. Parhte waqt hi had (had + 1 byte tak parh kar ruk), file aur stdin dono par. `Candidate`, owner tasdeeq.
+- Had: 20 MiB = 20,971,520 bytes tak theek; 20,971,521 `TOO_LARGE`. Parhte waqt hi had (had + 1 byte tak parh kar ruk), file aur stdin dono par. `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-02, owner 2026-12-14).
 
 ## `check` Ka Output
 

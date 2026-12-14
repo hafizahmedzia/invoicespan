@@ -59,13 +59,13 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 - Har entry ki pehchan `#n`: report ki tarteeb mein 1 se number. Tarteeb pakki hai ([04](04-api-contracts.md#input)): inputs user ki tarteeb mein, folder ki files naam ke bytes ki tarteeb mein. User `#n` ko apni command aur `ls` se mila sakta hai.
 - stdin ka naam `<stdin>` (invoice data nahin) dikhaya ja sakta hai.
 - Asal raasta sirf `--show-values` ke saath (neeche ki shart).
-- `Candidate`: [product design](../prd/00-product-design.md) section 7 "Data Ki Hifazat" logs mein file ka naam dikhane ki ijazat deta hai. Yeh qaida us se sakht hai, is liye owner ka faisla (sawal 7, [Claude ki report](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)). Jawab tak yahi mehfooz default; owner naam dikhana chunein to yeh section aur [02](02-data-model.md) badlenge.
+- `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-07, owner 2026-12-14): [product design](../prd/00-product-design.md) section 7 "Data Ki Hifazat" logs mein file ka naam dikhane ki ijazat deta tha; owner ne yeh sakht qaida chuna (sawal 7, [Claude ki report](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)).
 
 ### `--show-values`
 
 - Masking band (values aur file ke raaste dono), `masked: false`, summary mein "values shown".
 - **Maqsad, `Approved`:** values sirf user ki apni marzi se aur sirf local ([product design](../prd/00-product-design.md) section 7); CI aur artifact mein kabhi nahin.
-- **Tareeqa, `Candidate` (owner sawal 1):** CLI ijazat tab deti hai jab **stdout aur stderr dono terminal hon aur `CI` env set na ho**; warna run R4 par ruk jata hai (`SHOW_VALUES_NOT_ALLOWED`, exit 2). Is tarah file mein redirect, pipe aur CI mein asal values nahin jatin. Owner ke jawab tak Codex isay haan na samjhe; flag aur R4 P0-03 mein hain ([roadmap](../roadmap/phase-00-roadmap.md)), tab tak faisla aa jaye.
+- **Tareeqa, `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-01, owner 2026-12-14):** CLI ijazat tab deti hai jab **stdout aur stderr dono terminal hon aur `CI` env set na ho**; warna run R4 par ruk jata hai (`SHOW_VALUES_NOT_ALLOWED`, exit 2). Is tarah file mein redirect, pipe aur CI mein asal values nahin jatin. Flag aur R4 P0-03 mein hain ([roadmap](../roadmap/phase-00-roadmap.md)).
 - Library (`CheckOptions.show_values`) mein yeh qaida caller ki zimmedari; core khud nahin rokta.
 
 ## Invoice Data Ke Qaiday

@@ -6,7 +6,7 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 
 ## Rules Ki Pehchan (P0G-03, P0R-03)
 
-- **Akela authority (`Candidate`, BR-12, owner sawal 4):** `einvoice-validator` 0.4.0 ke pins aur catalogue. InvoiceSpan khud koi rules hash nahin likhta aur na banata. `rules-pack/profiles.toml` mein hash nahin.
+- **Akela authority (`Approved`, BR-12, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-04):** `einvoice-validator` 0.4.0 ke pins aur catalogue. InvoiceSpan khud koi rules hash nahin likhta aur na banata. `rules-pack/profiles.toml` mein hash nahin.
 - Do alag cheezein, do alag jagah:
   1. **Load hua pack** (`profile.rules`, run mein ek dafa, R6 ke baad): `FetchedRuleSet` se. `release` = `version()`. `sources` = `sources()` ki har entry `{ what, file, algorithm, digest }`, engine ke lafz bilkul waise (`algorithm` = `"SHA-256"`, `digest` chhote harf hex; koi badlao nahin) (Peppol 3.0.22: release archive aur ISO skeleton). `stylesheets` = `RuleSet::parse(fetched.manifest())?.stylesheets()` ki har entry `{ name, version, sha256 }`, poora 64 character SHA-256 (Peppol 3.0.22: `CEN-EN16931-UBL` 1.3.16 aur `PEPPOL-EN16931-UBL` 3.0.22). Pack load ho to dono lists kabhi khaali nahin; khaali hon to load `RULES_CORRUPT`.
   2. **Is file par jo waqai chala** (`documents[].checks`, har document ka): engine ki `Report` se, neeche "Fields".

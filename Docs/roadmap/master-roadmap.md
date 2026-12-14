@@ -7,8 +7,8 @@ Document Status: Draft (2026-12-14). Phases ki tarteeb Stage 8 par owner manzoor
 - **Marhala:** Product design `Approved` (2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) Stage 4–8 ke lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
 - **Active phase:** Phase 0, [phase-00-roadmap](phase-00-roadmap.md).
 - **Active brief:** [codex-p0-build-2026-12-14](../briefs/codex-p0-build-2026-12-14.md).
-- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). P0-00 gap-finder (`0.0.8`), Claude ka hal (`0.0.9`), Codex ki dobara jaanch (`0.0.10`, 7 naye findings) Claude ka hal (`0.0.11`), Codex ki P0-00d (`0.0.12`, 4 findings) aur Claude ka hal (`0.0.13`) ho chuke; ab Codex P0-00f. Code (P0-01 se) sirf koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
-- **Demand test:** hafta 1–2 P0 ke build ke saath chal sakte hain ([PRD](../prd/01-prd.md#demand-test-ka-calendar-p0g-12)); tareekhein owner.
+- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). P0-00 gap-finder (`0.0.8`), Claude ka hal (`0.0.9`), Codex ki dobara jaanch (`0.0.10`, 7 naye findings) Claude ka hal (`0.0.11`), Codex ki P0-00d (`0.0.12`, 4 findings) aur Claude ka hal (`0.0.13`) ho chuke; Codex ki P0-00f (`0.0.14`) mein 0 findings. Owner ne saaton sawal aur "P0 Build Approved" manzoor kiye (2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)); ab Codex P0-01 se code. Bahari pilot (hafta 3) OpenPeppol license ki wazahat ke baad.
+- **Demand test:** hafta 1–2 P0 ke build ke saath shuru (`Approved`, ADR-005 F-05; [PRD](../prd/01-prd.md#demand-test-ka-calendar-p0g-12)); 5 German teams se rabta aur tareekhein owner.
 - **P0 ke baad:** demand test ki shart poori ho to Stage 4–8 (PRD final, lock, architecture lock, roadmap) aur Phase 1.
 
 ## Phases

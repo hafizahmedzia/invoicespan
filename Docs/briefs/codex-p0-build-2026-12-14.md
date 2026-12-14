@@ -1,4 +1,4 @@
-Document Status: In Use (2026-12-14; P0-00d ke baad P0-00f ke liye update)
+Document Status: In Use (2026-12-14; P0-00f ke baad build ke liye update, `0.0.15`)
 
 # Brief: InvoiceSpan Phase 0 (P0) Build
 
@@ -6,10 +6,12 @@ Document Status: In Use (2026-12-14; P0-00d ke baad P0-00f ke liye update)
 - **Date:** 2026-12-14
 - **Likha:** Claude
 - **Branch:** `development` (seedha). Claude ke docs `claude/project-thread-mwgmve` se aate hain; Codex unhein `development` mein merge aur tag karta hai.
-- **Manzooriyan:** product design aur P0 (owner, 2026-12-14); [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–D-08 "P0 Architecture Agreed" (owner, 2026-12-14).
-- **Abhi sirf P0-00f (owner, 2026-12-14):** koi code nahin. P0-00 (`0.0.8`), P0-00a (`0.0.9`), P0-00b (`0.0.10`), P0-00c (`0.0.11`) aur tumhari P0-00d (`0.0.12`) ho chuki. Claude ne P0S-01–04 ka hal kiya (`0.0.13`). Ab sirf un ki jaanch (neeche). P0-01 se code tab jab P0-00f mein koi khula Blocker na ho aur owner "P0 Build Approved" kahein.
+- **Manzooriyan:** product design aur P0 (owner, 2026-12-14); [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–D-08 "P0 Architecture Agreed" (owner, 2026-12-14); [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) saat owner faisle F-01–F-07 aur "P0 Build Approved" (owner, 2026-12-14).
+- **Ab code (owner, 2026-12-14):** P0-00 se P0-00f tak sab jaanchein ho chuki, P0-00f (`0.0.14`) mein 0 findings, aur owner ne "P0 Build Approved" kaha. P0-01 se shuru karo (neeche "Kaam"). Owner ke saaton sawal tay hain ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md)); un ka jawab docs mein `Approved` hai, dobara mat poochho.
 
 ## P0-00f: P0S Ki Dobara Jaanch
+
+Ho chuki (`0.0.14`, 0 findings); neeche ka matn record ke liye.
 
 - **Parho:** apni report `Docs/reports/codex-p0r-recheck-2026-12-14.md`, Claude ka jawab `Docs/reports/claude-p0s-fixes-2026-12-14.md`, aur `git diff 0.0.12 0.0.13`.
 - **Jaancho:** har P0S-01–04 ka hal kaafi hai ya nahin (band / adhoora / ghalat) aur koi naya takraao to nahin bana. Khaas kar `02` Fields ki D6/D7 table aur `checks` ka `sha256`, `04` D6/D7 rows aur `rules fetch`, `05` INCOMPLETE ki line, roadmap Tests 2, 4, 5, 7 aur P0-02/P0-03 ki acceptance.
@@ -37,7 +39,7 @@ Ho chuki (`0.0.12`); neeche ka matn record ke liye.
 
 ## Kaam
 
-Owner ki "P0 Build Approved" ke baad units P0-01 se P0-05, [roadmap](../roadmap/phase-00-roadmap.md) ki tarteeb aur tests ke saath (P0-04a Claude). Har unit ke baad:
+Owner ne "P0 Build Approved" kaha (2026-12-14). Units P0-01 se P0-05, [roadmap](../roadmap/phase-00-roadmap.md) ki tarteeb aur tests ke saath (P0-04a Claude). Har unit ke baad:
 
 1. Quality gates: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`.
 2. `gitleaks git . --redact`.

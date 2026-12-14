@@ -11,7 +11,7 @@ Asal: [product design](00-product-design.md) section 7 aur [ADR-003](../decision
 | BR-01 | Jo jaanch mukammal na chali, woh kabhi PASS nahin (`INCOMPLETE`, exit 3). Schema check na chal saka to bhi PASS nahin. | Haan | `Approved` |
 | BR-02 | Profile ya version supported nahin to `UNSUPPORTED` (exit 4); invoice kisi doosri service ko nahin jati. | Haan | `Approved` |
 | BR-03 | Rules cache mein na hon, ya hash na mile, to check nahin chalta (exit 5), saaf message aur `ispan rules fetch` ka command. `check` khud download nahin karta. | Haan | `Approved` |
-| BR-04 | XML kharab, file na mile, khaali folder, ghalat option, UTF-8 ke ilawa encoding, DOCTYPE → exit 2, masla kahan hai. | Haan | `Approved`; encoding aur DOCTYPE 🆕 `Candidate` (P0G-02/04) |
+| BR-04 | XML kharab, file na mile, khaali folder, ghalat option, UTF-8 ke ilawa encoding, DOCTYPE → exit 2, masla kahan hai. | Haan | `Approved`; encoding aur DOCTYPE `Approved` (P0G-02/04, ADR-005 F-03, owner 2026-12-14) |
 | BR-05 | Sirf warnings → PASS (exit 0), warnings report mein. Koi fatal → FAIL (exit 1). | Haan | `Approved` |
 | BR-06 | Batch ka exit code sab se bura: 5 > 4 > 3 > 2 > 1 > 0. Har file ka alag verdict aur aakhir mein ginti. | Haan | `Approved` |
 | BR-07 | Rule ki apni wazahat na ho to asal rule text aur "wazahat abhi nahin"; andaze ka fix kabhi nahin. | Haan | `Approved` |
@@ -19,8 +19,8 @@ Asal: [product design](00-product-design.md) section 7 aur [ADR-003](../decision
 | BR-09 | Hassas values (naam, pata, VAT ID, IBAN, account, email, phone) default masked, har output mein. | Haan | `Approved` |
 | BR-10 | Invoice ki koi copy disk par nahin; logs, panic aur errors mein invoice ka matn ya values nahin. | Haan | `Approved` |
 | BR-11 | P0 mein `--profile` lazmi; invoice se profile ka andaza nahin. | Haan | `Approved` (D-04, owner 2026-12-14) |
-| BR-12 | Rules ka version aur hash `einvoice-validator` ke pins se (akela authority); doosra qabool nahin. | Haan | 🆕 `Candidate` (P0G-03; pehle "rules-pack metadata"), owner sawal 4 |
-| BR-13 | Masked mode mein report (text, JSON, stderr) mein file ya folder ka raasta nahin; entry ki pehchan `#n`. Raasta sirf `--show-values` par. | Haan | 🆕 `Candidate` (P0R-01; product design "Data Ki Hifazat" se sakht), owner sawal 7 |
+| BR-12 | Rules ka version aur hash `einvoice-validator` ke pins se (akela authority); doosra qabool nahin. | Haan | `Approved` (P0G-03; pehle "rules-pack metadata"; ADR-005 F-04, owner 2026-12-14) |
+| BR-13 | Masked mode mein report (text, JSON, stderr) mein file ya folder ka raasta nahin; entry ki pehchan `#n`. Raasta sirf `--show-values` par. | Haan | `Approved` (P0R-01; product design "Data Ki Hifazat" se sakht; ADR-005 F-07, owner 2026-12-14) |
 
 ## Document Ka Verdict
 

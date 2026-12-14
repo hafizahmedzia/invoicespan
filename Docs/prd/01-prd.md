@@ -21,7 +21,7 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | `ispan check` (file, folder, stdin) | Sirf Peppol 3.0.22 UBL Invoice | Support table ke mutabiq | `Approved` |
 | Text aur JSON report | Haan | Haan | `Approved` |
 | Exit codes 0–5, batch ka sab se bura code | Haan | Haan | `Approved` (ADR-003) |
-| Masked values, `--show-values` sirf local terminal | Haan | Haan | `Approved` (ADR-003); terminal/CI ka qaida `Candidate` |
+| Masked values, `--show-values` sirf local terminal | Haan | Haan | `Approved` (ADR-003); terminal/CI ka qaida `Approved` (ADR-005 F-01) |
 | English wazahat | Taqreeban 20 fatal rules | Har supported profile ke har fatal rule | `Approved` |
 | `ispan rules fetch` aur `rules list` | Haan | Haan, `update` aur `use` ke saath | `Approved` |
 | GitHub Actions ki CI misaal | Haan | Haan | `Approved` |
@@ -44,7 +44,7 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | 3 | 2 teams naye sample par bina samjhaye | Owner, Claude ki guide | P0-05 ki "source se install" guide aur farzi samples |
 | 4 | 1 team CI pilot | Owner | P0-05 ki GitHub Actions misaal |
 
-Tester ko tool: public release nahin; Git tag se source build (`cargo install --git … --tag <P0 tag> invoicespan`) aur README ki guide. Calendar ki tareekhein owner tay karein.
+Tester ko tool: public release nahin; Git tag se source build (`cargo install --git … --tag <P0 tag> invoicespan`) aur README ki guide. `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-05, owner 2026-12-14): hafta 1–2 P0 ke build ke saath shuru; 5 German teams se rabta aur calendar ki tareekhein owner ki. Hafta 3 ka pilot OpenPeppol license ki wazahat (F-06) ke baad.
 - **V1:** engine ke paimane (section 4) har supported profile par; wazahat coverage report mein ginti ke saath.
 
 ## 5. Mafrooze

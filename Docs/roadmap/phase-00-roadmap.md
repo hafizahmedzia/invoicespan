@@ -1,11 +1,11 @@
-Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01–18 aur dobara jaanch P0R-01–07 aur P0S-01–04 ke baad). [Master roadmap](master-roadmap.md) ke taabe.
+Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01–18 aur dobara jaanch P0R-01–07 aur P0S-01–04 ke baad; "P0 Build Approved" 2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). [Master roadmap](master-roadmap.md) ke taabe.
 
 # Phase 0 — Demand Prototype (P0)
 
 **Maqsad:** 30 din ke demand test ke hafta 3–4 ke liye chhota tool: German developer apni Peppol invoice check kare aur har aam fatal error ki saaf wazahat paye ([PRD](../prd/01-prd.md) section 3 aur 4).
 **Bahar:** compare, support report, XRechnung, EN16931, CII, Credit Note, web, API, public release, doosra engine, Java.
 **Branch:** `development`. Har unit ka apna commit aur us waqt ka agla khaali tag.
-**Code ki shart:** P0-00f mein koi khula Blocker nahin, phir owner "P0 Build Approved" ([Docs README](../README.md#kaunsi-file-faisla-karti-hai)).
+**Code ki shart:** poori. P0-00f mein 0 findings (`0.0.14`) aur owner "P0 Build Approved" (2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). Codex P0-01 se shuru kare ([Docs README](../README.md#kaunsi-file-faisla-karti-hai)).
 **Har unit ki report:** us unit ke laagu tests ki ginti (kul, chale, pass, chhore wajah ke saath). Chhora ya agli unit par dala test kabhi pass nahin gina jata (P0R-06).
 
 ## Units
@@ -18,10 +18,10 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
 | P0-00c | Claude | P0R-01–07 ka hal docs mein | [Claude ki report](../reports/claude-p0-recheck-fixes-2026-12-14.md) (`0.0.11`) | P0-00b |
 | P0-00d | Codex | Dobara jaanch: sirf P0R-01–07 ke hal aur un se nikle naye takraao | Ho chuka (`0.0.12`, [report](../reports/codex-p0r-recheck-2026-12-14.md)): 1 Blocker, 2 Important, 1 Minor | P0-00c |
 | P0-00e | Claude | P0S-01–04 ka hal docs mein | [Claude ki report](../reports/claude-p0s-fixes-2026-12-14.md) (`0.0.13`) | P0-00d |
-| P0-00f | Codex | Dobara jaanch: sirf P0S-01–04 ke hal aur un se nikle naye takraao | Koi khula Blocker nahin; report | P0-00e |
+| P0-00f | Codex | Dobara jaanch: sirf P0S-01–04 ke hal aur un se nikle naye takraao | Ho chuka (`0.0.14`, [report](../reports/codex-p0s-recheck-2026-12-14.md)): 0 findings | P0-00e |
 | P0-01 | Codex | Workspace, `rust-toolchain.toml`, `versions.lock.json`, `deny.toml` (per-crate exceptions), `clippy.toml` (disk-write mana), CI `checks` aur `fetch-smoke` | CI hara; report mein dependency graph, features, crate checksum, license record (P0G-06/14); `fetch-smoke` fail ho to ruk kar owner (D-02) | P0-00f, owner "P0 Build Approved" |
 | P0-02 | Codex | Profiles (3 qismein), rules load/fetch/list, input (D1–D5), engine adapter, takmeel aur `checks`, verdicts, exit codes, **masking hamesha on** (values aur raasta `#n`), JSON v0 (golden files), text render (wazahat ke baghair), CI `conformance`. `--show-values` flag is unit mein nahin | Tests 1–5 aur 6a, siwaye R4, `masked: false` aur panic ke hisson ke (woh P0-03); R4 ke siwa har error code ka test | P0-01 |
-| P0-03 | Codex | `--show-values` flag aur R4 (`SHOW_VALUES_NOT_ALLOWED`) ek saath, un ke golden JSON aur Test 3 ki R4 row; panic (`catch_unwind`, hook); disk guard; CI `privacy` | Tests 6b, 7; Test 3/4 ke R4, `masked: false` aur panic hisse | P0-02, owner sawal 1 ka jawab |
+| P0-03 | Codex | `--show-values` flag aur R4 (`SHOW_VALUES_NOT_ALLOWED`) ek saath, un ke golden JSON aur Test 3 ki R4 row; panic (`catch_unwind`, hook); disk guard; CI `privacy` | Tests 6b, 7; Test 3/4 ke R4, `masked: false` aur panic hisse | P0-02 (owner sawal 1: `Approved`, ADR-005 F-01) |
 | P0-04 | Codex | Explanations aur BT map loader, report mein jorna, coverage ginti | Test 8; tab tak sirf test fixtures mein farzi rows | P0-02 |
 | P0-04a | Claude | ~20 fatal rules ki wazahat aur BT map. Pehla round: engine test ke mutation nateeje (aarzi). Doosra round: demand test hafta 2 ke masle | Har ID asal; fix sirf ishara; Claude ki branch, Codex merge aur agla khaali tag; phir CI `coverage` | P0-04 ka format |
 | P0-05 | Codex | README (source se install, P0 ka istemal), `examples/github-actions.yml`, farzi samples, aakhri audit | Misaal farzi samples par chalti hai; pinned source se pehla run; report aur handoff | P0-03, P0-04a |
