@@ -4,7 +4,7 @@
 
 - **What:** Open-source toolkit jo e-invoices check karta hai aur validation errors saaf zaban mein samjhata hai. Phase 1: Rust core library, `ispan` CLI aur rules pack (Peppol BIS 3.0, XRechnung, EN16931).
 - **Project Type:** Large (`development`, `staging`, `production`).
-- **Risk:** Pending (owner se tasdeeq). Invoices mein karobari data hota hai; hosted web checker aur API server aane par risk dobara dekhna hai.
+- **Risk:** Medium (owner, 2026-12-14). Invoices mein karobari data hota hai; hosted version invoices kabhi save nahin karega.
 - **Customer / Decision Owner:** Hafiz Ahmed Zia (own product).
 - **Repo:** `hafizahmedzia/invoicespan` (public, open source; [ADR-001](Docs/decisions/ADR-001-public-open-source.md)).
 - **Console File:** `/Users/ahmedzia/lab/Console/projects/invoicespan.md`
