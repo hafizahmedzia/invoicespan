@@ -1,0 +1,25 @@
+# The graph includes development dependencies. All external sources are crates.io.
+[graph]
+exclude-dev = false
+
+[advisories]
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+
+[licenses]
+include-dev = true
+allow = ["Apache-2.0", "MIT", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib"]
+exceptions = [
+    # ADR-003: schema notices remain applicable even with the built-ins disabled.
+    { crate = "einvoice-validator@0.4.0", allow = ["EUPL-1.2", "LicenseRef-OASIS-Copyright-Notice", "LicenseRef-UN-CEFACT-Copyright-Notice", "W3C-19980720"] },
+    { crate = "einvoice-xsd@0.4.0", allow = ["LicenseRef-OASIS-Copyright-Notice", "LicenseRef-UN-CEFACT-Copyright-Notice", "W3C-19980720"] },
+    # Mozilla root certificate data used by the engine's fetch feature.
+    { crate = "webpki-roots@1.0.12", allow = ["CDLA-Permissive-2.0"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

@@ -1,0 +1,66 @@
+name: InvoiceSpan
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install pinned check tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/check-tools"
+          mkdir -p "$tools"
+          read_pin() { jq -er --arg tool "$1" --arg field "$2" '.tools[$tool][$field]' versions.lock.json; }
+          deny="$(read_pin cargo-deny version)"
+          leaks="$(read_pin gitleaks version)"
+          curl -fsSL --retry 3 "https://github.com/EmbarkStudios/cargo-deny/releases/download/$deny/cargo-deny-$deny-x86_64-unknown-linux-musl.tar.gz" -o "$tools/deny.tgz"
+          curl -fsSL --retry 3 "https://github.com/gitleaks/gitleaks/releases/download/v$leaks/gitleaks_${leaks}_linux_x64.tar.gz" -o "$tools/leaks.tgz"
+          cd "$tools"
+          jq -r '.tools["cargo-deny"].linux_sha256 + "  deny.tgz", .tools.gitleaks.linux_sha256 + "  leaks.tgz"' "$GITHUB_WORKSPACE/versions.lock.json" | sha256sum -c -
+          tar -xzf deny.tgz --strip-components=1 "cargo-deny-$deny-x86_64-unknown-linux-musl/cargo-deny"
+          tar -xzf leaks.tgz gitleaks
+          echo "$tools" >> "$GITHUB_PATH"
+      - run: gitleaks git . --redact
+      - run: python3 scripts/check_versions.py
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo deny --locked check
+
+  fetch-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_versions.py
+      - run: cargo build --locked -p invoicespan-core --example fetch-smoke
+      - name: Fetch pinned Peppol rules into a fresh cache
+        run: |
+          cache="$(mktemp -d "$RUNNER_TEMP/peppol.XXXXXXXX")"
+          echo "ISPAN_RULES_DIR=$cache" >> "$GITHUB_ENV"
+          ISPAN_RULES_DIR="$cache" target/debug/examples/fetch-smoke fetch
+      - name: Load in a new process without network access
+        run: |
+          # Only the network namespace setup needs privileges. Drop them before running the test.
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" "$PWD/target/debug/examples/fetch-smoke" load
