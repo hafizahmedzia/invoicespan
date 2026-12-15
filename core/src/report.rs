@@ -102,7 +102,7 @@ pub struct Finding {
 pub struct DocumentReport {
     pub input: usize,
     pub kind: &'static str,
-    pub path: Option<&'static str>,
+    pub path: Option<String>,
     pub document_type: Option<&'static str>,
     pub verdict: Verdict,
     pub checks: Vec<CheckRun>,
@@ -114,7 +114,7 @@ impl DocumentReport {
         Self {
             input,
             kind,
-            path: (kind == "STDIN").then_some("<stdin>"),
+            path: (kind == "STDIN").then(|| "<stdin>".to_owned()),
             document_type: None,
             verdict: Verdict::InputError,
             checks: vec![],

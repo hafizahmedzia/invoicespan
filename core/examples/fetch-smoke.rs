@@ -23,7 +23,7 @@ fn main() -> Result<(), &'static str> {
                 &[invoicespan_core::Input::BufferedStdin(
                     include_bytes!("../tests/fixtures/example.xml").to_vec(),
                 )],
-                &invoicespan_core::CheckOptions {},
+                &invoicespan_core::CheckOptions::default(),
             );
             if report.exit_code() != 0
                 || !report

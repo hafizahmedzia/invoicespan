@@ -378,7 +378,7 @@ mod tests {
             adapter: Box::new(Stub { fault, pack }),
         };
         let input=Input::BufferedStdin(br#"<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"><EndpointID>XX00TEST_PRIVATE</EndpointID><PartyName><Name>Long  Name</Name></PartyName><Address><Line>A</Line><CityName>AB</CityName></Address></Invoice>"#.to_vec());
-        check(&rules, &[input], &CheckOptions {})
+        check(&rules, &[input], &CheckOptions::default())
     }
     fn golden(r: &RunReport, file: &str) {
         let mut json: Value = serde_json::from_str(&render_json(r)).unwrap();
@@ -466,7 +466,7 @@ mod tests {
             let report = check(
                 &r,
                 &[Input::BufferedStdin(s.into_bytes())],
-                &CheckOptions {},
+                &CheckOptions::default(),
             );
             assert_eq!(report.documents[0].verdict, v);
         }

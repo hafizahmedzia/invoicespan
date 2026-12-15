@@ -30,13 +30,37 @@ pub(crate) fn parts(spec: &str) -> (&str, Option<&str>) {
         .map_or((spec, None), |(id, v)| (id, Some(v)))
 }
 
-/// Run-level ordering: R2, R3, R5, R6, then input expansion. No file is opened before R7.
+/// CLI decision passed to the pipeline. A denied request must not be silently masked.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Disclosure {
+    #[default]
+    Masked,
+    Denied,
+    Allowed,
+}
+
 pub fn run_check(spec: Option<&str>, inputs: &[Input], dir: Option<&std::path::Path>) -> RunReport {
+    run_check_with_policy(spec, inputs, dir, Disclosure::Masked)
+}
+
+/// R2 and R3 take precedence over R4. No cache or input access before R6.
+pub fn run_check_with_policy(
+    spec: Option<&str>,
+    inputs: &[Input],
+    dir: Option<&std::path::Path>,
+    policy: Disclosure,
+) -> RunReport {
     let p = match load_profile(spec.unwrap_or_default()) {
         Ok(p) => p,
         Err(e) => return RunReport::stopped(ProfileInfo::requested(spec), e),
     };
     let fail = |e| RunReport::stopped(ProfileInfo::loaded(&p, None), e);
+    if policy == Disclosure::Denied {
+        return fail(Problem::new(
+            "SHOW_VALUES_NOT_ALLOWED",
+            "--show-values requires two terminal streams and CI unset",
+        ));
+    }
     if inputs
         .iter()
         .filter(|i| matches!(i, Input::Stdin | Input::BufferedStdin(_)))
@@ -46,7 +70,13 @@ pub fn run_check(spec: Option<&str>, inputs: &[Input], dir: Option<&std::path::P
         return fail(Problem::new("BAD_ARGUMENT", "stdin may be used only once"));
     }
     match load_rules(&p, dir) {
-        Ok(r) => check(&r, inputs, &CheckOptions {}),
+        Ok(r) => check(
+            &r,
+            inputs,
+            &CheckOptions {
+                show_values: policy == Disclosure::Allowed,
+            },
+        ),
         Err(e) => fail(e),
     }
 }

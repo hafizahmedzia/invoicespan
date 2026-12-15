@@ -80,7 +80,7 @@ def suite(root):
     broken = root / "broken"
     shutil.copytree(READY/"rules",broken/"rules")
     next(broken.glob("rules/*/xslt/*.xslt")).write_bytes(b"invalid")
-    for args in [["--show-values"],["--unknown"],["--format","bad"],["--profile"]]:
+    for args in [["--show-values=yes"],["--unknown"],["--format","bad"],["--profile"]]:
         p = run(["check",hidden,*JSON,*args],2,missing)
         assert not p.stdout and p.stderr
         totals["R1"]+=1

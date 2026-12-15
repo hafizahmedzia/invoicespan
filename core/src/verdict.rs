@@ -39,7 +39,8 @@ impl Problem {
     pub fn exit(&self) -> u8 {
         match self.code {
             "NOT_SUPPORTED" => 4,
-            "BAD_ARGUMENT"
+            "SHOW_VALUES_NOT_ALLOWED"
+            | "BAD_ARGUMENT"
             | "EMPTY_INPUT"
             | "READ_FAILED"
             | "TOO_LARGE"
@@ -53,6 +54,7 @@ impl Problem {
     }
     pub fn hint(&self) -> &'static str {
         match self.code {
+            "SHOW_VALUES_NOT_ALLOWED" => "omit --show-values to keep values and file names masked",
             "RULES_MISSING" | "RULES_CORRUPT" => "run \"ispan rules fetch peppol\"",
             "RULES_MISMATCH" => "check the installed engine and profile versions",
             "FETCH_FAILED" => "check the cache, source files and network, then try again",

@@ -96,3 +96,30 @@ jobs:
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
             /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /usr/bin/python3 -B scripts/p0_contracts.py
+
+  privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_versions.py
+      - name: Build CLI and separate panic test executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked -p invoicespan
+          panic_bin="$(cargo test --locked --no-run -p invoicespan --test panic --message-format=json | jq -r 'select(.target.name=="panic" and .executable!=null)|.executable')"
+          test -x "$panic_bin"
+          echo "PANIC_BIN=$panic_bin" >> "$GITHUB_ENV"
+      - name: Install verified rules in temporary storage
+        run: |
+          export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/privacy.XXXXXXXX")"
+          target/debug/ispan rules fetch peppol
+          echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
+      - name: Test terminals, redirects, masking, disk and panic without network
+        run: |
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /usr/bin/python3 -B scripts/p0_privacy.py "$PANIC_BIN"

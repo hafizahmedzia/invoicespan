@@ -4,7 +4,7 @@ Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara
 
 ## Commands
 
-P0-02 mein `check`, `rules list` aur `rules fetch` ke [CLI tests](../../scripts/p0_contracts.py) hain. Neeche diye gaye `--show-values` aur R4 P0-03 se hain. P0-02 mein masking hamesha on hai.
+P0-03 mein `--show-values` ki shart [ADR-005 F-01](../decisions/ADR-005-p0-owner-faisle.md) se hai. [CLI tests](../../scripts/p0_contracts.py) ke saath [privacy tests](../../scripts/p0_privacy.py) terminal, pipe, file aur `CI` ke tamam mel jaanchte hain.
 
 ```text
 ispan check <PATH>... --profile <ID[@VERSION]> [--format text|json] [--show-values] [--no-color]
@@ -40,7 +40,7 @@ Har run in marahil se guzarta hai, upar se neeche. **Jis marhale par pehli rukaw
 | R1 | clap argument parse (anjaana flag, flag ki value nahin) | clap error | — | 2 | Ruk. stdout khaali, stderr par clap ka message (JSON bhi nahin) |
 | R2 | `--profile` nahin ya anjaana | `BAD_ARGUMENT` | run_error | 2 | Ruk |
 | R3 | Profile maloom magar unsupported | `NOT_SUPPORTED` | run_error | 4 | Ruk (cache aur files nahin dekhe jaate) |
-| R4 | `--show-values` jab ijazat nahin ([03-security](03-security-architecture.md#--show-values)). P0-03 se; P0-02 mein yeh flag hi nahin, is liye wahan R1 | `SHOW_VALUES_NOT_ALLOWED` | run_error | 2 | Ruk |
+| R4 | `--show-values` jab ijazat nahin ([03-security](03-security-architecture.md#--show-values)). P0-03 se laagu | `SHOW_VALUES_NOT_ALLOWED` | run_error | 2 | Ruk |
 | R5 | Ek hi run mein `-` do dafa | `BAD_ARGUMENT` | run_error | 2 | Ruk |
 | R6 | Rules load: cache folder na bane | `RULES_MISSING` | run_error | 5 | Ruk |
 | R6 | Rules load: pack `Missing` | `RULES_MISSING` | run_error | 5 | Ruk |

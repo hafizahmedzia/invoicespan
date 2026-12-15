@@ -132,7 +132,7 @@ fn official_invoice_cases() {
                 .map(|n| (n.tag_name().name(), n.text().unwrap().trim()))
                 .collect();
             let input = Input::BufferedStdin(text.as_bytes()[invoice.range()].to_owned());
-            let mut report = check(&rules, &[input], &CheckOptions {});
+            let mut report = check(&rules, &[input], &CheckOptions::default());
             let doc = &mut report.documents[0];
             let before = totals.met;
             totals.assess(doc, &expected);

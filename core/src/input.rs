@@ -13,12 +13,15 @@ pub enum Input {
     BufferedStdin(Vec<u8>),
 }
 #[derive(Default)]
-pub struct CheckOptions {}
+pub struct CheckOptions {
+    /// Only the CLI determines terminal eligibility. Library callers must explicitly opt in.
+    pub show_values: bool,
+}
 enum Entry<'a> {
     Buffered(&'a [u8]),
     File(PathBuf),
     Stdin,
-    FolderError(Problem),
+    FolderError(Option<PathBuf>, Problem),
 }
 fn unreadable() -> Problem {
     Problem::new("READ_FAILED", "could not read input")
@@ -67,13 +70,13 @@ fn expand(inputs: &[Input]) -> Vec<Entry<'_>> {
             Input::Stdin => entries.push(Entry::Stdin),
             Input::Path(p) if p.is_dir() => match folder(p) {
                 Ok(v) => entries.extend(v),
-                Err(e) => entries.push(Entry::FolderError(e)),
+                Err(e) => entries.push(Entry::FolderError(Some(p.clone()), e)),
             },
             Input::Path(p) => entries.push(Entry::File(p.clone())),
         }
     }
     if entries.is_empty() {
-        entries.push(Entry::FolderError(empty()))
+        entries.push(Entry::FolderError(None, empty()))
     }
     entries
 }
@@ -142,6 +145,7 @@ fn process(
     i: usize,
     kind: &'static str,
     data: Result<Vec<u8>, Problem>,
+    show_values: bool,
 ) -> DocumentReport {
     let mut d = DocumentReport::new(i, kind);
     let bytes = match data {
@@ -168,7 +172,7 @@ fn process(
             ),
         );
     }
-    let mask = Mask::collect(&doc);
+    let mask = (!show_values).then(|| Mask::collect(&doc));
     drop(doc);
     let out = match rules.adapter.validate(&bytes) {
         Ok(x) => x,
@@ -183,13 +187,15 @@ fn process(
     };
     d.checks = out.checks;
     d.findings = out.findings;
-    for f in &mut d.findings {
-        f.message = mask.apply(std::mem::take(&mut f.message));
-        f.location = f
-            .location
-            .take()
-            .filter(|s| !s.is_empty())
-            .map(|s| mask.apply(s));
+    if let Some(mask) = mask {
+        for f in &mut d.findings {
+            f.message = mask.apply(std::mem::take(&mut f.message));
+            f.location = f
+                .location
+                .take()
+                .filter(|s| !s.is_empty())
+                .map(|s| mask.apply(s));
+        }
     }
     if d.checks.len() != 1 + rules.adapter.rules().stylesheets.len()
         || d.checks.iter().any(|c| c.status != CheckStatus::Ran)
@@ -210,11 +216,17 @@ fn process(
     };
     d
 }
-pub fn check(rules: &Rules, inputs: &[Input], _opts: &CheckOptions) -> RunReport {
+pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions) -> RunReport {
     let documents = expand(inputs)
         .into_iter()
         .enumerate()
         .map(|(i, entry)| {
+            let path = match &entry {
+                Entry::File(path) | Entry::FolderError(Some(path), _) if opts.show_values => {
+                    Some(path.to_string_lossy().into_owned())
+                }
+                _ => None,
+            };
             let (kind, data) = match entry {
                 Entry::Buffered(bytes) => ("STDIN", read(bytes)),
                 Entry::Stdin => ("STDIN", read(std::io::stdin().lock())),
@@ -222,14 +234,20 @@ pub fn check(rules: &Rules, inputs: &[Input], _opts: &CheckOptions) -> RunReport
                     "FILE",
                     fs::File::open(p).map_err(|_| unreadable()).and_then(read),
                 ),
-                Entry::FolderError(e) => ("FOLDER", Err(e)),
+                Entry::FolderError(_, e) => ("FOLDER", Err(e)),
             };
-            process(rules, i + 1, kind, data)
+            let mut doc = process(rules, i + 1, kind, data, opts.show_values);
+            if path.is_some() {
+                doc.path = path
+            }
+            doc
         })
         .collect();
-    RunReport::complete(
+    let mut report = RunReport::complete(
         ProfileInfo::loaded(&rules.profile, Some(rules.adapter.rules().clone())),
         rules.adapter.info(),
         documents,
-    )
+    );
+    report.masked = !opts.show_values;
+    report
 }

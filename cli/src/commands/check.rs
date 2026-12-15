@@ -1,5 +1,5 @@
 use super::*;
-use invoicespan_core::{Input, render_json, render_text, run_check};
+use invoicespan_core::{Disclosure, Input, render_json, render_text, run_check_with_policy};
 use std::io::IsTerminal;
 #[derive(clap::Args)]
 pub struct Args {
@@ -11,8 +11,11 @@ pub struct Args {
     format: Format,
     #[arg(long)]
     no_color: bool,
+    /// Show unmasked findings and file paths only on local terminals outside CI.
+    #[arg(long)]
+    show_values: bool,
 }
-pub fn run(args: Args) -> u8 {
+pub fn run(args: Args) -> Output {
     let inputs: Vec<_> = args
         .paths
         .into_iter()
@@ -24,13 +27,24 @@ pub fn run(args: Args) -> u8 {
             }
         })
         .collect();
-    let report = run_check(args.profile.as_deref(), &inputs, cache().as_deref());
+    let policy = if !args.show_values {
+        Disclosure::Masked
+    } else if std::io::stdout().is_terminal()
+        && std::io::stderr().is_terminal()
+        && std::env::var_os("CI").is_none()
+    {
+        Disclosure::Allowed
+    } else {
+        Disclosure::Denied
+    };
+    let report =
+        run_check_with_policy(args.profile.as_deref(), &inputs, cache().as_deref(), policy);
     let color =
         !args.no_color && std::env::var_os("NO_COLOR").is_none() && std::io::stdout().is_terminal();
     match args.format {
-        Format::Json => output(&render_json(&report), false, report.exit_code()),
-        Format::Text => output(
-            &render_text(&report, color),
+        Format::Json => Output::new(render_json(&report), false, report.exit_code()),
+        Format::Text => Output::new(
+            render_text(&report, color),
             report.run_error.is_some(),
             report.exit_code(),
         ),

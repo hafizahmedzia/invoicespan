@@ -2,15 +2,15 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-15, Codex. [P0-02](../reports/codex-p0-build-2026-12-15.md#p0-02--0018--15-december-2026) (`0.0.18`) mein Peppol 3.0.22 UBL Invoice ke liye `check`, `rules fetch`, `rules list`, masking, text aur JSON v0 tayyar hain. Local jaanch mein 581 Invoice cases aur 590 tawaqquaat poori huin. P0-03 shuru nahin hua. Demand test hafta 1 mein owner ki manzoori par 6 teams ko paigham bheje gaye aur sab ki tasdeeq hui. [Rabta record](../reports/demand-outreach-2026-12-15.md).
+Aakhri update 2026-12-15, Codex. [P0-03](../reports/codex-p0-build-2026-12-15.md#p0-03--0019--15-december-2026) (`0.0.19`) mein `--show-values` ki terminal shart, R4, panic aur disk ki jaanch aur `privacy` job tayyar hain. Local 68/68 privacy runs pass hue. P0-04 shuru nahin ki. Demand test hafta 1 mein owner ki manzoori par 6 teams ko paigham bheje gaye aur sab ki tasdeeq hui. [Rabta record](../reports/demand-outreach-2026-12-15.md).
 
 ## Abhi Kahan Hain
 
-Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings. `0.0.15` mein ADR-005, labels `Approved`, roadmap, brief aur OpenPeppol email ka draft. Product design Approved, ADR-004 D-01–08 Agreed, ADR-005 Accepted, P0 ki PRD aur architecture Draft. CLI mein file, folder aur stdin ki jaanch hai. Report mein file ki pehchan `#n` hai. Wazahat aur BT map baad mein aayenge.
+Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings. `0.0.15` mein ADR-005, labels `Approved`, roadmap, brief aur OpenPeppol email ka draft. Product design Approved, ADR-004 D-01–08 Agreed, ADR-005 Accepted, P0 ki PRD aur architecture Draft. CLI mein file, folder aur stdin ki jaanch hai. Masked report mein file ki pehchan `#n` hai. Asal raasta sirf `--show-values` ki ijazat par aata hai. Wazahat aur BT map baad mein aayenge.
 
 ## Agla Qadam
 
-1. Codex [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.18/) par `checks`, `fetch-smoke` aur `conformance` ki tasdeeq kare.
+1. Codex [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.19/) par `checks`, `fetch-smoke`, `conformance` aur `privacy` ki tasdeeq kare.
 2. Demand test ke liye teamon ke jawabon ka intezar hai.
 
 ## Faisle Baqi
@@ -50,6 +50,8 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 
 ## Ho Chuka
 
+- 2026-12-15, Codex. `0.0.18` ki teenon GitHub jobs pass huin aur development ka `c6aabff` tag se mila. P0-03 mein 18 stream aur CI combinations text aur JSON mein jaanche. Dono panic cases, disk guard aur 3 naye golden reports pass hue. Nayi dependency nahin lagi.
+
 - 2026-12-15, Codex. `0.0.16` ka CI hara tha. `development` aur `0.0.17` ko `ae96fcf` par GitHub se milaya. P0-02 mein Rust 19/19, CLI 57/57, JSON golden 29/29 aur Break-It 17/17 pass hue. Koi nayi dependency ya official file repo mein nahin aayi.
 
 - 2026-12-15, Codex. Workspace ki teen crates, toolchain, version aur license ki jaanch, Clippy aur CI tayyar kiye. Khaali cache se Peppol 3.0.22 ke rules banaye aur network band karke load kiye. OpenPeppol ki files repo se bahar rahin.
@@ -80,4 +82,4 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
-Agla agent Codex hai. `0.0.18` ke GitHub checks ki tasdeeq ke baad owner ki agli hidayat ka intezar kare. P0-03 is unit mein shamil nahin.
+Agla agent Codex hai. `0.0.19` ki GitHub jaanch ke baad owner ki agli hidayat ka intezar kare. P0-04 shuru nahin ki.

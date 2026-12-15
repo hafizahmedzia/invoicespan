@@ -15,7 +15,12 @@ fn paint(label: &str, color: bool) -> String {
 pub fn render_text(report: &RunReport, color: bool) -> String {
     let mut out = String::new();
     if let Some(e) = &report.run_error {
-        return format!("error: {}\nhint: {}\n", e.message, e.hint());
+        let code = if e.code == "SHOW_VALUES_NOT_ALLOWED" {
+            " (SHOW_VALUES_NOT_ALLOWED)"
+        } else {
+            ""
+        };
+        return format!("error: {}{code}\nhint: {}\n", e.message, e.hint());
     }
     for d in &report.documents {
         let verdict = match d.verdict {
@@ -29,7 +34,11 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
             out,
             "#{}{}  {}",
             d.input,
-            if d.kind == "STDIN" { " <stdin>" } else { "" },
+            match d.path.as_deref() {
+                Some("<stdin>") if d.kind == "STDIN" => " <stdin>".to_string(),
+                Some(path) if !report.masked => format!(" {}", path.escape_debug()),
+                _ => String::new(),
+            },
             paint(verdict, color)
         );
         if let Some(e) = &d.error {
@@ -104,11 +113,16 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
         .unwrap_or("unknown");
     let _ = writeln!(
         out,
-        "Profile {} {} · rules archive sha256 {digest} · {} {} · values and file names masked",
+        "Profile {} {} · rules archive sha256 {digest} · {} {} · {}",
         p.id.as_deref().unwrap_or_default(),
         p.version.as_deref().unwrap_or_default(),
         report.engine.name,
-        report.engine.version
+        report.engine.version,
+        if report.masked {
+            "values and file names masked"
+        } else {
+            "values shown"
+        }
     );
     let _ = writeln!(out, "Exit code {}", s.exit_code);
     out

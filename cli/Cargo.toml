@@ -22,3 +22,9 @@ tempfile.workspace = true
 
 [lints]
 workspace = true
+
+# A harness-free child gives the panic test exclusive control of both streams.
+[[test]]
+name = "panic"
+path = "tests/panic.rs"
+harness = false

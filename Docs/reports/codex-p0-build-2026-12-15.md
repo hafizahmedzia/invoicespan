@@ -1175,3 +1175,52 @@ Yeh commit se pehle ka local record hai. Push ke baad [GitHub ke isi version ke 
 ### Baaqi kaam
 
 P0-02 ke liye owner ka koi naya faisla baqi nahin. Engine aur is unit ke contract mein koi aisa farq nahin mila jo kaam roke. P0-03 shuru nahin ki. Wazahat aur BT map baad ke units mein hain. OpenPeppol ka jawab aane tak bahari pilot ruka rahega.
+
+## P0-03 · 0.0.19 · 15 December 2026
+
+`development` aur annotated tag `0.0.18` GitHub par `c6aabff` se mile. [ADR-005 F-01](../decisions/ADR-005-p0-owner-faisle.md) ke mutabiq `ispan check --show-values` sirf tab asal values aur file ka raasta dikha sakta hai jab stdout aur stderr dono terminal hon aur `CI` maujood na ho. Flag ke baghair masking hamesha on hai. [CLI](../../cli/src/commands/check.rs) ijazat dekhti hai aur [core](../../core/src/profile.rs) R4 ko R2–R3 ke baad aur R5–R6 se pehle lagata hai. Library seedhi istemal karne wale ko apni ijazat khud tay karni hai.
+
+### Local nateeje
+
+| Test | Kul | Chale | Pass | Chhore | Kya jaancha |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 3 · R4 ki tarteeb | 8 | 8 | 8 | 0 | R1, R2 ki do shaklein, R3, R4 ke saath do stdin ya ghayab pack, ijazat ke baad R5 aur R6 |
+| 4 · JSON aur panic | 5 | 5 | 5 | 0 | Teen golden files aur do panic cases mein stdout ke 0 bytes |
+| 6b · Privacy | 68 | 68 | 68 | 0 | 36 stream cases, 3 mazeed CI values, 8 tarteeb, 8 value checks, 11 file aur folder, 2 panic |
+| 6b · Disk ka milaan | 68 | 68 | 68 | 0 | Usi 68 runs mein har baar pehle aur baad ka milaan |
+| 6b · Disk guard ki apni jaanch | 2 | 2 | 2 | 0 | Temp aur cache mein farzi file daalne par dono tabdeeliyan pakri gayin |
+| 7 · Child process mein panic | 2 | 2 | 2 | 0 | Text aur JSON, dono mein exit 3 aur stderr ki aik line |
+
+Rows ek doosre se milti hain. Yahan 68 alag CLI runs hain. [Privacy script](../../scripts/p0_privacy.py) ne Python standard library ki PTY se dono terminal streams alag banayin. File ke liye regular file aur pipe ke liye pipe istemal hua. Koi naya package ya permission ka faisla darkaar nahin tha.
+
+### Har stream ka nateeja
+
+Neeche har cell text aur JSON dono mein jaancha. `0` ka matlab hai is durust farzi invoice par ijazat, PASS aur `masked: false`. Ghalat invoice ko ijazat ke bawajood us ka apna verdict milta hai. `R4 / 2` ka matlab hai `SHOW_VALUES_NOT_ALLOWED`, exit 2, `masked: true`, khaali documents aur koi pack load nahin hua. JSON stdout par tha aur stderr khaali tha. Text mein rukawat sirf stderr par aayi.
+
+| stdout | stderr | CI ghayab | CI set |
+| --- | --- | --- | --- |
+| Terminal | Terminal | 0 | R4 / 2 |
+| Terminal | Pipe | R4 / 2 | R4 / 2 |
+| Terminal | File | R4 / 2 | R4 / 2 |
+| Pipe | Terminal | R4 / 2 | R4 / 2 |
+| Pipe | Pipe | R4 / 2 | R4 / 2 |
+| Pipe | File | R4 / 2 | R4 / 2 |
+| File | Terminal | R4 / 2 | R4 / 2 |
+| File | Pipe | R4 / 2 | R4 / 2 |
+| File | File | R4 / 2 | R4 / 2 |
+
+`CI=true` ke ilawa dono terminals ke saath `CI=""`, `CI=false` aur `CI=0` par bhi JSON mein R4 aur exit 2 mile. Flag ke baghair dono terminals par bhi [masked](../../cli/tests/golden/values-masked.json) output mila. Ijazat ke saath usi farzi invoice ka [unmasked](../../cli/tests/golden/values-shown.json) output aur rok par [R4](../../cli/tests/golden/r4.json) ka poora JSON mila. Sirf tool version normalize kiya.
+
+### Privacy, panic aur disk
+
+- Lambi, ek aur do harf ki values, lafz ke andar ke harf, do spaces aur newline ke baad normalize hui value aur XSD ki ghalti jaanchi. Ghayab, kharab, 20 MiB se bari aur durust file ke hassas naam text, JSON aur stderr mein masked rahe. Folder se mili file bhi jaanchi.
+- [Panic test](../../cli/tests/panic.rs) sirf alag test executable mein chalta hai. Report tayyar hone par jaan boojh kar panic karwaya. [Hook aur catch_unwind](../../cli/src/guard.rs) ne `RUST_BACKTRACE=full` ke bawajood sirf `internal error in ispan 0.0.19; please report` aur ek newline di. Payload, jagah, backtrace aur adhoora JSON kahin nahin aaye.
+- Faisla yeh tha ke command ka output pehle memory mein tayyar ho aur kamyab wapsi par likha jaye. Seedha likhne se panic se pehle bheja hua matn wapas nahin liya ja sakta. Is liye fetch ka progress paigham bhi command ke aakhir mein stderr par milta hai. Agar live progress chahiye to panic ke waqt sirf ek line wala qaida pehle dekhna hoga.
+- [Clippy](../../clippy.toml) ke 6 mana tareeqe aur dono packages mein lint ki pabandi check ki. Har process ke liye alag test mahaul mein temp, home, working directory, XDG aur rules cache ke file naam, inode, size, tabdeeli ka waqt aur SHA-256 milaye. Yeh un jagahon ki jaanch hai. OS ka zabardasti process band karna ya har mumkin disk operation trace karna is test ka daawa nahin.
+- [CI](../../.github/workflows/ci.yml) mein `privacy` apna verified pack temporary folder mein leta hai. Asal checks network band karke kam ikhtiyarat ke saath chalte hain. Koi OpenPeppol file commit nahin hui.
+
+### Quality gates aur baqi kaam
+
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`, versions aur gitleaks local pass. Aam Rust run mein 19 mein se 16 tests pass hue. 3 ko official files ya verified cache chahiye the. Dono muhayya karke poore run mein 19/19 pass hue. Panic ke do child cases alag executable mein hain. Pichhle unit ke 57/57 CLI cases aur 581 Invoice cases ki 590/590 tawaqquaat bhi sahi thin. Pehle ki tarah 93 CreditNote aur 4 Order P0 se bahar hain.
+
+Push ke baad [GitHub par 0.0.19 ki jaanch](https://github.com/hafizahmedzia/invoicespan/commits/0.0.19/) mein chaar jobs dekhni hain. P0-03 ke liye owner ka koi faisla baqi nahin. P0-04 shuru nahin ki. Bahari pilot OpenPeppol ke jawab tak ruka hai.

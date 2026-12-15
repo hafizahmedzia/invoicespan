@@ -12,7 +12,7 @@ pub enum Action {
         format: Format,
     },
 }
-pub fn run(args: Action) -> u8 {
+pub fn run(args: Action) -> Output {
     let dir = cache();
     let dir = dir.as_deref();
     match args {
@@ -25,12 +25,9 @@ pub fn run(args: Action) -> u8 {
                 .profiles
                 .iter()
                 .any(|r| r.id == p.id && r.version == p.version && r.status == "READY");
-            if !already {
-                eprintln!("Fetching and verifying pinned rules...");
-            }
-            match fetch_rules(&p, dir, from_dir.as_deref()) {
-                Ok(r) => output(
-                    &format!(
+            let mut response = match fetch_rules(&p, dir, from_dir.as_deref()) {
+                Ok(r) => Output::new(
+                    format!(
                         "{} {} {}",
                         p.id,
                         r.release,
@@ -40,13 +37,19 @@ pub fn run(args: Action) -> u8 {
                     0,
                 ),
                 Err(e) => problem(e),
+            };
+            if !already {
+                response
+                    .stderr
+                    .insert_str(0, "Fetching and verifying pinned rules...\n");
             }
+            response
         }
         Action::List { format } => {
             let list = list_rules(dir);
             match format {
-                Format::Json => output(
-                    &list.json(),
+                Format::Json => Output::new(
+                    list.json(),
                     false,
                     list.run_error.as_ref().map_or(0, |e| e.exit()),
                 ),
@@ -54,7 +57,7 @@ pub fn run(args: Action) -> u8 {
                     if let Some(e) = list.run_error {
                         problem(e)
                     } else {
-                        output(&list.text(), false, 0)
+                        Output::new(list.text(), false, 0)
                     }
                 }
             }
