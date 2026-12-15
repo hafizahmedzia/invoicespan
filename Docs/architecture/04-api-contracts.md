@@ -4,6 +4,8 @@ Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara
 
 ## Commands
 
+P0-02 mein `check`, `rules list` aur `rules fetch` ke [CLI tests](../../scripts/p0_contracts.py) hain. Neeche diye gaye `--show-values` aur R4 P0-03 se hain. P0-02 mein masking hamesha on hai.
+
 ```text
 ispan check <PATH>... --profile <ID[@VERSION]> [--format text|json] [--show-values] [--no-color]
 ispan rules fetch <ID[@VERSION]> [--from-dir <DIR>]

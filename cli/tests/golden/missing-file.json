@@ -1,0 +1,72 @@
+{
+  "schema_version": "0",
+  "tool": {
+    "name": "ispan",
+    "version": "<version>"
+  },
+  "engine": {
+    "name": "einvoice-validator",
+    "version": "0.4.0"
+  },
+  "profile": {
+    "id": "peppol",
+    "version": "3.0.22",
+    "rules": {
+      "release": "3.0.22",
+      "sources": [
+        {
+          "what": "the Peppol BIS Billing 3.0.22 release archive",
+          "file": "peppol-bis-invoice-3-3.0.22.tar.gz",
+          "algorithm": "SHA-256",
+          "digest": "0bec0d84c444fd5afa3a4a2d6462e162afc157560bd100052b7e589bd94ebd13"
+        },
+        {
+          "what": "the ISO Schematron skeleton of ph-schematron-isosch 10.3.1",
+          "file": "ph-schematron-isosch-10.3.1.jar",
+          "algorithm": "SHA-256",
+          "digest": "f87dbacccf4a896ca315851107b2099ee210f83418cda6f65e8b1b87e3720bc0"
+        }
+      ],
+      "stylesheets": [
+        {
+          "name": "CEN-EN16931-UBL",
+          "version": "1.3.16",
+          "sha256": "06a850a48703faa7e38cbcc7a8ded0f0645a941a0ee448598a02ae7197b86356"
+        },
+        {
+          "name": "PEPPOL-EN16931-UBL",
+          "version": "3.0.22",
+          "sha256": "8c318aad5a3fc1fc69897422e1d2f631d8894069be5ac20e3475c7e6a2b62aeb"
+        }
+      ]
+    }
+  },
+  "masked": true,
+  "summary": {
+    "entries": 1,
+    "pass": 0,
+    "fail": 0,
+    "incomplete": 0,
+    "unsupported": 0,
+    "input_error": 1,
+    "findings": 0,
+    "explained_findings": 0,
+    "exit_code": 2
+  },
+  "documents": [
+    {
+      "input": 1,
+      "kind": "FILE",
+      "path": null,
+      "document_type": null,
+      "verdict": "INPUT_ERROR",
+      "checks": [],
+      "findings": [],
+      "error": {
+        "code": "READ_FAILED",
+        "message": "could not read input"
+      }
+    }
+  ],
+  "run_error": null
+}

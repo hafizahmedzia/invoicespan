@@ -1,0 +1,71 @@
+use serde::Serialize;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Verdict {
+    Pass,
+    Fail,
+    InputError,
+    Incomplete,
+    Unsupported,
+}
+impl Verdict {
+    pub fn exit(self) -> u8 {
+        match self {
+            Self::Pass => 0,
+            Self::Fail => 1,
+            Self::InputError => 2,
+            Self::Incomplete => 3,
+            Self::Unsupported => 4,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, thiserror::Error)]
+#[error("{message}")]
+pub struct Problem {
+    pub code: &'static str,
+    pub message: String,
+}
+pub type RunError = Problem;
+
+impl Problem {
+    pub fn new(code: &'static str, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+        }
+    }
+    pub fn exit(&self) -> u8 {
+        match self.code {
+            "NOT_SUPPORTED" => 4,
+            "BAD_ARGUMENT"
+            | "EMPTY_INPUT"
+            | "READ_FAILED"
+            | "TOO_LARGE"
+            | "NOT_XML"
+            | "TOO_DEEP"
+            | "UNSUPPORTED_ENCODING"
+            | "DOCTYPE_NOT_ALLOWED" => 2,
+            "ENGINE_FAILED" | "INCOMPLETE" => 3,
+            _ => 5,
+        }
+    }
+    pub fn hint(&self) -> &'static str {
+        match self.code {
+            "RULES_MISSING" | "RULES_CORRUPT" => "run \"ispan rules fetch peppol\"",
+            "RULES_MISMATCH" => "check the installed engine and profile versions",
+            "FETCH_FAILED" => "check the cache, source files and network, then try again",
+            _ => "supported profile: peppol@3.0.22",
+        }
+    }
+}
+pub(crate) fn missing() -> Problem {
+    Problem::new("RULES_MISSING", "rules for peppol 3.0.22 not found")
+}
+pub(crate) fn corrupt() -> Problem {
+    Problem::new("RULES_CORRUPT", "rules cache is damaged")
+}
+pub(crate) fn mismatch() -> Problem {
+    Problem::new("RULES_MISMATCH", "engine or rules version mismatch")
+}

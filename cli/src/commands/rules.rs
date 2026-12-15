@@ -1,0 +1,63 @@
+use super::*;
+use invoicespan_core::{fetch_rules, list_rules, load_profile};
+#[derive(clap::Subcommand)]
+pub enum Action {
+    Fetch {
+        profile: String,
+        #[arg(long)]
+        from_dir: Option<PathBuf>,
+    },
+    List {
+        #[arg(long, value_enum, default_value = "text")]
+        format: Format,
+    },
+}
+pub fn run(args: Action) -> u8 {
+    let dir = cache();
+    let dir = dir.as_deref();
+    match args {
+        Action::Fetch { profile, from_dir } => {
+            let p = match load_profile(&profile) {
+                Ok(p) => p,
+                Err(e) => return problem(e),
+            };
+            let already = list_rules(dir)
+                .profiles
+                .iter()
+                .any(|r| r.id == p.id && r.version == p.version && r.status == "READY");
+            if !already {
+                eprintln!("Fetching and verifying pinned rules...");
+            }
+            match fetch_rules(&p, dir, from_dir.as_deref()) {
+                Ok(r) => output(
+                    &format!(
+                        "{} {} {}",
+                        p.id,
+                        r.release,
+                        if already { "already ready" } else { "ready" }
+                    ),
+                    false,
+                    0,
+                ),
+                Err(e) => problem(e),
+            }
+        }
+        Action::List { format } => {
+            let list = list_rules(dir);
+            match format {
+                Format::Json => output(
+                    &list.json(),
+                    false,
+                    list.run_error.as_ref().map_or(0, |e| e.exit()),
+                ),
+                Format::Text => {
+                    if let Some(e) = list.run_error {
+                        problem(e)
+                    } else {
+                        output(&list.text(), false, 0)
+                    }
+                }
+            }
+        }
+    }
+}

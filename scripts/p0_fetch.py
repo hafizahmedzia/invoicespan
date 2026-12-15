@@ -1,0 +1,72 @@
+"""Run in an OS network sandbox with an independently verified source directory."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+
+sources = Path(os.environ["ISPAN_SMOKE_SOURCES"])
+archive = next(sources.glob("*.tar.gz"))
+jar = next(sources.glob("*.jar"))
+binary = Path("target/debug/ispan").resolve()
+
+
+def state(cache):
+    raw = subprocess.check_output([binary,"rules","list","--format","json"],
+                                  env=dict(os.environ, ISPAN_RULES_DIR=str(cache)))
+    return json.loads(raw)["profiles"][0]["status"]
+
+
+def fetch(cache, folder=None, codes=(0,)):
+    args = [binary,"rules","fetch","peppol"]
+    if folder:
+        args.extend(["--from-dir", folder])
+    result = subprocess.run(args,env=dict(os.environ, ISPAN_RULES_DIR=str(cache)),
+                            capture_output=True,timeout=120)
+    assert result.returncode in codes, (cache.name, result.returncode)
+    if result.returncode == 5:
+        assert b"FETCH_FAILED" in result.stderr
+    return result
+
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    cache = root/"rules-cache"
+    assert state(cache) == "MISSING"
+    fetch(cache, sources)
+    assert state(cache) == "READY"
+    assert b"already ready" in fetch(cache).stdout
+    fetch(root/"no-net",None,(5,))
+    part = root/"part"
+    part.mkdir()
+    shutil.copy(archive,part)
+    fetch(root/"no-jar",part,(5,))
+    previous = root/"previous"
+    (previous/"downloads").mkdir(parents=True)
+    shutil.copy(jar,previous/"downloads")
+    fetch(previous,part)
+    assert state(previous) == "READY"
+    (part/jar.name).write_bytes(b"bad")
+    fetch(root/"bad-jar",part,(5,))
+    (part/archive.name).write_bytes(b"bad")
+    fetch(root/"bad-archive",part,(5,))
+    for failure in ("bad-jar","bad-archive","no-net","no-jar"):
+        assert state(root/failure)=="MISSING"
+    next(cache.glob("rules/*/xslt/*.xslt")).write_bytes(b"broken")
+    assert state(cache)=="INVALID"
+    fetch(cache,sources)
+    assert state(cache)=="READY"
+    concurrent = root/"concurrent"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(fetch,concurrent,sources,(0,5)) for _ in range(2)]
+        codes = [f.result().returncode for f in jobs]
+    assert 0 in codes and state(concurrent)=="READY"
+    locked = root/"unwritable"
+    locked.mkdir(mode=0o500)
+    try:
+        fetch(locked,sources,(5,))
+    finally:
+        locked.chmod(0o700)
+    print("Offline fetch cases 10/10, concurrent exit codes", codes)

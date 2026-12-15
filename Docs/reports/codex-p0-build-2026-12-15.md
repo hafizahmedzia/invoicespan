@@ -1114,3 +1114,64 @@ invoicespan v0.0.16 (./cli)
 ```
 
 </details>
+
+## P0-02 · 0.0.18 · 15 December 2026
+
+`development` aur annotated tag `0.0.17` GitHub par `ae96fcf` se mile. Is unit mein Peppol 3.0.22 UBL Invoice ke liye `check`, `rules fetch` aur `rules list` bane. Engine 0.4.0 ka sirf `fetch` feature hai. Teen qism ke profiles, D1–D5, schema aur dono stylesheets ka record, verdicts, exit 0–5, masked text aur JSON v0 shamil hain. CLI invoice ko disk par save nahin karti. Rules cache mein sirf rules aate hain.
+
+### Jaanch ka khulasa
+
+Yeh commit se pehle ka local record hai. Push ke baad [GitHub ke isi version ke checks](https://github.com/hafizahmedzia/invoicespan/commits/0.0.18/) mein `checks`, `fetch-smoke` aur `conformance` dekhein. Official files repo se bahar rahin. `conformance` job pehle CLI se pack leta hai aur phir pinned commit `38d693d71d28d813781323a6ca97324edcc4d239` ke official tests alag folder mein kholta hai.
+
+- `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`, version check aur gitleaks pass. Koi nayi dependency nahin. Lock mein sirf apne teen packages ka version badla.
+- Rust ke 19 tests mein se aam run mein 16 chale aur pass hue. 3 ko verified pack ya official files chahiye thin. Unhi inputs ke saath `cargo test --workspace -- --include-ignored` mein 19/19 pass, 0 chhore. Naye adapter ka fetch-smoke bhi pass hua.
+- Alag se network band karke 57 CLI cases pass hue. 29 poori JSON files se milaan hua. Version aur machine ke cache ka raasta milane ke baad un dono badalne wali values ko golden mein normalize kiya hai. Summary alag se documents ki ginti se milayi.
+- Neeche ginti [roadmap](../roadmap/phase-00-roadmap.md#tests) ke maqsad ke hisaab se hai. Ek hi case maslan naam chhupane aur exit code dono ka saboot de sakta hai. Rows ko aapas mein jama na karein.
+
+| Test | Kul | Chale | Pass | Chhore aur wajah |
+| --- | ---: | ---: | ---: | --- |
+| 1 · Official cases | 678 | 581 | 581 | 97, jin mein 93 CreditNote aur 4 Order hain. P0 sirf Invoice hai. |
+| 1 · Runner ke do nakami tests | 2 | 2 | 2 | 0 |
+| 2 · Poori file aur adapter | 10 | 10 | 10 | 0 |
+| 3 · Run aur document ki tarteeb | 57 | 57 | 57 | 0 |
+| 4 · JSON aur khaali stdout | 33 | 33 | 33 | 0 |
+| 5 · Rules aur fetch | 27 | 27 | 27 | 0 |
+| 6a · Masking | 10 | 10 | 10 | 0 |
+
+**Test 1** — [Runner](../../core/tests/conformance.rs) ne 590 mein se 590 tawaqquaat poori ki. Ghalat pass 0, ghalat reject 0, ghalat darja 0, adhoore 0, be-nateeja 0. Ek R001 success case mein Peppol ki report hatane aur ek warning ko fatal karne par runner ne dono nakamiyan pakrin. Asal engine report se stylesheet hatane par bhi adapter ne `NOT_RUN` diya. Khaali set aur be-wajah chhore case ke khilaf bhi test hai.
+
+**Test 2** — 5 farzi invoices se PASS, warning-only PASS, fatal FAIL, sirf XSD ka FAIL aur XSD ke saath stylesheet failure par D7 mila. Alag 3 D6 cases mein Internal, NotXml aur depth aaye. Ek finding ki ID nahin thi aur khaali location `null` bani. Aakhri R001 mein rule ki tawaqqo poori hui magar poori file FAIL thi. Mukammal reports par engine ke verdict se bhi milaan hua.
+
+**Test 3** — [CLI script](../../scripts/p0_contracts.py) mein 4 R1, 9 R2–R6, 18 input, 6 file, 6 folder aur profile, 2 batch, 1 beech mein mitne wali file aur 5 poori invoices. [Adapter](../../core/src/engine/einvoice.rs) mein 6 aur cases, jin mein version mismatch, D6 aur D7 shamil hain. Dono tarteebon mein kharab XML, PASS aur CreditNote ka exit 4 aur summary ek jaisi thi. `--show-values` anjaana flag hai aur R1 par 2 deta hai.
+
+**Test 4** — [29 golden files](../../cli/tests/golden) aur R1 ke 4 khaali stdout cases. D6 par khaali checks, D7 par `FAILED` ya `NOT_RUN`, aur mukammal run par `RAN`. Missing, invalid, ready aur cache folder tay na hone ke chaar list cases hain. P0-03 ke R4, unmasked aur panic cases is ginti se bahar hain.
+
+**Test 5** — [10 offline fetch cases](../../scripts/p0_fetch.py), [7 interruptions](../../scripts/p0_interrupt.py), [1 network case](../../scripts/p0_network.py), 4 list, 2 fetch profile aur 3 check failures (missing, corrupt, mismatch). Do fetch saath chale aur dono ka exit 0 tha. [Download calls ki alag ginti](../../scripts/p0_download_counts.py) mein kharab local archive, kharab local skeleton aur sirf archive network se laane par 0, 0 aur 1 calls milin. Yeh ginti usi teen cases ki doosri jaanch hai. LLDB se process rokne aur download ginne wale tests macOS par chale. GitHub ka Linux job official cases aur offline CLI contracts chalata hai.
+
+**Test 6a** — [3 masking tests](../../core/src/mask.rs), ek poora masked finding golden aur 6 file cases. Lambi values, 1–2 harf ke poore lafz, do spaces, newline, normalize ki hui shakal, XSD aur hassas file naam jaanche. Naam, code ya path ki jagah file ka number diya. Valid, kharab, ghayab aur bari file ka raasta text, JSON ya stderr mein nahin mila. Stdin ka label `<stdin>` hai.
+
+### Break-It · 17/17 pass
+
+| # | Case | Asal nateeja |
+| ---: | --- | --- |
+| 1 | 20 MiB aur ek byte zyada | File aur stdin dono mein 20,971,520 bytes par PASS 0, agli byte par `TOO_LARGE` 2 |
+| 2 | UTF-8 BOM | PASS 0 |
+| 3 | UTF-16, ISO-8859-1 declaration, ghalat bytes | Teeno `UNSUPPORTED_ENCODING` 2 |
+| 4 | DOCTYPE, XXE, entity expansion | Teeno D3 par `DOCTYPE_NOT_ALLOWED` 2, parser se pehle inkaar |
+| 5 | Depth 256, 257, 300 | 256 par engine tak gaya aur farzi structure ka FAIL 1, baqi dono `TOO_DEEP` 2 |
+| 6 | Folder ke symlinks aur loop | Dono chhore, andar ke folders bhi chhore, XML naam bytes ki tarteeb mein |
+| 7 | Seedha diya symlink | File parhi, PASS 0 |
+| 8 | Run ke dauran file miti | Pehla stdin PASS, doosri `READ_FAILED` 2, teesri PASS |
+| 9 | Khaali folder akela aur file ke saath | `EMPTY_INPUT` 2, saath wali file ka PASS bhi mila |
+| 10 | Folder ki ijazat nahin | Folder ki entry `READ_FAILED` 2 |
+| 11 | Do dafa stdin | R5 `BAD_ARGUMENT` 2, khaali cache se pehle |
+| 12 | CreditNote, CII, ghalat namespace, anjaana root | Chaaron `NOT_SUPPORTED` 4 |
+| 13 | Unsupported aur anjaane profiles | Peppol 3.1.0 aur XRechnung par 4, xyz aur ghayab profile par 2 |
+| 14 | Kharab cache, hash aur version | `RULES_CORRUPT` ya `RULES_MISMATCH` 5, check ne marammat nahin ki |
+| 15 | Ghalat local hash | `FETCH_FAILED` 5, kharab file ke liye koi download nahin |
+| 16 | Renames ke beech process roka | 5 pehle ke maqamat par INVALID, dono renames ke beech MISSING, doosre rename ke baad READY. Dobara fetch 7/7 READY |
+| 17 | Hassas naam aur kharab XML | `NOT_XML` 2, sirf `#1`, naam kahin nahin |
+
+### Baaqi kaam
+
+P0-02 ke liye owner ka koi naya faisla baqi nahin. Engine aur is unit ke contract mein koi aisa farq nahin mila jo kaam roke. P0-03 shuru nahin ki. Wazahat aur BT map baad ke units mein hain. OpenPeppol ka jawab aane tak bahari pilot ruka rahega.

@@ -16,6 +16,8 @@ Har flow product design ke safar (`J`) se. Commands ka contract: [04-api-contrac
 | UF-08 | J6 Update, wapsi | `rules update`, `rules use` | Nahin (V1) | PG-05 |
 | UF-09 | J8 Naya rules version | Maintainer metadata update → CI official tests → release | Hissa (P0 mein 3.0.22 pin) | — |
 
+P0-02 mein UF-01 aur UF-03–05 ke saath UF-02 mein masked finding aur rule ID milti hain. BT, wazahat aur fix ki baari P0-04 aur P0-04a mein hai. [Jaanch ka record](../reports/codex-p0-build-2026-12-15.md#p0-02--0018--15-december-2026).
+
 ## Ghalat Raaste (P0)
 
 - Rules nahin → exit 5, message: `rules for peppol 3.0.22 not found; run: ispan rules fetch peppol`.

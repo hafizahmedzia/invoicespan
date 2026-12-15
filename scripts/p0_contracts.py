@@ -1,0 +1,215 @@
+"""Offline CLI contracts with independent expected results and full JSON snapshots."""
+from collections import Counter
+from pathlib import Path
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+
+BIN = Path("target/debug/ispan").resolve()
+READY = Path(os.environ["ISPAN_RULES_DIR"]).resolve()
+GOLD = Path("cli/tests/golden")
+GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
+PROFILE = ["--profile", "peppol"]
+JSON = ["--format", "json"]
+SENTINEL = "XX00TEST_PRIVATE"
+totals = Counter()
+
+
+def run(args, code, cache=READY, data=b""):
+    env = dict(os.environ, ISPAN_RULES_DIR=str(cache))
+    if cache is None:
+        for name in ("ISPAN_RULES_DIR", "EINVOICE_VALIDATOR_CACHE", "HOME", "XDG_CACHE_HOME", "LOCALAPPDATA"):
+            env.pop(name, None)
+    result = subprocess.run([BIN, *args], env=env, input=data, capture_output=True, timeout=90)
+    assert result.returncode == code, (args, result.returncode, result.stderr[:150])
+    assert SENTINEL.encode() not in result.stderr + result.stdout
+    return result
+
+
+def snapshot(name, report):
+    if not name:
+        return
+    path = GOLD / (name + ".json")
+    assert report == json.loads(path.read_text()), name
+
+
+def check(args, code, cache=READY, data=b"", gold=None, run_error=None):
+    p = run(["check", *args, *JSON], code, cache, data)
+    assert not p.stderr
+    report = json.loads(p.stdout)
+    assert report["masked"] is True and report["schema_version"] == "0"
+    assert report["tool"]["version"] == json.loads(Path("versions.lock.json").read_text())["workspace"]
+    report["tool"]["version"] = "<version>"
+    docs = report["documents"]
+    summary = Counter(d["verdict"].lower() for d in docs)
+    expected = {k: summary[k] for k in ("pass","fail","input_error","incomplete","unsupported")}
+    expected.update(entries=len(docs), findings=sum(len(d["findings"]) for d in docs),
+                    explained_findings=0, exit_code=code)
+    assert report["summary"] == expected
+    assert [d["input"] for d in docs] == list(range(1,len(docs)+1))
+    assert all(d["path"] == ("<stdin>" if d["kind"]=="STDIN" else None) for d in docs)
+    if run_error:
+        assert report["run_error"]["code"] == run_error and not docs
+        assert report["profile"]["rules"] is None
+    else:
+        assert report["run_error"] is None and docs
+        assert report["profile"]["rules"]["release"] == "3.0.22"
+    snapshot(gold, report)
+    return docs
+
+
+def listing(cache, state, name=None):
+    p = run(["rules", "list", *JSON], 5 if cache is None else 0, cache)
+    assert not p.stderr
+    result = json.loads(p.stdout)
+    result["tool"]["version"] = "<version>"
+    if cache is None:
+        assert result["cache_dir"] is None and not result["profiles"]
+    else:
+        assert Path(result["cache_dir"]).resolve() == cache.resolve()
+        result["cache_dir"] = "<cache>"
+        assert [p["status"] for p in result["profiles"]] == [state] + ["UNSUPPORTED"]*3
+    snapshot(name, result)
+
+
+def suite(root):
+    missing = root / "none"
+    hidden = root / (SENTINEL + ".xml")
+    broken = root / "broken"
+    shutil.copytree(READY/"rules",broken/"rules")
+    next(broken.glob("rules/*/xslt/*.xslt")).write_bytes(b"invalid")
+    for args in [["--show-values"],["--unknown"],["--format","bad"],["--profile"]]:
+        p = run(["check",hidden,*JSON,*args],2,missing)
+        assert not p.stdout and p.stderr
+        totals["R1"]+=1
+    for args,code,error,name,cache in [
+        ([hidden],2,"BAD_ARGUMENT","r2-missing",missing),
+        ([hidden,"--profile","xyz"],2,"BAD_ARGUMENT","r2-unknown",missing),
+        ([hidden,"--profile","peppol@9.9"],2,"BAD_ARGUMENT","r2-version",missing),
+        ([hidden,"--profile","xrechnung"],4,"NOT_SUPPORTED","r3",missing),
+        ([hidden,"--profile","peppol@3.1.0"],4,"NOT_SUPPORTED","r3-version",missing),
+        (["-","-","--profile","en16931"],4,"NOT_SUPPORTED",None,missing),
+        (["-","-",*PROFILE],2,"BAD_ARGUMENT","r5",missing),
+        ([hidden,*PROFILE],5,"RULES_MISSING","r6-missing",missing),
+        ([hidden,*PROFILE],5,"RULES_CORRUPT","r6-corrupt",broken),
+    ]:
+        check(args,code,cache,gold=name,run_error=error)
+        totals["R2-R6"]+=1
+    assert not missing.exists()
+    listing(missing,"MISSING","list-missing")
+    listing(READY,"READY","list-ready")
+    listing(broken,"INVALID","list-invalid")
+    listing(None,None,"list-no-cache")
+    totals["list"]+=4
+    assert run(["rules","list"],0).stdout.count(b"unsupported")==3
+    for profile,code in [("xyz",2),("xrechnung@3.0.2",4)]:
+        run(["rules","fetch",profile],code,missing)
+        totals["fetch-profile"]+=1
+    credit = b'<CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"/>'
+    cii = b'<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>'
+    warning = GOOD.replace(b"<cbc:CustomizationID>",b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
+    fatal = GOOD.replace(b"12.00</cbc:PayableAmount>",b"13.00</cbc:PayableAmount>")
+    xsd = GOOD.replace(b"<Invoice ",b"<Invoice bad='XX00TESTBAD' ")
+    partial = GOOD.replace(b"10.00",b"XX00TESTBAD")
+    for name,data,exit_code,sources in [
+        ("pass",GOOD,0,[]),("warning",warning,0,["SCHEMATRON"]),("fatal",fatal,1,["SCHEMATRON"]),
+        ("xsd",xsd,1,["SCHEMA"]),("d7",partial,3,["SCHEMA"]*5)
+    ]:
+        d=check(["-",*PROFILE],exit_code,data=data,gold=name)[0]
+        assert [f["source"] for f in d["findings"]]==sources
+        assert len(d["checks"])==3
+        assert (all(c["status"]=="RAN" for c in d["checks"]))==(exit_code!=3)
+        assert "XX00TEST" not in json.dumps(d)
+        if name=="warning":
+            assert d["findings"][0]["severity"]=="WARNING"
+        if name=="d7":
+            assert d["error"]["code"]=="INCOMPLETE"
+        totals["whole"]+=1
+
+    def depth(n):
+        return (b'<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">'
+                + b"<a>"*(n-1)+b"</a>"*(n-1)+b"</Invoice>")
+
+    limit = GOOD.ljust(20*1024*1024,b" ")
+    for data,code,err in [
+        (b"\xef\xbb\xbf"+GOOD,0,None),(GOOD.decode().encode("utf-16"),2,"UNSUPPORTED_ENCODING"),
+        (GOOD.replace(b"UTF-8",b"ISO-8859-1"),2,"UNSUPPORTED_ENCODING"),(b"\xff",2,"UNSUPPORTED_ENCODING"),
+        (b"<!DOCTYPE a><a/>",2,"DOCTYPE_NOT_ALLOWED"),
+        (b'<!DOCTYPE a [<!ENTITY x SYSTEM "file:///nonexistent">]><a>&x;</a>',2,"DOCTYPE_NOT_ALLOWED"),
+        (b'<!DOCTYPE a [<!ENTITY x "XX">]><a>&x;</a>',2,"DOCTYPE_NOT_ALLOWED"),
+        (depth(256),1,None),(depth(257),2,"TOO_DEEP"),(depth(300),2,"TOO_DEEP"),
+        (credit,4,"NOT_SUPPORTED"),(cii,4,"NOT_SUPPORTED"),(b'<Invoice xmlns="wrong"/>',4,"NOT_SUPPORTED"),
+        (b"<Other/>",4,"NOT_SUPPORTED"),(limit,0,None),(limit+b" ",2,"TOO_LARGE"),
+        (b"\xff<!DOCTYPE a>",2,"UNSUPPORTED_ENCODING"),(b"<!DOCTYPE a><",2,"DOCTYPE_NOT_ALLOWED"),
+    ]:
+        d=check(["-",*PROFILE],code,data=data)[0]
+        assert (d["error"] or {}).get("code")==err
+        totals["input"]+=1
+    for data,code,err,name in [
+        (None,2,"READ_FAILED","missing-file"),(b"<",2,"NOT_XML","bad-xml"),
+        (limit,0,None,None),(limit+b" ",2,"TOO_LARGE","large"),(GOOD,0,None,"valid-file"),
+        (xsd,1,None,None)
+    ]:
+        if data is not None:
+            hidden.write_bytes(data)
+        d=check([hidden,*PROFILE],code,gold=name)[0]
+        assert (d["error"] or {}).get("code")==err
+        text=run(["check",hidden,*PROFILE,"--no-color"],code)
+        assert b"#1" in text.stdout and not text.stderr and b"XX00TEST" not in text.stdout
+        totals["masked-file"]+=1
+
+    hidden.write_bytes(GOOD)
+    folder=root/"folder"
+    folder.mkdir()
+    (folder/"Z.Xml").write_bytes(credit)
+    (folder/"a.xml").write_bytes(b"<")
+    (folder/"skip.txt").write_bytes(GOOD)
+    (folder/"loop.xml").symlink_to(folder)
+    (folder/"link.xml").symlink_to(hidden)
+    (folder/"subfolder").mkdir()
+    (folder/"subfolder"/"ignored.xml").write_bytes(GOOD)
+    docs=check([folder,*PROFILE],4)
+    assert [d["verdict"] for d in docs]==["UNSUPPORTED","INPUT_ERROR"]
+    check([folder/"link.xml","--profile","peppol@3.0.22"],0)
+    check([folder/"Z.Xml",*PROFILE],5,missing,run_error="RULES_MISSING")
+    empty=root/"empty"
+    empty.mkdir()
+    d=check([empty,*PROFILE],2,gold="empty")[0]
+    assert d["error"]["code"]=="EMPTY_INPUT"
+    docs=check([empty,hidden,*PROFILE],2)
+    assert [d["verdict"] for d in docs]==["INPUT_ERROR","PASS"]
+    empty.chmod(0)
+    try:
+        d=check([empty,*PROFILE],2)[0]
+        assert d["kind"]=="FOLDER" and d["error"]["code"]=="READ_FAILED"
+    finally:
+        empty.chmod(0o700)
+    totals["folder"]+=6
+    for order in [[folder/"a.xml",hidden,folder/"Z.Xml"],[folder/"Z.Xml",folder/"a.xml",hidden]]:
+        docs=check([*order,*PROFILE],4,gold="batch" if order[1]==hidden else None)
+        assert sorted(d["verdict"] for d in docs)==["INPUT_ERROR","PASS","UNSUPPORTED"]
+        totals["batch"]+=1
+    # stdin blocks the first entry until the second file has disappeared.
+    victim=root/"victim.xml"
+    victim.write_bytes(GOOD)
+    with subprocess.Popen([BIN,"check","-",victim,hidden,*PROFILE,*JSON],stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE,stderr=subprocess.PIPE) as proc:
+        # Feed more than the pipe can buffer. The reader must have started D1.
+        proc.stdin.write(GOOD + b" " * (2*1024*1024))
+        proc.stdin.flush()
+        victim.unlink()
+        out,err=proc.communicate(timeout=45)
+        assert proc.returncode==2 and not err
+        docs=json.loads(out)["documents"]
+        assert [d["verdict"] for d in docs]==["PASS","INPUT_ERROR","PASS"]
+        assert docs[1]["error"]["code"]=="READ_FAILED"
+        assert docs[1]["error"]["code"]=="READ_FAILED"
+        totals["deleted"]+=1
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as temp:
+        suite(Path(temp))
+    print("Offline CLI cases",sum(totals.values()),dict(totals))

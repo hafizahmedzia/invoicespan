@@ -1,0 +1,13 @@
+{
+  "schema_version": "0",
+  "tool": {
+    "name": "ispan",
+    "version": "<version>"
+  },
+  "cache_dir": null,
+  "profiles": [],
+  "run_error": {
+    "code": "RULES_MISSING",
+    "message": "rules cache folder could not be determined; set ISPAN_RULES_DIR"
+  }
+}

@@ -1,0 +1,28 @@
+schema = 1
+
+[[profile]]
+id = "peppol"
+version = "3.0.22"
+default = true
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+engine_rule_set = "peppol-bis-billing-ubl"
+documents = ["UBL_INVOICE"]
+mandatory_from = "2026-12-14"
+explanations = "explanations/peppol-3.0.22.toml"
+bt_map = "bt-map/peppol-3.0.22.toml"
+
+[[unsupported]]
+id = "peppol"
+version = "3.1.0"
+reason = "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
+
+[[unsupported]]
+id = "xrechnung"
+version = "*"
+reason = "not in this version"
+
+[[unsupported]]
+id = "en16931"
+version = "*"
+reason = "not in this version"

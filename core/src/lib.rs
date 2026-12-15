@@ -1,4 +1,17 @@
-//! InvoiceSpan workspace identity. No invoice API is available at this stage.
+//! Offline invoice validation. Only fetch_rules may access the network.
+mod engine;
+mod input;
+mod mask;
+mod profile;
+mod render;
+mod report;
+mod verdict;
+pub use engine::{Rules, fetch_rules, list_rules, load_rules};
+pub use input::{CheckOptions, Input, check};
+pub use profile::*;
+pub use render::*;
+pub use report::*;
+pub use verdict::*;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const RULES_VERSION: &str = invoicespan_rules::VERSION;

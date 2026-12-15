@@ -1,0 +1,33 @@
+{
+  "schema_version": "0",
+  "tool": {
+    "name": "ispan",
+    "version": "<version>"
+  },
+  "engine": {
+    "name": "einvoice-validator",
+    "version": "0.4.0"
+  },
+  "profile": {
+    "id": "peppol",
+    "version": "3.1.0",
+    "rules": null
+  },
+  "masked": true,
+  "summary": {
+    "entries": 0,
+    "pass": 0,
+    "fail": 0,
+    "incomplete": 0,
+    "unsupported": 0,
+    "input_error": 0,
+    "findings": 0,
+    "explained_findings": 0,
+    "exit_code": 4
+  },
+  "documents": [],
+  "run_error": {
+    "code": "NOT_SUPPORTED",
+    "message": "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
+  }
+}
