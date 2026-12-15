@@ -2,7 +2,7 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-15, Codex. [P0-01](../reports/codex-p0-build-2026-12-15.md) (`0.0.16`) ka workspace aur CI tayyar hain. Local tests 6/6 aur offline load pass hue. P0-02 shuru nahin hua.
+Aakhri update 2026-12-15, Codex. [P0-01](../reports/codex-p0-build-2026-12-15.md) (`0.0.16`) ka workspace aur CI tayyar hain. Local tests 6/6 aur offline load pass hue. P0-02 shuru nahin hua. Demand test hafta 1 mein owner ki manzoori par 6 teams ko paigham bheje gaye aur sab ki tasdeeq hui. [Rabta record](../reports/demand-outreach-2026-12-15.md).
 
 ## Abhi Kahan Hain
 
@@ -11,20 +11,21 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 ## Agla Qadam
 
 1. Codex [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.16/) par `checks` aur `fetch-smoke` ki tasdeeq kare.
-2. Owner: 5 German teams se rabta aur demand test ki tareekhein.
+2. Demand test ke liye teamon ke jawabon ka intezar hai.
 
 ## Faisle Baqi
 
 - Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
 - Peppol 3.1.0: `einvoice-validator` mein `format-integer()`; upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka, jawab ka intezar (ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
-- Demand test ki tareekhein aur 5 teams se rabta (owner).
+- Demand test ki baat-cheet ki tareekhein teamon ke jawab par tay hongi.
 - `production` mein `.github/workflows/` jaye ya nahin (Release phase).
 - OpenPeppol ki license wazahat ka intezar hai. Bahari pilot jawab tak ruka rahega.
 - Console mein `projects/invoicespan.md` banana.
 
 ## Tay Ho Chuka
 
+- 2026-12-15, owner. 8 candidates ki shortlist se pehli 6 teamon ko ek ek research paigham bhejne ki manzoori di.
 - 2026-12-14, owner. "Sub manzoor p0 approved": saaton sawal Claude ki tajweez ke mutabiq aur "P0 Build Approved" ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). `--show-values` sirf terminal; had 20 MiB = 20,971,520 bytes; sirf UTF-8, DOCTYPE mana; rules ki pehchan engine se; demand test build ke saath, rabta aur tareekhein owner; OpenPeppol license wazahat pilot se pehle, email owner bhejenge; masked mode mein file ka naam nahin, `#n`.
 - 2026-12-14, owner. ADR-004 ke D-01–D-08 "P0 Architecture Agreed" (Engineering Rules Locked, Console 0.2.11). Codex abhi code shuru nahin karega; pehle P0-00 poore docs par gap-finder.
 - 2026-12-14, owner. Peppol 3.1.0 ka upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) apne account se post kiya.
@@ -54,6 +55,7 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 - 2026-12-15 ko owner ki hidayat par Gmail se OpenPeppol ko [license email](../briefs/owner-openpeppol-license-email-2026-12-14.md) ek baar bheji. Sent mein tasdeeq hui. Jawab ka intezar hai.
 - 2026-12-15, Codex. `0.0.15` ka fast-forward merge aur annotated tag GitHub par `7aa232b` se milaya. [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) ke saaton faisle aur P0 Build Approved darj hain.
 
+- 2026-12-15, Codex. 8 German teams ke product sources aur rabtay ke raaste jaanche. Manzoor 6 teamon mein se 4 ko Gmail aur 2 ko form se research paigham bheje. Sab ki tasdeeq mili. [Rabta record](../reports/demand-outreach-2026-12-15.md).
 - 2026-12-14, Claude. `0.0.15`: ADR-005 aur index, saat jagah labels `Approved` (architecture 02–04, PRD 01–04, `cli/AGENTS.md`), roadmap aur brief mein build ki ijazat, OpenPeppol email ka draft. Koi code nahin.
 - 2026-12-14, Codex. P0-00f mein chaaron P0S hal band aur koi nayi P0T finding nahi mili. 0.0.12 se 0.0.13 ka farq, engine 0.4.0 ka source, JSON misaalein, hashes aur tests ki likhi hui shartein milayin. Koi code, build, engine run ya CI test nahi hua.
 - 2026-12-14, Claude. P0-00e: P0S-01–04 ka hal (architecture 01, 02, 04, 05, roadmap, brief mein P0-00f); D6/D7 `INCOMPLETE` alag, `NOT_RUN` ka hash `null`, fetch ka network wada sirf usi file tak, panic tests P0-03 mein, `SHA-256` aur `reason` tay. Koi code ya engine run nahin.
@@ -76,4 +78,4 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
-Agla agent Codex hai. [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.16/) par `checks` aur `fetch-smoke` ki tasdeeq kare. P0-02 owner ki agli hidayat tak shuru na kare.
+Demand test ke jawabon ka intezar hai. Agla agent Codex hai. [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.16/) par `checks` aur `fetch-smoke` ki tasdeeq kare. P0-02 owner ki agli hidayat tak shuru na kare.
