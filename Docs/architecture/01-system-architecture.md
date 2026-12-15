@@ -156,6 +156,6 @@ Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine j
 | `fetch-smoke` | P0-01 | Sirf `fetch` feature ke saath chhota test binary: Peppol 3.0.22 fetch, phir network ke baghair load. Fail ho to P0-01 ruk kar owner (D-02) |
 | `conformance` | P0-02 | `ispan rules fetch peppol`, official tests pinned commit se, darja 1 |
 | `privacy` | P0-03 | Farzi pehchani values aur file ke naam; stdout, stderr, JSON, panic aur disk mein na milen ([roadmap](../roadmap/phase-00-roadmap.md) Test 6) |
-| `coverage` | P0-04a ke baad | Har wazahat ID asal rule set mein; ginti |
+| `coverage` | P0-04 (P0-04a ki files ke saath) | Official 3.0.22 Schematron download kar ke (repo se bahar): har wazahat ID usi `stylesheet` mein `fatal` ke saath; har BT/BG syntax binding ya rule ke message se; dono files ke keys ek; ginti report mein. [02](02-data-model.md#rules-packexplanationspeppol-3022toml) ka contract |
 
 Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `production` mein `.github/workflows/` jaye ya nahin, owner Release phase mein tay karein.

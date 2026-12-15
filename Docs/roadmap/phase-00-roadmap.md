@@ -1,4 +1,4 @@
-Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01–18 aur dobara jaanch P0R-01–07 aur P0S-01–04 ke baad; "P0 Build Approved" 2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). [Master roadmap](master-roadmap.md) ke taabe.
+Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; 2026-12-15 P0-03a aur P0-06 jure, P0-04a pehla round ho chuka; gap-finder P0G-01–18 aur dobara jaanch P0R-01–07 aur P0S-01–04 ke baad; "P0 Build Approved" 2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). [Master roadmap](master-roadmap.md) ke taabe.
 
 # Phase 0 — Demand Prototype (P0)
 
@@ -22,9 +22,11 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
 | P0-01 | Codex | Workspace, `rust-toolchain.toml`, `versions.lock.json`, `deny.toml` (per-crate exceptions), `clippy.toml` (disk-write mana), CI `checks` aur `fetch-smoke` | CI hara; report mein dependency graph, features, crate checksum, license record (P0G-06/14); `fetch-smoke` fail ho to ruk kar owner (D-02) | P0-00f, owner "P0 Build Approved" |
 | P0-02 | Codex | Profiles (3 qismein), rules load/fetch/list, input (D1–D5), engine adapter, takmeel aur `checks`, verdicts, exit codes, **masking hamesha on** (values aur raasta `#n`), JSON v0 (golden files), text render (wazahat ke baghair), CI `conformance`. `--show-values` flag is unit mein nahin | Tests 1–5 aur 6a, siwaye R4, `masked: false` aur panic ke hisson ke (woh P0-03); R4 ke siwa har error code ka test | P0-01 |
 | P0-03 | Codex | `--show-values` flag aur R4 (`SHOW_VALUES_NOT_ALLOWED`) ek saath, un ke golden JSON aur Test 3 ki R4 row; panic (`catch_unwind`, hook); disk guard; CI `privacy` | Tests 6b, 7; Test 3/4 ke R4, `masked: false` aur panic hisse | P0-02 (owner sawal 1: `Approved`, ADR-005 F-01) |
-| P0-04 | Codex | Explanations aur BT map loader, report mein jorna, coverage ginti | Test 8; tab tak sirf test fixtures mein farzi rows | P0-02 |
-| P0-04a | Claude | ~20 fatal rules ki wazahat aur BT map. Pehla round: engine test ke mutation nateeje (aarzi). Doosra round: demand test hafta 2 ke masle | Har ID asal; fix sirf ishara; Claude ki branch, Codex merge aur agla khaali tag; phir CI `coverage` | P0-04 ka format |
-| P0-05 | Codex | README (source se install, P0 ka istemal), `examples/github-actions.yml`, farzi samples, aakhri audit | Misaal farzi samples par chalti hai; pinned source se pehla run; report aur handoff | P0-03, P0-04a |
+| P0-03a | Codex | CI mein `rules fetch` ki ek dafa ki nakami (`FETCH_FAILED`, `0.0.19` ka pehla `conformance` run) ki wajah dhoondhna aur hal: engine ki ghalti ki qism stderr par (bina raaste aur invoice data ke), aur CI mein sirf network wali ghalti par mehdood dobara koshish; hash mismatch kabhi dobara nahin | Wajah report mein saboot ke saath; test jo dikhaye ke hash mismatch par retry nahin aur network ghalti par wazeh wajah aati hai; CI hara | P0-03 |
+| P0-04 | Codex | Explanations aur BT map loader ([02 contract](../architecture/02-data-model.md#contract-p0-04-loader-isi-par-2026-12-15)), report mein jorna (JSON aur text), coverage ginti, CI `coverage`, Test 8 | Test 8; P0-04a ki 22 rules ki files par golden JSON aur text | P0-03a, P0-04a |
+| P0-04a | Claude | ~20 fatal rules ki wazahat aur BT map. Pehla round: engine test ke mutation nateeje (aarzi). Doosra round: demand test hafta 2 ke masle | **Pehla round ho chuka (2026-12-15, 22 rules, [report](../reports/claude-p0-04a-explanations-2026-12-15.md))**: har ID 3.0.22 Schematron aur engine ki compiled XSLT mein `fatal`, BT binding ya message se; Claude ki branch, Codex merge aur agla khaali tag | Format (02) |
+| P0-05 | Codex | README (source se install, P0 ka istemal), `examples/github-actions.yml`, farzi samples (har wazahat wali rule ka kam az kam ek FAIL sample), pinned source se pehla run | Misaal farzi samples par chalti hai; har sample ka nateeja test se; README ki har command chal kar dekhi | P0-04 |
+| P0-06 | Codex | Poore Phase 0 ka aakhri audit aur gap-finder: har test dobara, Break-It, docs aur code ka takraao, Done (Phase 0) ki har shart | Report mein har test ki ginti (kul, chale, pass, chhore), har takraao finding ke saath; Blocker 0 ho to Phase 0 mukammal | P0-05 |
 
 ## Tests
 
@@ -41,7 +43,7 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
    - **6a (P0-02, masking unit aur golden):** farzi pehchani values: lambi, 1–2 character wali (poore lafz par masked, lafz ke andar nahin), do spaces ya newline wali value (engine ki normalize ki hui shakal bhi masked), XSD error wali value. File ke naam mein farzi value (`XX00TEST…`) kharab XML, na milne wali, 20 MiB se bari aur durust file par: text, JSON aur stderr mein raasta nahin, sirf `#n`.
    - **6b (P0-03, CI `privacy`):** upar sab end-to-end, panic output aur disk (temp, cache) samet. `--show-values`: stdout ya stderr mein se koi ek alag alag file/pipe mein redirect, aur `CI` set/unset, har mel par nateeja (sirf dono terminal aur `CI` unset par ijazat, warna R4 exit 2). Terminal wale case ke liye pty chahiye; agar is ke liye nayi dependency lage to pehle owner (D-03), tab tak woh case report mein "chhora, wajah" (pass nahin).
 7. **Panic (P0-03):** child process mein jaan boojh kar panic, text aur JSON dono mode mein: stderr par sirf generic line, stdout khaali, exit 3, koi payload ya backtrace nahin.
-8. **Wazahat (P0-04):** wazahat wali finding par title/why/fix; BT sirf map se; baqi par masked matn aur "no explanation yet"; duplicate ID ya ghalat profile wali file load fail; ginti sahi.
+8. **Wazahat (P0-04):** wazahat wali finding par title/why/fix (JSON aur text); BT sirf map se aur map ki tarteeb mein; baqi par masked matn aur "no explanation yet"; `rule_id: null` par kabhi wazahat nahin; `explained_findings` documents se dobara gini. Loader ke nakami tests [02 contract](../architecture/02-data-model.md#contract-p0-04-loader-isi-par-2026-12-15) ki har row par: duplicate ID, ghalat profile/version, anjaana field, kam field, khaali/multi-line/had se lamba matn, ghalat `reviewed`, ghalat BT shakal, BT list mein duplicate, dono files ke keys alag. Shipped files par test pass. `coverage` job: har ID official 3.0.22 Schematron mein usi stylesheet aur `fatal` ke saath; har BT/BG binding ya message se; matn mein likha har BT map mein. Masking: wazahat ka matn masking se bahar, aur Test 6 ke farzi values phir bhi kahin na milen.
 
 ## Break-It
 
@@ -69,4 +71,4 @@ Document Status: In Use (owner ne P0 manzoor kiya, 2026-12-14; gap-finder P0G-01
 
 ## Done (Phase 0)
 
-Sab units ke acceptance; CI ke paanch jobs hare; Console Definition of Done; Codex report `Docs/reports/codex-p0-build-<date>.md` (Roman Urdu); handoff ki aakhri line agla agent.
+Sab units ke acceptance (P0-06 ke audit samet); CI ke paanch jobs hare; Console Definition of Done; Codex report `Docs/reports/codex-p0-build-<date>.md` (Roman Urdu); handoff ki aakhri line agla agent.

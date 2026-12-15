@@ -1,12 +1,12 @@
-Document Status: In Use (2026-12-15)
+Document Status: In Use (2026-12-15, Claude P0-04a ke baad)
 
 # InvoiceSpan ki haalat
 
-- **Marhala** — Phase 0. [P0-03](../reports/codex-p0-build-2026-12-15.md#p0-03--0019--15-december-2026) (`0.0.19`) mein `--show-values` ki terminal shart, R4, panic aur disk ki jaanch aur `privacy` job tayyar hain. Local 68/68 privacy runs pass hue. P0-04 shuru nahin ki.
+- **Marhala** — Phase 0. [P0-03](../reports/codex-p0-build-2026-12-15.md#p0-03--0019--15-december-2026) (`0.0.19`) tak Codex ka kaam GitHub par hara. Claude ka P0-04a pehla round tayyar: 22 fatal rules ki wazahat aur BT map, har ID official 3.0.22 rules se jaanchi ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)).
 - **Ho chuka** — Docs ki chaar jaanchein: [P0-00](../reports/codex-p0-gap-finder-2026-12-14.md) (18), [P0-00b](../reports/codex-p0-gap-recheck-2026-12-14.md) (7), [P0-00d](../reports/codex-p0r-recheck-2026-12-14.md) (4) aur [P0-00f](../reports/codex-p0s-recheck-2026-12-14.md) (`0.0.14`, 0 findings). Har round ke baad Claude ka hal (`0.0.9`, `0.0.11`, `0.0.13`).
 - **Owner ke faisle** — Saaton sawal aur "P0 Build Approved" manzoor (2026-12-14), [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) mein darj (`0.0.15`). Docs ke labels `Approved`.
 - **OpenPeppol** — 2026-12-15 ko owner ki hidayat par Gmail se OpenPeppol ko [license email](../briefs/owner-openpeppol-license-email-2026-12-14.md) ek baar bheji. Sent mein tasdeeq hui. Jawab ka intezar hai.
-- **Agla kaam** — [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.19/) par `checks`, `fetch-smoke`, `conformance` aur `privacy` ki tasdeeq. Agla unit owner ki hidayat par.
+- **Agla kaam** — Owner ki hidayat (2026-12-15) par Phase 0 ka baqi sara kaam ek [brief](../briefs/codex-p0-final-2026-12-15.md) mein: Codex goal mode mein P0-03a (CI fetch ki nakami), P0-04 (wazahat loader), P0-05 (README, CI misaal, farzi samples) aur P0-06 (aakhri audit) ek ke baad ek.
 - **Demand test hafta 1** (2026-12-15) — 8 German teams shortlist ki gayin. Manzoor 6 teamon ko research paigham bheja aur sab ki tasdeeq hui. Abhi koi baat-cheet tay nahin hui. [Rabta record](../reports/demand-outreach-2026-12-15.md).
 - **Rok** — Bahari pilot (hafta 3) OpenPeppol ke jawab tak nahin. OpenPeppol files repo ya binary mein nahin.
 - **Upstream** — Peppol 3.1.0 ka [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) owner ne 2026-12-14 ko post kiya. Jawab ka intezar.

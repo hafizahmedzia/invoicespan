@@ -1,4 +1,4 @@
-Document Status: In Use (2026-12-14; P0-00f ke baad build ke liye update, `0.0.15`)
+Document Status: In Use (2026-12-14; P0-00f ke baad build ke liye update, `0.0.15`). 2026-12-15: P0-03a, P0-04, P0-05 aur P0-06 ab [codex-p0-final-2026-12-15](codex-p0-final-2026-12-15.md) se chalte hain; yahan ke Pakke Faisle aur quality gates wahan bhi laagu.
 
 # Brief: InvoiceSpan Phase 0 (P0) Build
 

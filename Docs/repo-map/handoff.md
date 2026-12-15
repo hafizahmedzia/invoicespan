@@ -2,7 +2,7 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-15, Codex. [P0-03](../reports/codex-p0-build-2026-12-15.md#p0-03--0019--15-december-2026) (`0.0.19`) mein `--show-values` ki terminal shart, R4, panic aur disk ki jaanch aur `privacy` job tayyar hain. Local 68/68 privacy runs pass hue. P0-04 shuru nahin ki. Demand test hafta 1 mein owner ki manzoori par 6 teams ko paigham bheje gaye aur sab ki tasdeeq hui. [Rabta record](../reports/demand-outreach-2026-12-15.md).
+Aakhri update 2026-12-15, Claude. P0-04a ka pehla round: `rules-pack/explanations/peppol-3.0.22.toml` aur `bt-map/peppol-3.0.22.toml` mein 22 fatal rules (18 mutation run se, 4 German DE se DE). Har ID official 3.0.22 Schematron aur engine ki compiled XSLT mein `fatal` mili; BT sirf syntax binding ya rule ke message se ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)). 02 mein wazahat aur BT map ka contract pakka. Owner ki hidayat par Codex ke liye Phase 0 ka baqi kaam ek [brief](../briefs/codex-p0-final-2026-12-15.md) mein.
 
 ## Abhi Kahan Hain
 
@@ -10,8 +10,9 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 
 ## Agla Qadam
 
-1. Codex [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.19/) par `checks`, `fetch-smoke`, `conformance` aur `privacy` ki tasdeeq kare.
-2. Demand test ke liye teamon ke jawabon ka intezar hai.
+1. Codex Claude ki branch `claude/project-thread-opm4uw` ko `development` mein fast-forward merge kare aur agla khaali tag lagaye.
+2. Codex [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md) goal mode mein chalaye: P0-03a, P0-04, P0-05, P0-06.
+3. Demand test ke liye teamon ke jawabon ka intezar hai.
 
 ## Faisle Baqi
 
@@ -42,13 +43,15 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 
 ## Kaam Baqi
 
-- P0-04a: ~20 fatal rules ki wazahat aur BT map (Claude), Codex ke P0-04 format ke baad.
+- P0-04a doosra round (Claude): demand test hafta 1–2 ke asal masle dekh kar wazahat wali list badalna.
 - Gap-finder ke baqi hisse: GF-07 compare ke option naam aur CI policy (Stage 7, `architect`, Codex); GF-08 install channels pakke (Roadmap); GF-10 wazahat wale fatal rules ki ginti (Stage 7; matn Claude, jorna Codex).
 - Release se pehle privacy test aur license review (public binary mein kya jaye).
 - Poori research reports repo se bahar rahein; sirf tasdeeq shuda nateeje aur sources product design mein.
 - Pehli dafa `production` ke liye kaam ya prompt banate waqt "production mein docs nahin" wala qaida us mein likhna aur bheji jaane wali files ki list owner se manzoor karwana.
 
 ## Ho Chuka
+
+- 2026-12-15, Claude. P0-04a pehla round: 22 rules ki wazahat aur BT map, 02 ka contract, 05 aur 01 ki mutabiq lines, roadmap mein P0-03a aur P0-06, Test 8 ki poori list, aur Codex ki [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md). Mutation run `ispan` 0.0.19 par dobara chalaya (3,199 Invoice files, 1,874 fatal). Koi code nahin, OpenPeppol ki koi file repo mein nahin.
 
 - 2026-12-15, Codex. `0.0.18` ki teenon GitHub jobs pass huin aur development ka `c6aabff` tag se mila. P0-03 mein 18 stream aur CI combinations text aur JSON mein jaanche. Dono panic cases, disk guard aur 3 naye golden reports pass hue. Nayi dependency nahin lagi.
 
@@ -82,4 +85,4 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
-Agla agent Codex hai. `0.0.19` ki GitHub jaanch ke baad owner ki agli hidayat ka intezar kare. P0-04 shuru nahin ki.
+Agla agent Codex hai: Claude ki branch merge kare, agla khaali tag, phir [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md) goal mode mein.

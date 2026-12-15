@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad).
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
 
 # Data Model (P0)
 
@@ -188,7 +188,7 @@ reason = "not in this version"
 
 ## rules-pack/explanations/peppol-3.0.22.toml
 
-Matn Claude likhta hai (P0-04a), Apache-2.0, English. Rule ka asal Schematron matn copy nahin; apni zaban.
+Matn Claude likhta hai (P0-04a), Apache-2.0, English. Rule ka asal Schematron matn copy nahin; apni zaban. Pehla round 2026-12-15 (22 rules, [Claude ki report](../reports/claude-p0-04a-explanations-2026-12-15.md)).
 
 ```toml
 schema = 1
@@ -196,23 +196,55 @@ profile = "peppol"
 version = "3.0.22"
 
 [rule."PEPPOL-EN16931-R001"]
+stylesheet = "PEPPOL-EN16931-UBL"
 title = "Business process (BT-23) is missing"
 why = "Peppol needs the process ID to route the invoice."
-fix = "Set cbc:ProfileID to the Peppol BIS Billing 3.0 process ID."
-reviewed = "2026-12-14"
+fix = "Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
+reviewed = "2026-12-15"
 ```
 
-Qaiday: ek ID ek dafa (duplicate par load fail); file ka `profile`/`version` profiles.toml se mile; `title`, `why`, `fix` khaali nahin; har ID asal rule set mein (conformance job, rules fetch ke baad).
+### Contract (P0-04 loader isi par, 2026-12-15)
+
+| Cheez | Qaida | Na mile to |
+| --- | --- | --- |
+| Upar ke keys | Sirf `schema`, `profile`, `version`, `rule`. `schema` = 1 | Load fail |
+| `profile`, `version` | `profiles.toml` ki usi profile se bilkul milen | Load fail |
+| `[rule."<ID>"]` | Engine ki rule ID bilkul waisi (bade harf, `-` samet). Ek ID ek dafa (TOML parser duplicate par khud fail kare; loader is par bharosa na kare, apna test rakhe) | Load fail |
+| Fields | Har entry mein bilkul yeh paanch: `stylesheet`, `title`, `why`, `fix`, `reviewed`. Koi aur field (`deny_unknown_fields`) ya koi kam | Load fail |
+| `stylesheet` | `checks[].name` jaisa naam: `CEN-EN16931-UBL` ya `PEPPOL-EN16931-UBL`. Rule isi stylesheet ki ho | Load fail (naam); `coverage` fail (galat stylesheet) |
+| `title`, `why`, `fix` | Khaali nahin, ek line, aage peeche space nahin, sirf ASCII. Had: `title` 80, `why` 200, `fix` 200 characters | Load fail |
+| `reviewed` | `YYYY-MM-DD` | Load fail |
+| Matn mein BT/BG | Jo `BT-n`/`BG-n` matn mein likha, woh us rule ki bt-map list mein bhi ho | `coverage` fail |
+
+- **Load fail ka matlab:** dono files `include_str!` se binary mein hain, is liye `cargo test` (rules-pack ka test asal shipped files par) hi pehla pehra hai aur ghalat file merge nahin hoti. Runtime par loader ek dafa parse kare; agar phir bhi fail ho (sirf build ki ghalti) to yeh bug hai: koi wazahat aadhi nahin lagti, process panic ke raaste par jata hai (exit 3, stderr par sirf generic line, [04](04-api-contracts.md)); koi naya error code nahin. Loader ka function `&str` lega taa-ke tests ghalat files se bhi chal saken.
+- **Jorna (P0-04):** finding ka `rule_id` file mein ho to `explanation` = `{ "title", "why", "fix" }` (sirf yeh teen JSON mein; `stylesheet` aur `reviewed` JSON mein nahin). Mel sirf rule ID se, darje se nahin. `rule_id` `null` ho to kabhi wazahat nahin. Wazahat hamara matn hai, masking se bahar ([03](03-security-architecture.md#masking)); is mein invoice ki koi value nahin hoti.
+- **Fix sirf ishara:** InvoiceSpan invoice kabhi nahin badalta. Fix mein bataya element ya standard qeemat (maslan Peppol process ID) ho sakti hai, kisi invoice ki apni value nahin.
+- **`summary.explained_findings`:** un findings ki ginti jin ka `explanation` `null` nahin (P0-02 se gintii ka hisaab wahi).
 
 ## rules-pack/bt-map/peppol-3.0.22.toml
 
 ```toml
 schema = 1
+profile = "peppol"
+version = "3.0.22"
+
 [rule]
 "PEPPOL-EN16931-R001" = ["BT-23"]
+"PEPPOL-EN16931-R008" = []
 ```
 
 Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat ho ya na ho. P0 mein map sirf wazahat wale rules ka (Claude, P0-04a).
+
+| Cheez | Qaida | Na mile to |
+| --- | --- | --- |
+| Upar ke keys | Sirf `schema` (= 1), `profile`, `version`, `rule`; `profile`/`version` explanations file jaise | Load fail |
+| Qeemat | EN 16931 ka business term `BT-n` ya business group `BG-n` (regex `^B[TG]-[1-9][0-9]*$`); list mein duplicate nahin; khaali list jaiz (rule kisi ek field ka nahin, maslan khaali element) | Load fail |
+| Tarteeb | Pehli entry woh field jise rule jaanchta hai; JSON aur text mein list isi tarteeb se | — |
+| Keys | P0 mein explanations file aur bt-map ke keys bilkul ek jaise | Load fail |
+| Asal | Har entry ya to Peppol 3.0.22 ki syntax binding (`structure/syntax`) us rule ke saath jorti hai, ya rule ka apna message use naam se leta hai | `coverage` fail |
+
+- JSON aur text mein field ka naam `bt` hi rahega (schema v0); `BG-n` bhi isi list mein aata hai.
+- Text report mein BT ki jagah list comma se juri: `BT-112,BT-109,BT-110`; khaali list par khaali ([05](05-ui-design-system.md)).
 
 ## Memory Ki Types (core)
 

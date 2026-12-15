@@ -1,0 +1,192 @@
+# InvoiceSpan explanations for Peppol BIS Billing 3.0.22 (UBL Invoice).
+# Written by Claude (P0-04a, round 1, 2026-12-15). Apache-2.0. Our own words;
+# no rule text is copied from OpenPeppol or CEN.
+#
+# Round 1 basis: the fatal rules that fired most often when Claude re-ran the
+# engine-test mutation set (3,199 UBL Invoice files made from the Peppol 3.0.22
+# examples, 1,874 files with a fatal finding), plus four German domestic
+# (DE -> DE) rules confirmed on a made-up DE -> DE invoice. The comment above
+# each rule gives the number of mutation files in which it fired.
+# Round 2 follows the demand test (weeks 1-2).
+#
+# Every fix is a hint only. InvoiceSpan never edits an invoice.
+
+schema = 1
+profile = "peppol"
+version = "3.0.22"
+
+# 362 files
+[rule."PEPPOL-EN16931-R008"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "The invoice contains an empty element"
+why = "Peppol rejects any element that has neither text nor child elements, even an optional one."
+fix = "Remove the empty element at the reported location, or give it a real value."
+reviewed = "2026-12-15"
+
+# 318 files
+[rule."BR-06"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Seller name (BT-27) is missing"
+why = "Every invoice must state the legal name of the seller."
+fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName with the seller's legal name."
+reviewed = "2026-12-15"
+
+# 238 files
+[rule."BR-S-08"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Standard-rated VAT base (BT-116) does not match the lines"
+why = "For each standard VAT rate, the taxable amount in the VAT breakdown must equal the line net amounts at that rate, plus document charges and minus document allowances at that rate."
+fix = "Recalculate cbc:TaxableAmount of the S tax subtotal for that rate, and check that each line and allowance or charge uses the rate you meant."
+reviewed = "2026-12-15"
+
+# 156 files
+[rule."BR-CO-04"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Invoice line has no VAT category (BT-151)"
+why = "Every invoice line must say which VAT category applies to it."
+fix = "Add cac:Item/cac:ClassifiedTaxCategory with a cbc:ID category code and cac:TaxScheme/cbc:ID set to VAT on each line."
+reviewed = "2026-12-15"
+
+# 124 files
+[rule."PEPPOL-EN16931-R120"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "Line net amount (BT-131) does not match quantity and price"
+why = "Peppol recomputes each line as quantity x (net price / price base quantity), plus line charges, minus line allowances, and allows a difference of at most 0.02."
+fix = "Recalculate cbc:LineExtensionAmount of the line, or correct cbc:InvoicedQuantity, cac:Price/cbc:PriceAmount or cac:Price/cbc:BaseQuantity."
+reviewed = "2026-12-15"
+
+# 98 files
+[rule."BR-CO-15"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Total with VAT (BT-112) is not total without VAT plus VAT"
+why = "The amount with VAT must equal the amount without VAT plus the total VAT in the invoice currency, and the invoice must give exactly one VAT total in that currency."
+fix = "Set cbc:TaxInclusiveAmount to cbc:TaxExclusiveAmount plus the cac:TaxTotal/cbc:TaxAmount in the invoice currency, rounded to two decimals."
+reviewed = "2026-12-15"
+
+# 80 files
+[rule."BR-CO-10"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Sum of line net amounts (BT-106) is wrong"
+why = "The total of the lines must equal the sum of every invoice line net amount, rounded to two decimals."
+fix = "Set cac:LegalMonetaryTotal/cbc:LineExtensionAmount to the sum of all cac:InvoiceLine/cbc:LineExtensionAmount values."
+reviewed = "2026-12-15"
+
+# 77 files
+[rule."BR-CO-17"]
+stylesheet = "CEN-EN16931-UBL"
+title = "VAT amount (BT-117) does not match taxable amount and rate"
+why = "In each VAT breakdown, the VAT amount must equal the taxable amount times the rate, rounded to two decimals."
+fix = "Recalculate cbc:TaxAmount of that cac:TaxSubtotal from its cbc:TaxableAmount and cac:TaxCategory/cbc:Percent."
+reviewed = "2026-12-15"
+
+# 51 files
+[rule."BR-CO-14"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Total VAT (BT-110) is not the sum of the VAT breakdown"
+why = "The invoice VAT total must equal the sum of the VAT amounts in all VAT breakdowns, rounded to two decimals."
+fix = "Set cac:TaxTotal/cbc:TaxAmount to the sum of its cac:TaxSubtotal/cbc:TaxAmount values."
+reviewed = "2026-12-15"
+
+# 49 files
+[rule."BR-CO-16"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Amount due (BT-115) does not match the totals"
+why = "The amount due must equal the total with VAT, minus any amount already paid, plus any rounding amount."
+fix = "Recalculate cbc:PayableAmount from cbc:TaxInclusiveAmount, cbc:PrepaidAmount and cbc:PayableRoundingAmount."
+reviewed = "2026-12-15"
+
+# 44 files
+[rule."BR-CO-13"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Total without VAT (BT-109) does not match lines, allowances and charges"
+why = "The amount without VAT must equal the line total, minus document-level allowances, plus document-level charges, rounded to two decimals."
+fix = "Recalculate cbc:TaxExclusiveAmount from cbc:LineExtensionAmount, cbc:AllowanceTotalAmount and cbc:ChargeTotalAmount."
+reviewed = "2026-12-15"
+
+# 34 files
+[rule."BR-S-02"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Standard-rated invoice has no seller VAT or tax ID (BT-31, BT-32, BT-63)"
+why = "When any line is standard rated, the invoice must identify the seller for VAT, directly or through a tax representative."
+fix = "Add the seller's ID in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a tax representative with a VAT ID."
+reviewed = "2026-12-15"
+
+# 34 files
+[rule."BR-CL-14"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Country code is not a valid ISO 3166-1 code"
+why = "Country codes in the invoice must come from the ISO 3166-1 alpha-2 list."
+fix = "Use the two-letter ISO 3166-1 alpha-2 code in capitals, without spaces, in cac:Country/cbc:IdentificationCode."
+reviewed = "2026-12-15"
+
+# 24 files
+[rule."PEPPOL-EN16931-R051"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "An amount uses a different currency than the invoice (BT-5)"
+why = "Every currencyID attribute must equal the invoice currency; only the VAT total in the accounting currency may differ."
+fix = "Set each currencyID to the value of cbc:DocumentCurrencyCode, except the cac:TaxTotal/cbc:TaxAmount given for cbc:TaxCurrencyCode."
+reviewed = "2026-12-15"
+
+# 12 files
+[rule."PEPPOL-EN16931-R001"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "Business process (BT-23) is missing"
+why = "Peppol needs the process ID to route the invoice."
+fix = "Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
+reviewed = "2026-12-15"
+
+# 10 files
+[rule."PEPPOL-EN16931-R003"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "Neither buyer reference (BT-10) nor order reference (BT-13) is given"
+why = "Peppol needs at least one reference the buyer can use to match the invoice."
+fix = "Add cbc:BuyerReference with the reference the buyer gave you, or cac:OrderReference/cbc:ID with their purchase order number."
+reviewed = "2026-12-15"
+
+# 12 files
+[rule."PEPPOL-EN16931-R010"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "Buyer electronic address (BT-49) is missing"
+why = "Peppol needs the buyer's electronic address to identify the receiver."
+fix = "Add cac:AccountingCustomerParty/cac:Party/cbc:EndpointID with the buyer's Peppol ID and its schemeID from the EAS code list."
+reviewed = "2026-12-15"
+
+# 12 files
+[rule."PEPPOL-EN16931-R020"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "Seller electronic address (BT-34) is missing"
+why = "Peppol needs the seller's electronic address to identify the sender."
+fix = "Add cac:AccountingSupplierParty/cac:Party/cbc:EndpointID with the seller's Peppol ID and its schemeID from the EAS code list."
+reviewed = "2026-12-15"
+
+# German domestic rule: seller and buyer both in Germany. Confirmed on a made-up DE -> DE invoice.
+[rule."DE-R-015"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "German domestic invoice has no buyer reference (BT-10)"
+why = "When seller and buyer are both in Germany, the buyer reference is required."
+fix = "Add cbc:BuyerReference with the reference the buyer gave you; German public-sector buyers usually expect their Leitweg-ID here."
+reviewed = "2026-12-15"
+
+# German domestic rule: seller and buyer both in Germany. Confirmed on a made-up DE -> DE invoice.
+[rule."DE-R-001"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "German domestic invoice has no payment instructions (BG-16)"
+why = "When seller and buyer are both in Germany, the invoice must say how to pay it."
+fix = "Add a cac:PaymentMeans block with a cbc:PaymentMeansCode and the account or card details that code needs."
+reviewed = "2026-12-15"
+
+# German domestic rule: seller and buyer both in Germany. Confirmed on a made-up DE -> DE invoice.
+[rule."DE-R-002"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "German domestic invoice has no seller contact (BG-6)"
+why = "When seller and buyer are both in Germany, the seller's contact details are required."
+fix = "Add cac:AccountingSupplierParty/cac:Party/cac:Contact with a name, telephone number and e-mail address."
+reviewed = "2026-12-15"
+
+# German domestic rule: seller and buyer both in Germany. Confirmed on a made-up DE -> DE invoice.
+[rule."DE-R-016"]
+stylesheet = "PEPPOL-EN16931-UBL"
+title = "German domestic invoice has no seller VAT ID or tax number"
+why = "When seller and buyer are both in Germany and a VAT category such as S, Z, E or AE is used, the seller must be identified for tax."
+fix = "Add the seller's VAT ID or tax number in cac:PartyTaxScheme/cbc:CompanyID, or a seller tax representative party."
+reviewed = "2026-12-15"
