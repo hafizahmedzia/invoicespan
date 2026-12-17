@@ -1,4 +1,4 @@
-Document Status: Draft (P0 ki had tak, 2026-12-14). Phase 1 se pehle poora PRD aur "Product Baseline v1 — Locked" ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
+Document Status: Draft (P0 ki had tak, 2026-12-14; 2026-12-17 hosted API hatayi, [ADR-006](../decisions/ADR-006-phase-3-hatana.md)). Phase 1 se pehle poora PRD aur "Product Baseline v1 — Locked" ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
 
 # InvoiceSpan — PRD
 
@@ -28,7 +28,9 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | Version compare (`--compare`) | Nahin | Peppol 3.1.0 ke hal ke baad | `Approved` |
 | Support report (redacted) | Nahin | Haan | `Approved` |
 | XRechnung, EN16931, CII, Credit Note | Nahin (exit 4) | Engine ke paimane poore hon to | `Approved` |
-| Web checker, hosted API, SARIF, German | Nahin | Baad mein | `Approved` |
+| Web checker (browser mein, invoice save nahin) | Nahin | Baad mein (Phase 2, [tajweez](../roadmap/master-roadmap.md#web-checker-ki-tajweez)) | `Candidate` |
+| SARIF, German | Nahin | Baad mein | `Approved` |
+| Hosted API | Nahin | Nahin; zaroorat par nayi ADR | `Approved` (owner, 2026-12-17, ADR-006) |
 | Invoice theek karna, save karna, bhejna, banana | Kabhi nahin | Kabhi nahin | `Approved` |
 
 ## 4. Kamyabi Ka Naap
@@ -56,3 +58,4 @@ Tester ko tool: public release nahin; Git tag se source build (`cargo install --
 - Peppol 3.1.0 ka `format-integer()`: upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka (owner, 2026-12-14); jawab ka intezar.
 - XRechnung, EN16931, CII aur Credit Note ka engine test.
 - OpenPeppol rule files ki license.
+- Web checker: banayein ya nahin aur kitna (W0, W1), demand test ke baad owner ([tajweez](../roadmap/master-roadmap.md#web-checker-ki-tajweez)).

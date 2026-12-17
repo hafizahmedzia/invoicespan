@@ -7,8 +7,8 @@ Document Status: In Use (2026-12-14).
 | `core/` | `invoicespan-core` library | P0 mein ban raha (Codex) |
 | `cli/` | `invoicespan` crate, binary `ispan` | P0 mein ban raha (Codex) |
 | `rules-pack/` | `invoicespan-rules`: profiles, wazahatein, BT map | P0 (Codex loader, Claude matn) |
-| `web/` | Web checker | Phase 2 |
-| `server/` | Hosted API | Phase 3 |
+| `web/` | Web checker (static, browser mein) | Phase 2, `Candidate` |
+| `server/` | Khaali; hosted API hata di gayi ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)) | — |
 | `Docs/` | Docs (`production` mein nahin) | — |
 | `.github/workflows/` | CI | P0-01 |
 
