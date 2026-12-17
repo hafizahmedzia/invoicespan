@@ -149,3 +149,20 @@ jobs:
           curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
           tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/sch/*.sch' '*/structure/syntax/*.xml'
           python3 -B scripts/p0_coverage.py "$base"
+          echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
+      - name: Check each synthetic sample with this build
+        run: |
+          # Reuse the verified cache in the next process.
+          python3 -B scripts/p0_samples.py
+      - name: Run the published example on the mixed folder and verify its expected rejection
+        shell: bash
+        env:
+          INVOICE_DIR: examples/invoices
+        run: |
+          set -euo pipefail
+          sed -n '/^        run: |$/,$ { /^          /s/^          //p; }' examples/github-actions.yml > "$RUNNER_TEMP/example.sh"
+          test -s "$RUNNER_TEMP/example.sh"
+          status=0
+          bash "$RUNNER_TEMP/example.sh" > "$RUNNER_TEMP/example.json" || status=$?
+          test "$status" -eq 1
+          python3 -B scripts/p0_samples.py "$RUNNER_TEMP/example.json"

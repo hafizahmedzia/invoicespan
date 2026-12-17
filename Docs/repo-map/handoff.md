@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
+Aakhri update 2026-12-17, Codex. [P0-05 · 0.0.24](../reports/codex-p0-build-2026-12-17.md). 0.0.23 ki paanch jobs pass. Farzi samples 24/24, saaf install aur README 5/5 pass. CI misaal ka folder 2 pass, 22 fail hai.
+
 Aakhri update 2026-12-17, Codex. [P0-04 · 0.0.23](../reports/codex-p0-build-2026-12-17.md). P0-03a ki chaar CI jobs pass. Loader, JSON, text aur coverage mein 22 IDs aur 43 BT/BG links local pass. Claude ki files wahi hain.
 
 Aakhri update 2026-12-17, Codex. [P0-03a · 0.0.22](../reports/codex-p0-build-2026-12-17.md). Fetch ki mehfooz wajah aur sirf network par dobara koshish tayyar. Local checks pass. Dono pichle tags ki CI hari.
@@ -117,3 +119,5 @@ Codex pehle milaap ka CI dekhe, phir P0-03a se aakhri brief jaari rakhe.
 Codex 0.0.22 ki CI jaanch kar P0-04 kare.
 
 Codex 0.0.23 ke paanch jobs ki tasdeeq ke baad P0-05 kare.
+
+Codex 0.0.24 ki paanch jobs ke baad P0-06 ka audit kare.
