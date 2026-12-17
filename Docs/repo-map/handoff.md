@@ -2,17 +2,32 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
+Aakhri update 2026-12-17, Codex. Claude ka P0-04a aur annotated tag `0.0.20` GitHub par `8ffc56b` se mile. Owner ke kehne par OrbStack ka qaida aur demand shortlist dono wapas jore. Milaap ka version `0.0.21` hai. Is ke CI ke baad P0-03a se shuru karna hai. Bahari rabta nahin karna.
+
 Aakhri update 2026-12-15, Claude. P0-04a ka pehla round: `rules-pack/explanations/peppol-3.0.22.toml` aur `bt-map/peppol-3.0.22.toml` mein 22 fatal rules (18 mutation run se, 4 German DE se DE). Har ID official 3.0.22 Schematron aur engine ki compiled XSLT mein `fatal` mili; BT sirf syntax binding ya rule ke message se ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)). 02 mein wazahat aur BT map ka contract pakka. Owner ki hidayat par Codex ke liye Phase 0 ka baqi kaam ek [brief](../briefs/codex-p0-final-2026-12-15.md) mein.
 
 ## Abhi Kahan Hain
+
+**2026-12-16 · Claude, test ki jagah ka rule** — Owner ka faisla: har test aur build pehle OrbStack container mein; jo wahan na chale woh owner ko bata kar. Copies, build cache aur test data agent ke `~/Documents/<tool>/` folder mein; data volume ya database mitane se pehle owner se poocho. `AGENTS.md` mein pointer line lagi (commit nahin hui). Poora rule Console `0.2.12` → "Test, Build Aur Disk".
 
 Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings. `0.0.15` mein ADR-005, labels `Approved`, roadmap, brief aur OpenPeppol email ka draft. Product design Approved, ADR-004 D-01–08 Agreed, ADR-005 Accepted, P0 ki PRD aur architecture Draft. CLI mein file, folder aur stdin ki jaanch hai. Masked report mein file ki pehchan `#n` hai. Asal raasta sirf `--show-values` ki ijazat par aata hai. Wazahat aur BT map baad mein aayenge.
 
 ## Agla Qadam
 
+`0.0.21` ki jaanch ke baad Codex [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md) par chale. Pehle round ke jawabon ka intezar hai. Batch A ka rabta manzoor nahin hua.
+
+### Pichli hidayaat ka record (15 December)
+
+Claude ke qadam 1 ka merge aur tag ho chuke hain.
+
 1. Codex Claude ki branch `claude/project-thread-opm4uw` ko `development` mein fast-forward merge kare aur agla khaali tag lagaye.
 2. Codex [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md) goal mode mein chalaye: P0-03a, P0-04, P0-05, P0-06.
 3. Demand test ke liye teamon ke jawabon ka intezar hai.
+
+Doosri local entry
+
+1. Codex [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.19/) par `checks`, `fetch-smoke`, `conformance` aur `privacy` ki tasdeeq kare.
+2. Demand test ke pehle round ke jawabon ka intezar hai. Doosre round ke Batch A ki 10 teamon ki shortlist tayyar hai. Sirf manzoor teamon ko ek ek paigham bhejna hai. Batch B us ke baad.
 
 ## Faisle Baqi
 
@@ -26,6 +41,7 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 
 ## Tay Ho Chuka
 
+- 2026-12-15, owner. Demand test round 2 mein Germany se 7, Slovakia se 4, Belgium se 6 aur 3 open-source teams. Dono batches par rabtay se pehle alag manzoori. Pehle round ke 8 candidates dobara shamil nahin honge.
 - 2026-12-15, owner. 8 candidates ki shortlist se pehli 6 teamon ko ek ek research paigham bhejne ki manzoori di.
 - 2026-12-14, owner. "Sub manzoor p0 approved": saaton sawal Claude ki tajweez ke mutabiq aur "P0 Build Approved" ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). `--show-values` sirf terminal; had 20 MiB = 20,971,520 bytes; sirf UTF-8, DOCTYPE mana; rules ki pehchan engine se; demand test build ke saath, rabta aur tareekhein owner; OpenPeppol license wazahat pilot se pehle, email owner bhejenge; masked mode mein file ka naam nahin, `#n`.
 - 2026-12-14, owner. ADR-004 ke D-01–D-08 "P0 Architecture Agreed" (Engineering Rules Locked, Console 0.2.11). Codex abhi code shuru nahin karega; pehle P0-00 poore docs par gap-finder.
@@ -53,6 +69,7 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 
 - 2026-12-15, Claude. P0-04a pehla round: 22 rules ki wazahat aur BT map, 02 ka contract, 05 aur 01 ki mutabiq lines, roadmap mein P0-03a aur P0-06, Test 8 ki poori list, aur Codex ki [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md). Mutation run `ispan` 0.0.19 par dobara chalaya (3,199 Invoice files, 1,874 fatal). Koi code nahin, OpenPeppol ki koi file repo mein nahin.
 
+- 2026-12-15, Codex. `development` shuru mein `0.0.18` par GitHub se sync tha aur shortlist ki jaanch ke dauran code ka `0.0.19` aa gaya. Pehle round ka [rabta record](../reports/demand-outreach-2026-12-15.md) parh kar 8 pehle candidates ko alag rakha. Batch A tayyar hai: Germany 4, Slovakia 2, Belgium 3 aur open-source 1. Paigham aur rabta record ki nayi entries owner ki haan ke baad.
 - 2026-12-15, Codex. `0.0.18` ki teenon GitHub jobs pass huin aur development ka `c6aabff` tag se mila. P0-03 mein 18 stream aur CI combinations text aur JSON mein jaanche. Dono panic cases, disk guard aur 3 naye golden reports pass hue. Nayi dependency nahin lagi.
 
 - 2026-12-15, Codex. `0.0.16` ka CI hara tha. `development` aur `0.0.17` ko `ae96fcf` par GitHub se milaya. P0-02 mein Rust 19/19, CLI 57/57, JSON golden 29/29 aur Break-It 17/17 pass hue. Koi nayi dependency ya official file repo mein nahin aayi.
@@ -85,4 +102,10 @@ Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings.
 - 2026-12-14, Claude. Root `AGENTS.md` (Console template se), Apache-2.0 `LICENSE`, ADR-001 (ek repo, production mein sirf code) aur ADR index, paanch layer folders, khaali `README.md`, `versions.lock.json` aur `design.tokens.json` (`{}`), `.github/workflows/`, `docker/` aur `scripts/` ke `.gitkeep`, aur research brief. Secrets scan chala. Code, CI workflow aur Console ki project file is tabdeeli mein nahin.
 - 2026-12-14, Codex. GitHub se local clone, teenon branches ki tracking aur tag check kiye. Docs ka structure Console ke Large project rules se milaya aur secrets scan kiya.
 
+### Pichle dono handoff (15 December)
+
 Agla agent Codex hai: Claude ki branch merge kare, agla khaali tag, phir [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md) goal mode mein.
+
+Doosre demand round ke Batch A mein rabtay ke liye owner ki manzoori baqi hai. Codex `0.0.19` ki GitHub jaanch alag kaam mein kare. P0-04 shuru nahin ki.
+
+Codex pehle milaap ka CI dekhe, phir P0-03a se aakhri brief jaari rakhe.
