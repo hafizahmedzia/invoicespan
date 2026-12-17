@@ -50,7 +50,7 @@
     "unsupported": 0,
     "input_error": 0,
     "findings": 1,
-    "explained_findings": 0,
+    "explained_findings": 1,
     "exit_code": 1
   },
   "documents": [
@@ -89,9 +89,18 @@
           "location": "/*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:LegalMonetaryTotal[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]",
           "line": null,
           "column": null,
-          "bt": [],
+          "bt": [
+            "BT-115",
+            "BT-112",
+            "BT-113",
+            "BT-114"
+          ],
           "message": "[BR-CO-16]-*** (***-115) = Invoice total amount with VAT (***-112) -Paid amount (***-113) +Rounding amount (***-114).",
-          "explanation": null
+          "explanation": {
+            "title": "Amount due (BT-115) does not match the totals",
+            "why": "The amount due must equal the total with VAT, minus any amount already paid, plus any rounding amount.",
+            "fix": "Recalculate cbc:PayableAmount from cbc:TaxInclusiveAmount, cbc:PrepaidAmount and cbc:PayableRoundingAmount."
+          }
         }
       ],
       "error": null

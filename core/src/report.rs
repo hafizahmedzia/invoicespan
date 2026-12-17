@@ -86,6 +86,12 @@ pub struct CheckRun {
     pub status: CheckStatus,
 }
 #[derive(Debug, Clone, Serialize)]
+pub struct Explanation {
+    pub title: String,
+    pub why: String,
+    pub fix: String,
+}
+#[derive(Debug, Clone, Serialize)]
 pub struct Finding {
     pub source: &'static str,
     pub rule_id: Option<String>,
@@ -96,7 +102,7 @@ pub struct Finding {
     pub column: Option<u32>,
     pub bt: Vec<String>,
     pub message: String,
-    pub explanation: Option<()>,
+    pub explanation: Option<Explanation>,
 }
 #[derive(Debug, Serialize)]
 pub struct DocumentReport {

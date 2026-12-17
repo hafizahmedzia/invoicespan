@@ -46,7 +46,8 @@ def check(args, code, cache=READY, data=b"", gold=None, run_error=None):
     summary = Counter(d["verdict"].lower() for d in docs)
     expected = {k: summary[k] for k in ("pass","fail","input_error","incomplete","unsupported")}
     expected.update(entries=len(docs), findings=sum(len(d["findings"]) for d in docs),
-                    explained_findings=0, exit_code=code)
+                    explained_findings=sum(f['explanation'] is not None for d in docs for f in d['findings']),
+                    exit_code=code)
     assert report["summary"] == expected
     assert [d["input"] for d in docs] == list(range(1,len(docs)+1))
     assert all(d["path"] == ("<stdin>" if d["kind"]=="STDIN" else None) for d in docs)
@@ -72,6 +73,37 @@ def listing(cache, state, name=None):
         result["cache_dir"] = "<cache>"
         assert [p["status"] for p in result["profiles"]] == [state] + ["UNSUPPORTED"]*3
     snapshot(name, result)
+
+
+def explanation_cases():
+    profile = next(line for line in GOOD.splitlines(keepends=True) if b"<cbc:ProfileID>" in line)
+    return [
+        ("r001", GOOD.replace(profile, b""), 1, "PEPPOL-EN16931-R001", ["BT-23"]),
+        ("multi-bt", GOOD.replace(b"12.00</cbc:TaxInclusiveAmount>", b"13.00</cbc:TaxInclusiveAmount>")
+                        .replace(b"12.00</cbc:PayableAmount>", b"13.00</cbc:PayableAmount>"),
+         1, "BR-CO-15", ["BT-112", "BT-109", "BT-110"]),
+        ("empty-bt", GOOD.replace(b"<cbc:DocumentCurrencyCode>", b"<cbc:Note/><cbc:DocumentCurrencyCode>"),
+         1, "PEPPOL-EN16931-R008", []),
+        ("warning", GOOD.replace(b"<cbc:CustomizationID>", b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>"),
+         0, "UBL-CR-002", []),
+        ("xsd", GOOD.replace(b"<Invoice ", b"<Invoice bad='XX00TESTBAD' "), 1, None, []),
+    ]
+
+
+def explanations():
+    for name, xml, code, rid, terms in explanation_cases():
+        doc = check(["-", *PROFILE], code, data=xml, gold=name)[0]
+        finding, = (f for f in doc["findings"] if f["rule_id"] == rid)
+        assert finding["rule_id"] == rid and finding["bt"] == terms
+        text = run(["check", "-", *PROFILE, "--no-color"], code, data=xml)
+        assert not text.stderr and b"XX00TEST" not in text.stdout
+        assert text.stdout.decode() == (GOLD / (name + ".txt")).read_text()
+        if name in ("xsd", "warning"):
+            assert finding["explanation"] is None and b"(no explanation yet)" in text.stdout
+        else:
+            assert set(finding["explanation"]) == {"title", "why", "fix"}
+            assert f"1 of {len(doc['findings'])} findings explained".encode() in text.stdout
+        totals["explanation"] += 1
 
 
 def suite(root):
@@ -127,6 +159,8 @@ def suite(root):
         if name=="d7":
             assert d["error"]["code"]=="INCOMPLETE"
         totals["whole"]+=1
+
+    explanations()
 
     def depth(n):
         return (b'<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">'

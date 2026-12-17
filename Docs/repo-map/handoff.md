@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
+Aakhri update 2026-12-17, Codex. [P0-04 · 0.0.23](../reports/codex-p0-build-2026-12-17.md). P0-03a ki chaar CI jobs pass. Loader, JSON, text aur coverage mein 22 IDs aur 43 BT/BG links local pass. Claude ki files wahi hain.
+
 Aakhri update 2026-12-17, Codex. [P0-03a · 0.0.22](../reports/codex-p0-build-2026-12-17.md). Fetch ki mehfooz wajah aur sirf network par dobara koshish tayyar. Local checks pass. Dono pichle tags ki CI hari.
 
 Aakhri update 2026-12-17, Codex. Claude ka P0-04a aur annotated tag `0.0.20` GitHub par `8ffc56b` se mile. Owner ke kehne par OrbStack ka qaida aur demand shortlist dono wapas jore. Milaap ka version `0.0.21` hai. Is ke CI ke baad P0-03a se shuru karna hai. Bahari rabta nahin karna.
@@ -113,3 +115,5 @@ Doosre demand round ke Batch A mein rabtay ke liye owner ki manzoori baqi hai. C
 Codex pehle milaap ka CI dekhe, phir P0-03a se aakhri brief jaari rakhe.
 
 Codex 0.0.22 ki CI jaanch kar P0-04 kare.
+
+Codex 0.0.23 ke paanch jobs ki tasdeeq ke baad P0-05 kare.

@@ -1,5 +1,6 @@
 //! Offline invoice validation. Only fetch_rules may access the network.
 mod engine;
+mod explain;
 mod input;
 mod mask;
 mod profile;

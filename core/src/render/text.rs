@@ -81,13 +81,24 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
                     "(no rule id)"
                 });
                 let _ = write!(out, "  {}  {id}", paint(sev, color));
+                if !f.bt.is_empty() {
+                    let _ = write!(out, "  {}", f.bt.join(","));
+                }
                 if let (Some(l), Some(c)) = (f.line, f.column) {
                     let _ = write!(out, "  line {l}:{c}");
                 }
                 if let Some(loc) = &f.location {
                     let _ = write!(out, "  {loc}");
                 }
-                let _ = writeln!(out, "\n         {} (no explanation yet)", f.message);
+                if let Some(e) = &f.explanation {
+                    let _ = writeln!(
+                        out,
+                        "\n         {}\n         Why: {}\n         Fix: {}",
+                        e.title, e.why, e.fix
+                    );
+                } else {
+                    let _ = writeln!(out, "\n         {} (no explanation yet)", f.message);
+                }
             }
         }
     }

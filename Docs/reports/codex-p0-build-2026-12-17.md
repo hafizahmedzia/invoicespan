@@ -27,3 +27,43 @@ Document Status: In Use (2026-12-17)
 | Privacy aur disk | 68 | 68 | 68 | 0 |
 
 Dono negative controls ne ghalti pakri. False pass, false reject, ghalat darja aur adhoore 0. Break-It mein ghalat local hash aur masked naam jaanche. Tamam 17 rows ka alag hisaab P0-06 mein. Rustfmt, Clippy, cargo test, cargo deny aur version checks pass. Rust image ka download jaari tha, is liye Console rule 4 ke tehat alag Mac copy aur network band karne ke liye sandbox-exec. Python 3.9 mein tomllib nahin tha, maujooda 3.12 mein privacy pass. Purani sources copy ka hash nahin mila. Usay khole baghair verified archive aur skeleton ke dono digest milaye aur engine se jaanche. Yeh local file pehle CI attempt ki wajah ka saboot nahin.
+
+[0.0.22 · 96d19d7 · CI 50073442948](https://github.com/hafizahmedzia/invoicespan/actions/runs/50073442948) par checks, fetch-smoke, privacy aur conformance pass. Linux par unshare ke andar (a)–(c) bhi pass. Gitleaks saaf. Annotated tag aur development ke remote commit mile.
+
+## P0-04 · 0.0.23
+
+**Faisla.** Shipped pair ek martaba OnceLock mein parhte hain. Serde aur toml se dono files ki jaanch ke baad hi poora pack milta hai. **Kyun.** Adhoore map se ghalat fix dikh sakta hai. **Doosre options.** Har invoice par parse aur andaaze se BT nikalna rad kiye. **Badalna ho to** profile ke raaste, dono literal includes aur pinned release ka coverage saath jaanchein. Ghalat embedded data par mojooda panic guard hai. Claude ki files bilkul wahi hain.
+
+| Jaanch | Kul | Chale | Pass | Chhore |
+| --- | ---: | ---: | ---: | ---: |
+| Rust, aam aur alag official run mila kar | 23 | 23 | 23 | 0 |
+| Test 1 official | 678 | 581 | 581 | 97 (93 CreditNote, 4 Order) |
+| Test 1 tawaqquaat | 590 | 590 | 590 | 0 |
+| CLI contracts | 62 | 62 | 62 | 0 |
+| Privacy aur disk | 70 | 70 | 70 | 0 |
+| Test 5 offline fetch | 10 | 10 | 10 | 0 |
+| Archive online aur ghalat local skeleton | 1 | 1 | 1 | 0 |
+| Test 8 explanation JSON aur text ke jore | 5 | 5 | 5 | 0 |
+| Test 8 loader ke test groups | 3 | 3 | 3 | 0 |
+| Test 8 official aur compiled fatal IDs | 22 | 22 | 22 | 0 |
+| Test 8 BT/BG links | 43 | 43 | 43 | 0 |
+| Coverage ke ghalat cases | 7 | 7 | 7 | 0 |
+
+Loader mein duplicate, metadata, field set, ID, date ki shakal, stylesheet naam, khaali, whitespace, control, non-ASCII, 80/200/200 ki hadein, dono keys aur BT/BG ki shakal aur duplicate jaanche. Coverage ne 1,144 official rules mein se in 22 ko syntax binding ya message, Schematron aur compiled XSLT se milaya. Nakli ID, warning, ghalat stylesheet, ghalat BT, copy, unmapped text aur missing compiled flag sab reject. Test 6 mein raw message JSON mein mask hua. Wazahat ka apna BT bilkul raha. Text mein bina wazahat ki warning par masking ke do mazeed checks hain. OrbStack par fmt, Clippy, test, deny, gitleaks, version aur fetch causes pass.
+
+### Golden files
+
+[Golden folder](../../cli/tests/golden) mein yeh tabdeeliyan hain.
+
+| Files | Wajah |
+| --- | --- |
+| `fatal.json` | BR-CO-16 ki chaar BT, teen fields aur summary mein 1 |
+| `values-masked.json` | Wahi wazahat aur BT, engine ka paigham ab bhi masked |
+| `values-shown.json` | Wahi wazahat aur BT, ijazat wali terminal par asal farzi matn |
+| `r001.json`, `r001.txt` | Naye. R001 ka BT-23 aur teen lines, saath R007 bina wazahat. Ginti 1/2 |
+| `multi-bt.json`, `multi-bt.txt` | Naye. BR-CO-15 par BT-112, BT-109, BT-110 isi tarteeb mein |
+| `empty-bt.json`, `empty-bt.txt` | Naye. R008 par wazahat hai aur BT list khaali |
+| `warning.txt` | Nayi. UBL-CR-002 ki warning bina wazahat, exit 0. Pehle ki warning.json wahi |
+| `xsd.txt` | Nayi. Schema ki null ID par koi wazahat nahin. Pehle ki xsd.json wahi |
+
+Test 5 aur Break-It ka baqi saboot. Offline concurrent exits 0, 0. OrbStack mein khaali cache se online fetch aur ghalat local skeleton ka test bhi pass. macOS ke dono LLDB tests ke liye project ki alag copy mein CARGO_HOME se engine ka source liya. Purana build hilaane ki wajah se breakpoint resolve nahin hua. Debug symbols binary mein rakh kar naya Mac build banaya. Is par archive, skeleton, compile, staging, rename se pehle, darmiyan aur baad mein 7/7 recover hue. Pehle paanch INVALID, beech mein MISSING aur baad mein READY tha. Download calls 0, 0, 1 (3/3). Test 1 se 8 aur 17 Break-It rows ka local daur pass. Aakhri audit mein dobara ginti hogi.

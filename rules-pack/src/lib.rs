@@ -1,4 +1,6 @@
 //! Local metadata only. The engine owns the rule hashes.
+mod explanations;
+pub use explanations::{Entry, Pack, explanations};
 use serde::Deserialize;
 
 #[derive(Deserialize)]

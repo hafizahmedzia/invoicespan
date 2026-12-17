@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-15, Claude P0-04a ke baad)
 
 # InvoiceSpan ki haalat
 
+Aakhri update 2026-12-17, Codex. [P0-04 · 0.0.23](../reports/codex-p0-build-2026-12-17.md). P0-03a ki chaar CI jobs pass. Loader, JSON, text aur coverage mein 22 IDs aur 43 BT/BG links local pass. Claude ki files wahi hain.
+
 Aakhri update 2026-12-17, Codex. [P0-03a · 0.0.22](../reports/codex-p0-build-2026-12-17.md). Fetch ki mehfooz wajah aur sirf network par dobara koshish tayyar. Local checks pass. Dono pichle tags ki CI hari.
 
 - **Marhala** — Phase 0. [P0-03](../reports/codex-p0-build-2026-12-15.md#p0-03--0019--15-december-2026) (`0.0.19`) tak Codex ka kaam GitHub par hara. Claude ka P0-04a pehla round tayyar: 22 fatal rules ki wazahat aur BT map, har ID official 3.0.22 rules se jaanchi ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)).

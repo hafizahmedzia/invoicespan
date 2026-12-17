@@ -218,8 +218,10 @@ def values(box):
                 obj = golden(raw, "values-shown" if show else "values-masked")
                 message = obj["documents"][0]["findings"][0]["message"].encode()
             else:
-                message = raw
                 assert (b"values shown" in raw) == show
+                assert b"Amount due (BT-115) does not match the totals" in raw
+                assert b"Amount due for payment" not in raw and b"***" not in raw
+                continue
             assert (b"Amount due for payment" in message) == show
             assert (b"(BT-115)" in message) == show
             assert (b"***" in message) != show
@@ -235,8 +237,17 @@ def values(box):
             assert hidden not in message
     # A single character bounded by punctuation must be masked as well.
     xml = PRIVATE_XML.replace(b">BT<", b">=<")
-    raw, err = box.invoke(["check", "-", "--profile", "peppol"], 1, data=xml)
+    raw, err = box.invoke(["check", "-", "--profile", "peppol", "--format", "json"], 1, data=xml)
     assert not err and b" = " not in raw and b") *** Invoice" in raw
+    # Also test text masking on an unexplained warning, which renders engine text.
+    warning = GOOD.replace(b"<cbc:CustomizationID>", b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
+    warning = warning.replace(b"XX00TEST Party 1", b"UBL  invoice").replace(b"XX00TEST Party 2", b"A")
+    for show in (False, True):
+        args = ["check", "-", "--profile", "peppol"] + (SHOW if show else [])
+        raw, err = box.invoke(args, 0, "terminal", "terminal", data=warning)
+        assert not err and b"(no explanation yet)" in raw
+        assert (b"A UBL invoice" in raw) == show
+        assert (b"*** ***" in raw) != show
 
 
 def sensitive_paths(box):
@@ -290,5 +301,5 @@ if __name__ == "__main__":
         values(sandbox)
         sensitive_paths(sandbox)
         panic(sandbox, Path(sys.argv[1]).resolve())
-        assert sandbox.scans == 68
+        assert sandbox.scans == 70
         print("Privacy checks and disk comparisons passed:", sandbox.scans)

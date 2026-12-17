@@ -197,6 +197,7 @@ fn process(
                 .map(|s| mask.apply(s));
         }
     }
+    crate::explain::attach(&mut d.findings);
     if d.checks.len() != 1 + rules.adapter.rules().stylesheets.len()
         || d.checks.iter().any(|c| c.status != CheckStatus::Ran)
     {
