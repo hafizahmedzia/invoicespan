@@ -26,14 +26,44 @@ impl Verdict {
 pub struct Problem {
     pub code: &'static str,
     pub message: String,
+    #[serde(skip)]
+    pub fetch_cause: Option<FetchCause>,
 }
 pub type RunError = Problem;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FetchCause {
+    Network {
+        host: Option<&'static str>,
+        status: Option<u16>,
+    },
+    Hash,
+    Source,
+    Cache,
+}
+
+impl std::fmt::Display for FetchCause {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Hash => f.write_str("hash"),
+            Self::Source => f.write_str("source"),
+            Self::Cache => f.write_str("cache"),
+            Self::Network { host, status } => match (host, status) {
+                (Some(h), Some(n)) => write!(f, "network (HTTP {n} from {h})"),
+                (Some(h), None) => write!(f, "network ({h})"),
+                (None, Some(n)) => write!(f, "network (HTTP {n})"),
+                _ => f.write_str("network"),
+            },
+        }
+    }
+}
 
 impl Problem {
     pub fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
             code,
             message: message.into(),
+            fetch_cause: None,
         }
     }
     pub fn exit(&self) -> u8 {

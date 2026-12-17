@@ -92,13 +92,50 @@ pub fn load_rules(profile: &Profile, dir: Option<&Path>) -> Result<Rules, RunErr
         adapter: Box::new(Adapter { validator, pack }),
     })
 }
+// The 0.4.0 fetcher flattens HTTP, digests and some disk errors into Fetch.
+// Never pass a substring from the diagnostic (possibly a user path) to the CLI.
+fn classify_fetch(error: ev::Error, from: Option<&Path>) -> FetchCause {
+    match error {
+        ev::Error::Checksum { .. } => FetchCause::Hash,
+        ev::Error::Io { path, .. } if from.is_some_and(|dir| path.parent() == Some(dir)) => {
+            FetchCause::Source
+        }
+        ev::Error::Io { .. } => FetchCause::Cache,
+        ev::Error::Fetch { message } => {
+            if message.ends_with("(pinned): refused") {
+                return FetchCause::Hash;
+            }
+            if message.starts_with("cannot write the download of ") || message.contains(".part: ") {
+                return FetchCause::Cache;
+            }
+            if let Some(url) = message.strip_prefix("https://") {
+                let host = ["github.com", "codeload.github.com", "repo1.maven.org"]
+                    .into_iter()
+                    .find(|h| Some(*h) == url.split('/').next());
+                let status = message
+                    .split_once(": HTTP ")
+                    .and_then(|(_, s)| s.split_whitespace().next())
+                    .and_then(|n| n.parse::<u16>().ok())
+                    .filter(|n| (100..600).contains(n));
+                return FetchCause::Network { host, status };
+            }
+            FetchCause::Source
+        }
+        _ => FetchCause::Source,
+    }
+}
+
 pub fn fetch_rules(
     profile: &Profile,
     dir: Option<&Path>,
     from: Option<&Path>,
 ) -> Result<RulesInfo, RunError> {
-    let failed = || Problem::new("FETCH_FAILED", "could not install verified rules");
-    let c = cache(dir).map_err(|_| failed())?;
+    let failed = |cause| {
+        let mut problem = Problem::new("FETCH_FAILED", "could not install verified rules");
+        problem.fetch_cause = Some(cause);
+        problem
+    };
+    let c = cache(dir).map_err(|_| failed(FetchCause::Cache))?;
     let set = pin(profile)?;
     if c.status(set) != CacheStatus::Cached {
         let mut opts = ev::FetchOptions::new();
@@ -106,9 +143,9 @@ pub fn fetch_rules(
             opts = opts.from_dir(path)
         }
         c.fetch(&profile.engine_rule_set, &opts)
-            .map_err(|_| failed())?;
+            .map_err(|e| failed(classify_fetch(e, from)))?;
         if c.status(set) != CacheStatus::Cached {
-            return Err(failed());
+            return Err(failed(FetchCause::Cache));
         }
     }
     details(set)
@@ -297,6 +334,49 @@ impl Adapter {
 mod tests {
     use super::*;
     use serde_json::Value;
+    #[test]
+    fn fetch_diagnostics_are_not_echoed() {
+        for (message, expected) in [
+            (
+                "https://github.com/XX00TEST: HTTP 503 (5 attempts)",
+                "network (HTTP 503 from github.com)",
+            ),
+            (
+                "https://codeload.github.com/XX00TEST (from https://github.com/a): HTTP 403",
+                "network (HTTP 403 from codeload.github.com)",
+            ),
+            ("https://XX00TEST.example/private: TLS: XX00TEST", "network"),
+            (
+                "https://repo1.maven.org/X: cannot connect to XX00TEST",
+                "network (repo1.maven.org)",
+            ),
+            (
+                "https://github.com/a has SHA-256 x, expected y (pinned): refused",
+                "hash",
+            ),
+            (
+                "cannot write the download of https://github.com/a: XX00TEST",
+                "cache",
+            ),
+            ("XX00TEST: bad archive", "source"),
+        ] {
+            let cause = classify_fetch(
+                ev::Error::Fetch {
+                    message: message.into(),
+                },
+                None,
+            );
+            assert_eq!(cause.to_string(), expected);
+        }
+        let err = ev::Error::Io {
+            path: "XX00TEST/archive".into(),
+            source: std::io::ErrorKind::PermissionDenied.into(),
+        };
+        assert_eq!(
+            classify_fetch(err, Some(Path::new("XX00TEST"))),
+            FetchCause::Source
+        );
+    }
     enum Fault {
         Internal,
         NotXml,

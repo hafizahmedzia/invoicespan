@@ -57,7 +57,7 @@ jobs:
         run: |
           cache="$(mktemp -d "$RUNNER_TEMP/peppol.XXXXXXXX")"
           echo "ISPAN_RULES_DIR=$cache" >> "$GITHUB_ENV"
-          ISPAN_RULES_DIR="$cache" target/debug/examples/fetch-smoke fetch
+          ISPAN_RULES_DIR="$cache" python3 scripts/fetch_retry.py target/debug/examples/fetch-smoke fetch
       - name: Load in a new process without network access
         run: |
           # Only the network namespace setup needs privileges. Drop them before running the test.
@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/conformance.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
-          target/debug/ispan rules fetch peppol
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
           pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
           curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
           tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
@@ -91,6 +91,11 @@ jobs:
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check every Invoice expectation and both negative controls
         run: cargo test --locked -p invoicespan-core -- --include-ignored --nocapture
+      - name: Check failure causes and bounded retries without network
+        run: |
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/python3 -B scripts/p0_fetch_cause.py
       - name: Verify CLI and JSON contracts without network access
         run: |
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
@@ -116,7 +121,7 @@ jobs:
       - name: Install verified rules in temporary storage
         run: |
           export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/privacy.XXXXXXXX")"
-          target/debug/ispan rules fetch peppol
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Test terminals, redirects, masking, disk and panic without network
         run: |

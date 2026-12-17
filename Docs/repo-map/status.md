@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-15, Claude P0-04a ke baad)
 
 # InvoiceSpan ki haalat
 
+Aakhri update 2026-12-17, Codex. [P0-03a · 0.0.22](../reports/codex-p0-build-2026-12-17.md). Fetch ki mehfooz wajah aur sirf network par dobara koshish tayyar. Local checks pass. Dono pichle tags ki CI hari.
+
 - **Marhala** — Phase 0. [P0-03](../reports/codex-p0-build-2026-12-15.md#p0-03--0019--15-december-2026) (`0.0.19`) tak Codex ka kaam GitHub par hara. Claude ka P0-04a pehla round tayyar: 22 fatal rules ki wazahat aur BT map, har ID official 3.0.22 rules se jaanchi ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)).
 - **Ho chuka** — Docs ki chaar jaanchein: [P0-00](../reports/codex-p0-gap-finder-2026-12-14.md) (18), [P0-00b](../reports/codex-p0-gap-recheck-2026-12-14.md) (7), [P0-00d](../reports/codex-p0r-recheck-2026-12-14.md) (4) aur [P0-00f](../reports/codex-p0s-recheck-2026-12-14.md) (`0.0.14`, 0 findings). Har round ke baad Claude ka hal (`0.0.9`, `0.0.11`, `0.0.13`).
 - **Owner ke faisle** — Saaton sawal aur "P0 Build Approved" manzoor (2026-12-14), [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) mein darj (`0.0.15`). Docs ke labels `Approved`.

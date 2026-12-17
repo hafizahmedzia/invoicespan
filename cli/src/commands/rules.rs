@@ -36,7 +36,14 @@ pub fn run(args: Action) -> Output {
                     false,
                     0,
                 ),
-                Err(e) => problem(e),
+                Err(e) => {
+                    let cause = e.fetch_cause;
+                    let mut output = problem(e);
+                    if let Some(cause) = cause {
+                        output.stderr.push_str(&format!("cause: {cause}\n"));
+                    }
+                    output
+                }
             };
             if !already {
                 response

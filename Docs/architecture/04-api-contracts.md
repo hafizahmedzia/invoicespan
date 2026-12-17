@@ -114,6 +114,7 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 - **Nakami par haalat (P0R-04):** aadha pack kabhi `Cached` nahin. Pichli haalat hamesha nahin rehti: engine `Invalid` pack ko do renames se badalta hai (purana `.old-…` mein, phir naya), is liye beech mein rukne par haalat `Missing` ho sakti hai. Dobara `rules fetch` se `Cached`. `Missing` par nakami → `Missing`.
 - **`check` aur `fetch` alag:** `check` kabhi marammat nahin karta; `Invalid` par R6 `RULES_CORRUPT` 5 aur hint `ispan rules fetch`. Marammat sirf `rules fetch`.
 - Do fetch ek saath: aakhir mein pack `Cached` aur theek; doosra command 0 de ya 5 (`FETCH_FAILED`, "try again"); dono 0 ka wada nahin.
+- `FETCH_FAILED` par stderr ki `error:` aur `hint:` ke baad `cause:` mein sirf `network` (agar maloom hon to HTTP status aur pehchana host), `hash`, `source` ya `cache` hota hai. Raasta ya engine ka matn nahin. CI sirf `network` par 30 aur 60 second ke baad dobara chalati hai, kul teen koshishein.
 - Progress stderr par; aakhri line stdout par. P0 mein `--format json` nahin.
 
 ## `rules list`

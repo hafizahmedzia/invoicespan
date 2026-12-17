@@ -14,7 +14,12 @@ fn main() -> Result<(), &'static str> {
     match std::env::args().nth(1).as_deref() {
         Some("fetch") if status == Some("MISSING") => {
             let from = std::env::var_os("ISPAN_SMOKE_SOURCES").map(std::path::PathBuf::from);
-            fetch_rules(&p, dir, from.as_deref()).map_err(|e| e.code)?;
+            fetch_rules(&p, dir, from.as_deref()).map_err(|e| {
+                if let Some(cause) = e.fetch_cause {
+                    eprintln!("cause: {cause}");
+                }
+                e.code
+            })?;
         }
         Some("load") if status == Some("READY") => {
             let rules = load_rules(&p, dir).map_err(|e| e.code)?;

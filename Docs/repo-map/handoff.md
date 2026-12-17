@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-15)
 
 # InvoiceSpan
 
+Aakhri update 2026-12-17, Codex. [P0-03a · 0.0.22](../reports/codex-p0-build-2026-12-17.md). Fetch ki mehfooz wajah aur sirf network par dobara koshish tayyar. Local checks pass. Dono pichle tags ki CI hari.
+
 Aakhri update 2026-12-17, Codex. Claude ka P0-04a aur annotated tag `0.0.20` GitHub par `8ffc56b` se mile. Owner ke kehne par OrbStack ka qaida aur demand shortlist dono wapas jore. Milaap ka version `0.0.21` hai. Is ke CI ke baad P0-03a se shuru karna hai. Bahari rabta nahin karna.
 
 Aakhri update 2026-12-15, Claude. P0-04a ka pehla round: `rules-pack/explanations/peppol-3.0.22.toml` aur `bt-map/peppol-3.0.22.toml` mein 22 fatal rules (18 mutation run se, 4 German DE se DE). Har ID official 3.0.22 Schematron aur engine ki compiled XSLT mein `fatal` mili; BT sirf syntax binding ya rule ke message se ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)). 02 mein wazahat aur BT map ka contract pakka. Owner ki hidayat par Codex ke liye Phase 0 ka baqi kaam ek [brief](../briefs/codex-p0-final-2026-12-15.md) mein.
@@ -109,3 +111,5 @@ Agla agent Codex hai: Claude ki branch merge kare, agla khaali tag, phir [aakhri
 Doosre demand round ke Batch A mein rabtay ke liye owner ki manzoori baqi hai. Codex `0.0.19` ki GitHub jaanch alag kaam mein kare. P0-04 shuru nahin ki.
 
 Codex pehle milaap ka CI dekhe, phir P0-03a se aakhri brief jaari rakhe.
+
+Codex 0.0.22 ki CI jaanch kar P0-04 kare.
