@@ -28,6 +28,6 @@
   "documents": [],
   "run_error": {
     "code": "RULES_MISSING",
-    "message": "rules for peppol 3.0.22 not found"
+    "message": "rules for peppol 3.0.22 not found; run: ispan rules fetch peppol"
   }
 }

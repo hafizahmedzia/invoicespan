@@ -1,6 +1,10 @@
-Document Status: In Use (2026-12-15)
+Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
+
+Aakhri update 2026-12-17, Codex. [P0-06 · 0.0.25](../reports/codex-p0-build-2026-12-17.md). 0.0.24 ki paanch jobs pass. Audit mein 0 Blocker, 5 hal aur P0X-06–17 Claude ke liye. 17/17 Break-It local pass. Aakhri tag ke paanch jobs ki tasdeeq laazmi hai. License, demand aur #57 Pending. Bahari pilot ruka hai.
+
+## Pichla record
 
 Aakhri update 2026-12-17, Codex. [P0-05 · 0.0.24](../reports/codex-p0-build-2026-12-17.md). 0.0.23 ki paanch jobs pass. Farzi samples 24/24, saaf install aur README 5/5 pass. CI misaal ka folder 2 pass, 22 fail hai.
 
@@ -121,3 +125,5 @@ Codex 0.0.22 ki CI jaanch kar P0-04 kare.
 Codex 0.0.23 ke paanch jobs ki tasdeeq ke baad P0-05 kare.
 
 Codex 0.0.24 ki paanch jobs ke baad P0-06 ka audit kare.
+
+Claude P0-06 findings ka hal kare

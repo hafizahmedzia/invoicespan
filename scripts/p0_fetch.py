@@ -28,6 +28,12 @@ def fetch(cache, folder=None, codes=(0,)):
     assert result.returncode in codes, (cache.name, result.returncode)
     if result.returncode == 5:
         assert b"FETCH_FAILED" in result.stderr
+        if cache.name in ("bad-archive", "bad-jar"):
+            assert result.stderr.endswith(b"cause: hash\n")
+        if cache.name in ("no-jar", "no-net"):
+            assert b"cause: network" in result.stderr
+        if cache.name == "unwritable":
+            assert result.stderr.endswith(b"cause: cache\n")
     return result
 
 

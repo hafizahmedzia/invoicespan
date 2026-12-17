@@ -65,6 +65,30 @@ jobs:
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
             /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" "$PWD/target/debug/examples/fetch-smoke" load
 
+      - name: Exercise offline repair, concurrent fetch and interrupted installs
+        shell: bash
+        run: |
+          set -euo pipefail
+          sources="$(mktemp -d "$RUNNER_TEMP/sources.XXXXXXXX")"
+          export ISPAN_SMOKE_SOURCES="$sources"
+          cargo build --locked -p invoicespan
+          target/debug/ispan rules list --format json > "$sources/manifest.json"
+          jq -er '.profiles[0].rules.sources[] | .digest + "  " + .file' "$sources/manifest.json" > "$sources/hashes"
+          archive="$(jq -er '.profiles[0].rules.sources[0].file' "$sources/manifest.json")"
+          jar="$(jq -er '.profiles[0].rules.sources[1].file' "$sources/manifest.json")"
+          version="$(jq -er '.peppol.version' versions.lock.json)"
+          curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/refs/tags/$version" -o "$sources/$archive"
+          curl -fsSL --retry 3 "https://repo.maven.apache.org/maven2/com/helger/schematron/ph-schematron-isosch/10.3.1/$jar" -o "$sources/$jar"
+          (cd "$sources" && sha256sum -c hashes)
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env ISPAN_SMOKE_SOURCES="$sources" /usr/bin/python3 -B scripts/p0_fetch.py
+          export LLDB="$(command -v lldb || command -v lldb-18)"
+          test -x "$LLDB"
+          python3 -B scripts/p0_interrupt.py
+          python3 -B scripts/p0_download_counts.py
+          python3 -B scripts/p0_network.py
+
   conformance:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

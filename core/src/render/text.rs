@@ -20,7 +20,8 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
         } else {
             ""
         };
-        return format!("error: {}{code}\nhint: {}\n", e.message, e.hint());
+        let message = e.message.strip_suffix(FETCH_HELP).unwrap_or(&e.message);
+        return format!("error: {message}{code}\nhint: {}\n", e.hint());
     }
     for d in &report.documents {
         let verdict = match d.verdict {
@@ -80,7 +81,8 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
                 } else {
                     "(no rule id)"
                 });
-                let _ = write!(out, "  {}  {id}", paint(sev, color));
+                let label = if sev == "WARNING" { "WARN" } else { sev };
+                let _ = write!(out, "  {}  {id}", paint(label, color));
                 if !f.bt.is_empty() {
                     let _ = write!(out, "  {}", f.bt.join(","));
                 }

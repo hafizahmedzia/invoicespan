@@ -129,6 +129,15 @@ def suite(root):
     ]:
         check(args,code,cache,gold=name,run_error=error)
         totals["R2-R6"]+=1
+    # No system cache root is available and arguments still take precedence.
+    check([hidden, *PROFILE], 5, None, run_error="RULES_MISSING")
+    for cache in [missing, broken]:
+        result = run(["check", hidden, *PROFILE], 5, cache)
+        assert not result.stdout and len(result.stderr.splitlines()) == 2
+        assert result.stderr.count(b'ispan rules fetch peppol') == 1
+        obj = json.loads(run(["check", hidden, *PROFILE, *JSON], 5, cache).stdout)
+        assert "ispan rules fetch peppol" in obj["run_error"]["message"]
+    totals["cache-errors"] += 5
     assert not missing.exists()
     listing(missing,"MISSING","list-missing")
     listing(READY,"READY","list-ready")
@@ -225,6 +234,20 @@ def suite(root):
         docs=check([*order,*PROFILE],4,gold="batch" if order[1]==hidden else None)
         assert sorted(d["verdict"] for d in docs)==["INPUT_ERROR","PASS","UNSUPPORTED"]
         totals["batch"]+=1
+    # Exercise the complete document priority chain with the same inputs in reverse.
+    batch = []
+    for idx, data in enumerate([GOOD, fatal, b"<", partial, credit]):
+        path = root / f"mixed-{idx}.xml"
+        path.write_bytes(data)
+        batch.append(path)
+        for paths in [batch, batch[::-1]]:
+            mixed = check([*paths, *PROFILE], idx)
+            assert sorted(d["verdict"] for d in mixed) == sorted(
+                ["PASS", "FAIL", "INPUT_ERROR", "INCOMPLETE", "UNSUPPORTED"][:idx + 1])
+            totals["priority"] += 1
+    for paths in [batch, batch[::-1]]:
+        check([*paths, *PROFILE], 5, missing, run_error="RULES_MISSING")
+        totals["priority"] += 1
     # stdin blocks the first entry until the second file has disappeared.
     victim=root/"victim.xml"
     victim.write_bytes(GOOD)
@@ -238,7 +261,6 @@ def suite(root):
         assert proc.returncode==2 and not err
         docs=json.loads(out)["documents"]
         assert [d["verdict"] for d in docs]==["PASS","INPUT_ERROR","PASS"]
-        assert docs[1]["error"]["code"]=="READ_FAILED"
         assert docs[1]["error"]["code"]=="READ_FAILED"
         totals["deleted"]+=1
 

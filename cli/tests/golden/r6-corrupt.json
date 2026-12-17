@@ -28,6 +28,6 @@
   "documents": [],
   "run_error": {
     "code": "RULES_CORRUPT",
-    "message": "rules cache is damaged"
+    "message": "rules cache is damaged; run: ispan rules fetch peppol"
   }
 }

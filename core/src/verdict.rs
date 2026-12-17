@@ -92,11 +92,18 @@ impl Problem {
         }
     }
 }
+pub(crate) const FETCH_HELP: &str = "; run: ispan rules fetch peppol";
 pub(crate) fn missing() -> Problem {
-    Problem::new("RULES_MISSING", "rules for peppol 3.0.22 not found")
+    Problem::new(
+        "RULES_MISSING",
+        format!("rules for peppol 3.0.22 not found{FETCH_HELP}"),
+    )
 }
 pub(crate) fn corrupt() -> Problem {
-    Problem::new("RULES_CORRUPT", "rules cache is damaged")
+    Problem::new(
+        "RULES_CORRUPT",
+        format!("rules cache is damaged{FETCH_HELP}"),
+    )
 }
 pub(crate) fn mismatch() -> Problem {
     Problem::new("RULES_MISMATCH", "engine or rules version mismatch")

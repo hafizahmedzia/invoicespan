@@ -275,6 +275,30 @@ def sensitive_paths(box):
     assert not err and b"XX00TEST" not in raw and json.loads(raw)["documents"][0]["path"] is None
 
 
+def colors(box):
+    args = ["check", "-", "--profile", "peppol"]
+    warning = GOOD.replace(b"<cbc:CustomizationID>", b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
+    plain, err = box.invoke(args, 0, "terminal", "terminal", data=warning)
+    assert not err and b"\x1b[" not in plain and b"  WARN  " in plain
+    saved = box.env.pop("NO_COLOR")
+    try:
+        for stream, flags in [("pipe", []), ("terminal", ["--no-color"])]:
+            raw, err = box.invoke(args + flags, 0, stream, "terminal", data=warning)
+            assert not err and raw == plain
+        for data, code, labels in [
+            (warning, 0, [b"32mPASS", b"33mWARN"]),
+            (PRIVATE_XML, 1, [b"31mFAIL", b"31mFATAL"]),
+            (b"<", 2, [b"35mINPUT_ERROR"]),
+            (GOOD.replace(b"10.00", b"XX00TESTBAD"), 3, [b"35mINCOMPLETE"]),
+            (b"<Other/>", 4, [b"35mUNSUPPORTED"]),
+        ]:
+            raw, err = box.invoke(args, code, "terminal", "terminal", data=data)
+            assert not err and b"XX00TEST" not in raw
+            assert all(b"\x1b[" + label + b"\x1b[0m" in raw for label in labels)
+    finally:
+        box.env["NO_COLOR"] = saved
+
+
 def panic(box, executable):
     (box.work / "XX00TEST_PANIC_PRIVATE.xml").write_bytes(PRIVATE_XML)
     for mode in ("text", "json"):
@@ -301,5 +325,6 @@ if __name__ == "__main__":
         values(sandbox)
         sensitive_paths(sandbox)
         panic(sandbox, Path(sys.argv[1]).resolve())
-        assert sandbox.scans == 70
+        colors(sandbox)
+        assert sandbox.scans == 78
         print("Privacy checks and disk comparisons passed:", sandbox.scans)
