@@ -2,9 +2,15 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-17, Codex. [P0-06 · 0.0.25](../reports/codex-p0-build-2026-12-17.md). 0.0.24 ki paanch jobs pass. Audit mein 0 Blocker, 5 hal aur P0X-06–17 Claude ke liye. [5406a33 ki CI](https://github.com/hafizahmedzia/invoicespan/actions/runs/50079523988) pehli koshish mein 5/5 pass. Tests 1–8 aur Break-It ki 17/17 rows local aur CI par jaanchi gayin. Phase 0 ka technical prototype mukammal hai. License, demand aur #57 Pending. Bahari pilot ruka hai.
+Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
+
+[ADR-006](../decisions/ADR-006-phase-3-hatana.md) ke baad Phase 3 Release hai. Hosted API ka kaam khatam hua. W0 `Approved` hai aur W1 browser checker `Candidate` hai. Is daur mein web ke pages nahin banaye. [Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
+
+README aur GitHub Actions ki misaal dono `0.0.27` install karte hain. Dono tags par README ki 5/5 commands alag saaf containers mein jaanchi gayin. `0.0.27` chuna kyunke rules ghayab hon to JSON mein bhi fetch ki command milti hai.
 
 ## Pichla record
+
+Aakhri update 2026-12-17, Codex. [P0-06 · 0.0.25](../reports/codex-p0-build-2026-12-17.md). 0.0.24 ki paanch jobs pass. Audit mein 0 Blocker, 5 hal aur P0X-06–17 Claude ke liye. [5406a33 ki CI](https://github.com/hafizahmedzia/invoicespan/actions/runs/50079523988) pehli koshish mein 5/5 pass. Tests 1–8 aur Break-It ki 17/17 rows local aur CI par jaanchi gayin. Phase 0 ka technical prototype mukammal hai. License, demand aur #57 Pending. Bahari pilot ruka hai.
 
 Aakhri update 2026-12-17, Codex. [P0-05 · 0.0.24](../reports/codex-p0-build-2026-12-17.md). 0.0.23 ki paanch jobs pass. Farzi samples 24/24, saaf install aur README 5/5 pass. CI misaal ka folder 2 pass, 22 fail hai.
 
@@ -16,13 +22,13 @@ Aakhri update 2026-12-17, Codex. Claude ka P0-04a aur annotated tag `0.0.20` Git
 
 Aakhri update 2026-12-15, Claude. P0-04a ka pehla round: `rules-pack/explanations/peppol-3.0.22.toml` aur `bt-map/peppol-3.0.22.toml` mein 22 fatal rules (18 mutation run se, 4 German DE se DE). Har ID official 3.0.22 Schematron aur engine ki compiled XSLT mein `fatal` mili; BT sirf syntax binding ya rule ke message se ([report](../reports/claude-p0-04a-explanations-2026-12-15.md)). 02 mein wazahat aur BT map ka contract pakka. Owner ki hidayat par Codex ke liye Phase 0 ka baqi kaam ek [brief](../briefs/codex-p0-final-2026-12-15.md) mein.
 
-## Abhi Kahan Hain
+### Milaap se pehle ki haalat
 
 **2026-12-16 · Claude, test ki jagah ka rule** — Owner ka faisla: har test aur build pehle OrbStack container mein; jo wahan na chale woh owner ko bata kar. Copies, build cache aur test data agent ke `~/Documents/<tool>/` folder mein; data volume ya database mitane se pehle owner se poocho. `AGENTS.md` mein pointer line lagi (commit nahin hui). Poora rule Console `0.2.12` → "Test, Build Aur Disk".
 
 Public Large project, kaam `development` par. P0-00f (`0.0.14`) mein 0 findings. `0.0.15` mein ADR-005, labels `Approved`, roadmap, brief aur OpenPeppol email ka draft. Product design Approved, ADR-004 D-01–08 Agreed, ADR-005 Accepted, P0 ki PRD aur architecture Draft. CLI mein file, folder aur stdin ki jaanch hai. Masked report mein file ki pehchan `#n` hai. Asal raasta sirf `--show-values` ki ijazat par aata hai. Wazahat aur BT map baad mein aayenge.
 
-## Agla Qadam
+### Pichla qadam (mukammal)
 
 `0.0.21` ki jaanch ke baad Codex [aakhri P0 brief](../briefs/codex-p0-final-2026-12-15.md) par chale. Pehle round ke jawabon ka intezar hai. Batch A ka rabta manzoor nahin hua.
 
@@ -41,7 +47,7 @@ Doosri local entry
 
 ## Faisle Baqi
 
-- Web checker aur API server ka license (tajweez: web open source, server AGPL-3.0).
+- Web checker ka license Pending hai. W0 ke pages mein sirf apna Apache-2.0 matn istemal hoga.
 - Peppol 3.1.0: `einvoice-validator` mein `format-integer()`; upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) post ho chuka, jawab ka intezar (ya hamara patch); 22 Feb 2027 se pehle.
 - XRechnung 3.0.2, EN16931, CII aur Credit Note ka engine test (KoSIT site test machine se band thi; owner ki machine par).
 - Demand test ki baat-cheet ki tareekhein teamon ke jawab par tay hongi.
@@ -51,18 +57,19 @@ Doosri local entry
 
 ## Tay Ho Chuka
 
+- 2026-12-17, owner. [ADR-006](../decisions/ADR-006-phase-3-hatana.md) manzoor. Phase 2 mein W0 ki manzoori sirf banane ke liye hai. Public karna alag faisla hai.
 - 2026-12-15, owner. Demand test round 2 mein Germany se 7, Slovakia se 4, Belgium se 6 aur 3 open-source teams. Dono batches par rabtay se pehle alag manzoori. Pehle round ke 8 candidates dobara shamil nahin honge.
 - 2026-12-15, owner. 8 candidates ki shortlist se pehli 6 teamon ko ek ek research paigham bhejne ki manzoori di.
 - 2026-12-14, owner. "Sub manzoor p0 approved": saaton sawal Claude ki tajweez ke mutabiq aur "P0 Build Approved" ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md)). `--show-values` sirf terminal; had 20 MiB = 20,971,520 bytes; sirf UTF-8, DOCTYPE mana; rules ki pehchan engine se; demand test build ke saath, rabta aur tareekhein owner; OpenPeppol license wazahat pilot se pehle, email owner bhejenge; masked mode mein file ka naam nahin, `#n`.
 - 2026-12-14, owner. ADR-004 ke D-01–D-08 "P0 Architecture Agreed" (Engineering Rules Locked, Console 0.2.11). Codex abhi code shuru nahin karega; pehle P0-00 poore docs par gap-finder.
 - 2026-12-14, owner. Peppol 3.1.0 ka upstream [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) apne account se post kiya.
 - 2026-12-14, owner. "Product Design Approved" aur demand prototype (P0) banane ki ijazat ("Dono approved"). ADR-003 ke defaults (UNSUPPORTED, exit codes 0–5, masking) isi ke saath manzoor.
-- 2026-12-14, owner. Product design ke sawal 1–9 manzoor: pehla user German ERP/billing developers; V1 English, German baad mein; sirf fix ka ishara; invoices kabhi save nahin; pehle 30 din ka demand test; sirf muft services aur apna server; issues shuru se, PRs Phase 1 ke baad; risk Medium; doosre mulk baad mein.
+- 2026-12-14, owner. Product design ke sawal 1–9 manzoor: pehla user German ERP/billing developers; V1 English, German baad mein; sirf fix ka ishara; invoices kabhi save nahin; pehle 30 din ka demand test; muft services ki tarjeeh (baad ka faisla ADR-006 mein hai); issues shuru se, PRs Phase 1 ke baad; risk Medium; doosre mulk baad mein.
 - 2026-12-14, owner. Engine: core mein slot, V1 mein `einvoice-validator`, Java sirf testing mein. [ADR-003](../decisions/ADR-003-v1-hadein.md) ke baad fallback ki jagah `UNSUPPORTED`. Apna engine baad mein.
 
 - 2026-12-14, owner. Public Large repo. Kaam `development` par, test `staging` par aur live `production` par. Production deploy sirf owner karega.
 - 2026-12-14, owner. Documentation ka sara kaam Claude ka, code ka sara kaam Codex ka. CLI command `ispan`.
-- 2026-12-14, owner. Poora project abhi design hoga, build phases mein. Phase 1: core library, `ispan` CLI, rules pack. Baad mein: web checker (Astro, Cloudflare Pages) aur API server / hosted version (owner ka server). Database aur mobile layer nahin.
+- 2026-12-14, owner. Poora project abhi design hoga, build phases mein. Phase 1: core library, `ispan` CLI, rules pack. Web ke liye Astro aur Cloudflare Pages. Baad ki tarteeb ADR-006 mein tay hui. Database aur mobile layer nahin.
 - 2026-12-14, owner. Sab open source; root license Apache-2.0 ([ADR-001](../decisions/ADR-001-public-open-source.md)).
 - 2026-12-14, owner. Ek hi public repo, teen branches. Saara kaam aur docs `development` par; docs public hain aur owner ne yeh maana. `production` mein sirf code, `README.md`, `LICENSE` aur zaroori public files; `Docs/` aur workflow files kabhi nahin. Project mukammal hone par docs alag private repo mein le jaane ka faisla tab.
 - 2026-12-14, owner. Claude apni alag branch par push karta hai; Codex use `development` mein merge karta hai.
@@ -126,4 +133,6 @@ Codex 0.0.23 ke paanch jobs ki tasdeeq ke baad P0-05 kare.
 
 Codex 0.0.24 ki paanch jobs ke baad P0-06 ka audit kare.
 
-Claude P0-06 findings ka hal kare
+## Agla qadam
+
+Phase 1 ka faisla demand test ke nateeje par hoga. W0 wazahat pages Phase 0 ke baad ban sakte hain. Public karne se pehle owner ki alag haan lein.

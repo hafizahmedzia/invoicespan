@@ -18,7 +18,7 @@ jobs:
           set -euo pipefail
           export RUSTUP_TOOLCHAIN=1.100.1
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update >&2
-          cargo install --git https://github.com/hafizahmedzia/invoicespan --tag 0.0.23 --locked invoicespan >&2
+          cargo install --git https://github.com/hafizahmedzia/invoicespan --tag 0.0.27 --locked invoicespan >&2
           for delay in 30 60 0; do
             if ispan rules fetch peppol >&2 2>"$RUNNER_TEMP/fetch.log"; then
               cat "$RUNNER_TEMP/fetch.log" >&2

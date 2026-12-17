@@ -11,7 +11,7 @@ Credit notes, CII, XRechnung, standalone EN 16931 and Peppol 3.1.0 are outside t
 Use Rust 1.100.1 and Cargo. The pinned tag below contains the validator and explanations. Run the examples from a checkout containing [the synthetic invoices](examples/invoices). Cargo installs the executable separately.
 
 ```sh
-cargo install --git https://github.com/hafizahmedzia/invoicespan --tag 0.0.23 --locked invoicespan
+cargo install --git https://github.com/hafizahmedzia/invoicespan --tag 0.0.27 --locked invoicespan
 ```
 
 Fetch the verified rules once before checking invoices.
