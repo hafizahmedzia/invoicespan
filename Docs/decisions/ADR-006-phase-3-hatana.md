@@ -3,7 +3,7 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 # ADR-006: Phase 3 (Hosted API) Hatana
 
 - **Date:** 2026-12-17
-- **Status:** Accepted (owner, 2026-12-17). Owner ke alfaaz (chat): "hosted API abhi hum nahin kar rahe", "phase three ko bilkul skip kar do", "isko bilkul khatm kar do"; hosted API "tab chalayenge jab iski koi zaroorat hogi". Web checker ke baare mein owner ka khayal (muft, apne domain ke subdomain par) abhi `Candidate`; us ka faisla demand test ke baad ([report](../reports/claude-web-checker-tajweez-2026-12-17.md)).
+- **Status:** Accepted (owner, 2026-12-17). Owner ke alfaaz (chat): "hosted API abhi hum nahin kar rahe", "phase three ko bilkul skip kar do", "isko bilkul khatm kar do"; hosted API "tab chalayenge jab iski koi zaroorat hogi". Web checker: W0 wazahat pages owner ne manzoor kiye (2026-12-17, "Wazahat pages manzoor"; P0-06 ke baad, public deploy alag haan se); W1 browser checker `Candidate`, demand test ke baad ([report](../reports/claude-web-checker-tajweez-2026-12-17.md)).
 
 ## Context
 

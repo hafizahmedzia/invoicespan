@@ -1,4 +1,4 @@
-Document Status: In Use (Claude, 2026-12-17). Tajweez; owner ki manzoori baqi. Faisla sirf Phase 3 hatane ka hua ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)).
+Document Status: In Use (Claude, 2026-12-17). Owner ke faisle: Phase 3 hatayi ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)); W0 wazahat pages manzoor (2026-12-17, "Wazahat pages manzoor"; public deploy alag haan se). Baqi tajweez.
 
 # Web Checker Aur CLI V1: Tajweez
 
@@ -62,7 +62,12 @@ Units: W0-01 Astro site aur pages generate, W0-02 Pages + subdomain + cookie-les
 - 6 paigham 2026-12-15 ko gaye; German Christmas/New Year ki chhuttiyan hain, is liye "jawab nahin" ka faisla 2027-01-09 se pehle na karein. `Andaza`.
 - Phir: Batch A ke 10 candidates (owner ki manzoori), W0 aur binary ke saath 4 hafte inbound naap (page views, GitHub stars, issues). Phir bhi kuch na ho to Phase 1 aur W1 nahin; sirf wazahat layer ya project rok.
 
+## Peppol 3.0.22-hotfix Ki Jaanch
+
+`Pakka` (Claude, 2026-12-17). [peppol.org](https://peppol.org/documentation/technical-documentation/post-award-documentation/) ki "BIS Billing 3.0 HOTFIX" row (publish 2026-11-23, lazmi 2026-12-14) `3.0.22-hotfix` hai: release 2026-10-28 ([release notes](https://docs.peppol.eu/poacc/billing/3.0/release-notes/)), files 2026-11-23 ko dobara shaya, sirf `PEPPOL-EN16931-UBL.sch` mein rule `PEPPOL-EN16931-P0112` badla: 384 do German ya do Slovak parties mein, 326 aur 389 sirf do German parties mein ([phive-rules #106](https://github.com/phax/phive-rules/issues/106)).
+
+Hamara pin (`einvoice-validator` 0.4.0, tag `3.0.22`, commit `38d693d71d28d813781323a6ca97324edcc4d239`) mein yahi file `raw.githubusercontent.com` se kholi: P0112 ka test aur message hotfix wale hain (Slovak 384 aur sirf German 326/389). Is liye P0 pehle se hotfix par chalta hai; koi tabdeeli nahin chahiye.
+
 ## Jo Nahin Jaancha
 
-- peppol.org ki schedule mein "BIS Billing 3.0 HOTFIX" ki row (publish 2026-11-23, lazmi 2026-12-14) hai, jab ke release notes mein aakhri `3.0.22-hotfix` (2026-10-28) hai. Yeh 3.0.22 par asar karta hai ya nahin, alag jaanch chahiye.
 - Competitors ke traffic ke number kahin nahin mile.

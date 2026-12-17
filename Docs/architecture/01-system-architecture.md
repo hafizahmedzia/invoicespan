@@ -162,7 +162,7 @@ Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `prod
 
 ## Aage: Web Checker (Phase 2, Proposed)
 
-`Proposed` (Claude, 2026-12-17); P0 ka hissa nahin. Hosted API nahin ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)). Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+W0 `Approved` (owner, 2026-12-17), W1 `Proposed`; dono P0 ka hissa nahin. Hosted API nahin ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)). Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
 
 - **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`, `Candidate`). Koi backend, Tunnel, database ya log nahin.
 - **W0:** pages sirf `rules-pack/explanations/` aur `bt-map/` se build hon; invoice ya engine nahin.
