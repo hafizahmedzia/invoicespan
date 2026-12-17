@@ -187,6 +187,23 @@ Jaanch ki bunyaad tag 0.0.24 hai. Architecture 01–05, PRD 03–04, roadmap aur
 
 **Done ki jaanch.** P0-00 se P0-03 ke record aur ADR-005 dekhe. P0-03a se P0-06 ke local acceptance pass, P0-04a ki dono files jaisi milin waisi pass. Blocker 0. Console ke mutabiq scope, tests aur negative cases, input, masking, error, concurrent fetch, code size (sab se bari Rust file 596 lines), decision notes, Roman Urdu report aur handoff tayyar. DB, migration, staging, deploy aur UI is prototype mein laagu nahin. PRD ya architecture ki ghalat lines owner ki hidayat se sirf report ki hain. Console ka alag projects/invoicespan.md nahin mila. Claude ka alag review abhi baqi hai.
 
-**Aakhri GitHub jaanch.** [0.0.25 ke commit aur checks](https://github.com/hafizahmedzia/invoicespan/commits/0.0.25/) mein checks, fetch-smoke, conformance, privacy aur coverage paanchon hare hon tabhi Phase 0 ka technical kaam mukammal hai. Seedha run number push ke baad milta hai.
+**Aakhri GitHub jaanch.** [0.0.25 · 5406a33 · run 50079523988](https://github.com/hafizahmedzia/invoicespan/actions/runs/50079523988) pehli koshish mein pass. GitHub par annotated tag aur development ke commit ek hain. Har run ke commit ka dobara milaan kiya.
 
-**Owner ke liye.** Code aur test ke P0X-01–05 ka hal hua. P0X-06–17 Claude ke liye hain. OpenPeppol license ka jawab, demand test aur [upstream #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) Pending hain. Bahari pilot ruka hai. Koi rabta, release, staging ya production ka kaam nahin kiya.
+| Job | Nateeja | GitHub log se |
+| --- | --- | --- |
+| checks | Pass | Versions, gitleaks, fmt, Clippy, workspace tests aur deny |
+| fetch-smoke | Pass | Offline 10/10, dono 0, recovery 7/7, download calls 0, 0, 1. Ghalat local skeleton par hash |
+| conformance | Pass | 581/678, 590/590, 2 negative controls, CLI 79, cause aur 6 retry controls |
+| privacy | Pass | 78/78 disk aur privacy checks |
+| coverage | Pass | 22 fatal, 43 BT/BG, 7/7 nakami tests, 24/24 samples, workflow misaal |
+
+**Done (Phase 0)**
+
+- [x] Tamam units ki acceptance, P0-06 samet. Koi Blocker nahin.
+- [x] Aakhri tag par paanchon CI jobs pass. Tests 1–8 aur Break-It ki 17 rows dono jagah jaanchi gayin. Ginti upar dono dauron mein barabar hai.
+- [x] Console ki laagu Definition of Done, Roman Urdu report aur status update.
+- [x] Handoff ki aakhri line mein Claude ka agla kaam.
+
+**Disk.** Codex ke invoicespan-p0-final folder mein 6.03 GiB tha. Cargo se teen build folders saaf kiye. Dono aarzi OrbStack containers band aur remove hue. Copy, Cargo ka samaan, test data, diff aur saboot taqreeban 673 MiB rahe. Rust image alag taqreeban 1.93 GiB hai. Koi data volume nahin mitaya.
+
+**Owner ke liye.** Phase 0 ka technical prototype mukammal hai. Code aur test ke P0X-01–05 ka hal hua. P0X-06–17 Claude ke liye hain. OpenPeppol license ka jawab, demand test aur [upstream #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) Pending hain. Bahari pilot ruka hai. Koi rabta, release, staging ya production ka kaam nahin kiya.
