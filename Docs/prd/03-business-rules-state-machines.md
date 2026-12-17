@@ -9,7 +9,7 @@ Asal: [product design](00-product-design.md) section 7 aur [ADR-003](../decision
 | ID | Qaida | P0 | Label |
 | --- | --- | --- | --- |
 | BR-01 | Jo jaanch mukammal na chali, woh kabhi PASS nahin (`INCOMPLETE`, exit 3). Schema check na chal saka to bhi PASS nahin. | Haan | `Approved` |
-| BR-02 | Profile ya version supported nahin to `UNSUPPORTED` (exit 4); invoice kisi doosri service ko nahin jati. | Haan | `Approved` |
+| BR-02 | Maloom magar unsupported profile ya version: run ki satah par `NOT_SUPPORTED` (R3, exit 4), `documents` khaali. Document ka type supported nahin (maslan Credit Note, CII): us document ka verdict `UNSUPPORTED` (D5, exit 4). Dono haalat mein invoice kisi doosri service ko nahin jati ([04](../architecture/04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai)). | Haan | `Approved` |
 | BR-03 | Rules cache mein na hon, ya hash na mile, to check nahin chalta (exit 5), saaf message aur `ispan rules fetch` ka command. `check` khud download nahin karta. | Haan | `Approved` |
 | BR-04 | XML kharab, file na mile, khaali folder, ghalat option, UTF-8 ke ilawa encoding, DOCTYPE → exit 2, masla kahan hai. | Haan | `Approved`; encoding aur DOCTYPE `Approved` (P0G-02/04, ADR-005 F-03, owner 2026-12-14) |
 | BR-05 | Sirf warnings → PASS (exit 0), warnings report mein. Koi fatal → FAIL (exit 1). | Haan | `Approved` |
@@ -32,9 +32,9 @@ Har document ka ek verdict; ek dafa tay ho kar nahin badalta.
 | `FAIL` | Sab checks mukammal, kam az kam ek fatal ya schema error | 1 |
 | `INPUT_ERROR` | Parh na saka, XML nahin, kharab XML | 2 |
 | `INCOMPLETE` | Engine ne koi hissa nahin chalaya ya engine fail | 3 |
-| `UNSUPPORTED` | Profile, version ya document type (maslan Credit Note P0 mein) supported nahin | 4 |
+| `UNSUPPORTED` | Document ka type supported nahin (maslan Credit Note ya CII P0 mein; D5). Unsupported profile ya version document verdict nahin, run error `NOT_SUPPORTED` hai | 4 |
 
-Run ki satah par: `RULES_ERROR` (exit 5) jab rules load hi na hon; tab koi document check nahin hota.
+Run ki satah par (R6, exit 5) jab rules load hi na hon: `RULES_MISSING` (cache mein nahin), `RULES_CORRUPT` (cache kharab) ya `RULES_MISMATCH` (rules ya engine ka version profile se na mile); tab koi document check nahin hota. `RULES_ERROR` naam ka koi code nahin.
 
 Tarteeb aur har marhale ka code: [04-api-contracts](../architecture/04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai) (run R1–R7, document D1–D8). Pehli rukawat hi nateeja.
 

@@ -82,7 +82,7 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 
 ## Dependencies Aur CI
 
-- `deny.toml`: allowed licenses sirf aam permissive (Apache-2.0, MIT, BSD-2/3, ISC, Unicode-3.0, Zlib). `einvoice-validator` aur us ke apne crates ke EUPL-1.2, `LicenseRef-*` aur `W3C-19980720` sirf per-crate `exceptions` se, koi broad chhoot nahin. Advisories deny; anjaani git sources deny.
+- `deny.toml`: allowed licenses sirf aam permissive: Apache-2.0, MIT, BSD-3-Clause, ISC, Unicode-3.0, Zlib (BSD-2-Clause list mein nahin; kisi dependency ko chahiye ho to owner ki manzoori se jode). Baqi sirf per-crate `exceptions` se, koi broad chhoot nahin: `einvoice-validator` ke EUPL-1.2, `LicenseRef-*` aur `W3C-19980720`; `einvoice-xsd` ke `LicenseRef-*` aur `W3C-19980720`; aur `webpki-roots` ka CDLA-Permissive-2.0 (Mozilla root certificates, engine ki `fetch` feature). Advisories deny; anjaani git sources deny.
 - **License record (P0-01, Codex):** report mein har crate ka license (`cargo deny list`), aur har bahar se aane wali file (Peppol archive GitHub se, ISO skeleton Maven Central se, CEN): source, version, license, aur istemal (user ki machine par download, repo/binary mein nahin). Yeh qanooni clearance nahin; OpenPeppol ka huqooq ka sawal owner ka (pilot se pehle).
 - Har GitHub Action full SHA par; `permissions: contents: read`; secrets ki zaroorat nahin.
 - gitleaks CI mein aur har push se pehle.

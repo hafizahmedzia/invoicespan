@@ -21,5 +21,5 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 
 - ADR-001 ki "API server AGPL-3.0" wali tajweez aur "kamai: hosted version" ab laagu nahin. Kamai ka raasta (support, baad ke extras) Phase 1 ke baad dobara socha jayega.
 - Web checker se aane wale log kisi paid hosted service tak nahin jayenge; web ka faida sirf aazmaish (bina install) aur logon tak pohanch hai.
-- `AGENTS.md`, `server/AGENTS.md`, `Docs/repo-map/handoff.md` aur `status.md` mein hosted API ki purani baatein agli update par saaf hon (yeh ADR un files ko nahin chhoota, kyunke Codex us waqt Phase 0 par kaam kar raha tha).
+- Root `AGENTS.md` ki layers table aur stack line P0X-14 ke saath saaf ho gayi (later hosted layer ka naam sirf `server/`, `api/` nahin). `Docs/repo-map/handoff.md` aur `status.md` mein hosted API ki purani baatein Codex agli update par saaf kare (yeh ADR un files ko nahin chhoota).
 - [Product design](../prd/00-product-design.md) record hai; us ki hosted API wali lines ab is ADR aur [PRD](../prd/01-prd.md) ke taabe.
