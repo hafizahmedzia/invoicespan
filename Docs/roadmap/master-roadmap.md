@@ -1,4 +1,4 @@
-Document Status: Draft (2026-12-14; 2026-12-17 Phase 3 Hosted API hataya, [ADR-006](../decisions/ADR-006-phase-3-hatana.md)). Phases ki tarteeb Stage 8 par owner manzoor karenge; abhi sirf P0 `Approved`.
+Document Status: Draft (2026-12-14; 2026-12-17 phases ki nayi tarteeb, [ADR-006](../decisions/ADR-006-phase-3-hatana.md) aur [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)). Phases ki tarteeb Stage 8 par owner manzoor karenge; abhi sirf P0 `Approved`.
 
 # Master Roadmap
 
@@ -17,10 +17,12 @@ Document Status: Draft (2026-12-14; 2026-12-17 Phase 3 Hosted API hataya, [ADR-0
 | --- | --- | --- | --- | --- |
 | 0 Demand Prototype (P0) | `ispan check` sirf Peppol 3.0.22 UBL Invoice, text/JSON, exit codes, masking, ~20 wazahatein, CI misaal | `0.0.x` | P0 ijazat aur D-01–D-08 (ho chuke); code ke liye P0-00 ke baad owner ki haan | `Approved` (P0) |
 | 1 CLI V1 | Support table ke sab profiles (paimane poore hon to), compare, support report, rules update/use, wazahat coverage, install (GitHub Releases, crates.io) | `0.1.0` se | Demand test ki shart, "Product Baseline v1 — Locked", "Architecture Baseline v1 — Locked" | `Candidate` |
-| 2 Web Checker | Static site, browser mein jaanch (invoice browser se bahar nahin, save nahin). Pehle W0 wazahat pages (`Approved`, owner 2026-12-17, P0-06 ke baad), W1 browser checker sirf shart par; neeche [Web Checker Ki Tajweez](#web-checker-ki-tajweez) | Repo ka agla khaali tag (W0 Phase 1 se pehle bhi aa sakta hai) | Neeche ke gates; web ka license; W1 ke liye OpenPeppol jawab | W0 `Approved`; W1 `Candidate` |
+| 2 Wazahat Pages (W0) | Sirf static wazahat pages: har wazahat wale rule ID ka page, invoice upload ya engine nahin; neeche [Wazahat Pages](#phase-2-wazahat-pages-w0) | Repo ka agla khaali tag (Phase 1 se pehle bhi aa sakta hai) | P0-06 ke baad; public deploy owner ki alag haan se | `Approved` (owner, 2026-12-17) |
 | 3 Release | Staging, production, privacy test, license review, release | `1.0.0` tak | Gap Finder `release`, Production Checklist | `Candidate` |
+| 4 Browser Checker (W1) | Browser mein invoice ki jaanch (WASM, invoice browser se bahar nahin) | Abhi nahin | Sirf jab demand kamyab ho, aur owner ki haan | `Deferred` |
+| 5 Hosted API | Owner ka server | Abhi nahin | Sirf jab demand barhe; naya design aur us waqt ki ADR | `Deferred` |
 
-Purana Phase 3 (Hosted API, Axum, owner ka server) owner ne 2026-12-17 ko hata diya ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)); zaroorat par sirf nayi ADR se wapas. Purana Phase 4 (Release) ab Phase 3 hai.
+Phases ki yeh tarteeb owner ne 2026-12-17 ko di ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)). Phase 4 aur 5 ke liye abhi koi unit nahin; un ka record neeche [Mo'akhar Kaam](#moakhar-kaam-phase-4-aur-5) mein.
 
 ## CLI V1 Ki Tajweez
 
@@ -30,11 +32,17 @@ Purana Phase 3 (Hosted API, Axum, owner ka server) owner ne 2026-12-17 ko hata d
 - **Baad mein:** CII/ZUGFeRD, support report, crates.io, SARIF, German.
 - **Shart:** demand test ki shart ([PRD](../prd/01-prd.md#4-kamyabi-ka-naap)); jawab na aaye to neeche "Jawab na aaye" wala raasta.
 
-## Web Checker Ki Tajweez
+## Phase 2: Wazahat Pages (W0)
 
-W0 `Approved` (owner, 2026-12-17: "Wazahat pages manzoor"); baqi `Proposed`. Wajah, sources aur naap: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+`Approved` (owner, 2026-12-17: "Wazahat pages manzoor"). Wajah, sources aur naap: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
 
 - **Host:** `invoicespan.ahmedzia.cc` (owner ka khayal, `Candidate`), Cloudflare Pages, muft. Server, Tunnel ya database nahin.
 - **W0 Wazahat pages (2 units):** har wazahat wale rule ID ka ek static page (field, wajah, fix ka ishara), sirf hamara Apache-2.0 matn `rules-pack/explanations/` se; CLI install ki guide ka link. Koi invoice upload nahin, koi engine nahin, koi OpenPeppol file nahin. Kab: P0-06 ke baad, demand ke jawab ke intezar mein bhi. Build manzoor; public deploy (Pages aur subdomain) owner ki alag haan ke baad.
-- **W1 Browser checker (6 units):** sirf Peppol 3.0.22 UBL Invoice, file browser mein WASM se check, CLI jaisi report aur wazahat. Rules user ka browser official source se khud laye; hamari site OpenPeppol files serve na kare. Kab: sirf tab jab (a) demand test ya W0 se maang dikhe, (b) OpenPeppol ka jawab aa jaye, aur (c) Phase 1 ka Peppol 3.1.0 kaam rukawat na bane.
-- **Jawab na aaye:** 2027-01-09 tak (German chhuttiyon ki wajah se) koi jawab na ho to Phase 1 aur W1 ka bara build nahin; owner ki manzoori se Batch A rabta, W0 aur aasan install se 4 hafte inbound naap; phir faisla (PRD: "sirf wazahat layer").
+- **Jawab na aaye:** 2027-01-09 tak (German chhuttiyon ki wajah se) koi jawab na ho to Phase 1 ka bara build nahin; owner ki manzoori se Batch A rabta, W0 aur aasan install se 4 hafte inbound naap; phir faisla (PRD: "sirf wazahat layer").
+
+## Mo'akhar Kaam (Phase 4 Aur 5)
+
+`Deferred` ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)). Sirf record; abhi koi unit nahin.
+
+- **Phase 4, W1 Browser checker (andaza 6 units):** sirf Peppol 3.0.22 UBL Invoice (ya us waqt ka supported version), file browser mein WASM se check, CLI jaisi report aur wazahat. Rules user ka browser official source se khud laye; hamari site OpenPeppol files serve na kare. Shart: demand kamyab ho, OpenPeppol ka license jawab aa chuka ho, aur owner ki haan. Tahqeeq aur naap: [report](../reports/claude-web-checker-tajweez-2026-12-17.md), [architecture](../architecture/01-system-architecture.md#aage-phase-4-browser-checker-w1-deferred).
+- **Phase 5, Hosted API:** owner ka server. Shart: demand barhe aur owner ki haan; tab naya design aur ADR (license, server, privacy). Purana design ([ADR-006](../decisions/ADR-006-phase-3-hatana.md) se pehle wala) us waqt ka hukm nahin.

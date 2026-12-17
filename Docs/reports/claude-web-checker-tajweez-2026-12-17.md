@@ -1,4 +1,4 @@
-Document Status: In Use (Claude, 2026-12-17). Owner ke faisle: Phase 3 hatayi ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)); W0 wazahat pages manzoor (2026-12-17, "Wazahat pages manzoor"; public deploy alag haan se). Baqi tajweez.
+Document Status: In Use (Claude, 2026-12-17). Owner ke faisle: Phase 3 hatayi ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)); W0 wazahat pages manzoor (2026-12-17, "Wazahat pages manzoor"; public deploy alag haan se). Baad mein [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md): Phase 2 sirf W0; W1 Phase 4 aur hosted API Phase 5, dono `Deferred`. Neeche ki W1 baatein ab sirf record.
 
 # Web Checker Aur CLI V1: Tajweez
 

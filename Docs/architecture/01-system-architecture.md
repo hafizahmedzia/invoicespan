@@ -168,12 +168,17 @@ Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine j
 
 Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `production` mein `.github/workflows/` jaye ya nahin, owner Release phase mein tay karein.
 
-## Aage: Web Checker (Phase 2, Proposed)
+## Aage: Phase 2 Wazahat Pages (W0)
 
-W0 `Approved` (owner, 2026-12-17), W1 `Proposed`; dono P0 ka hissa nahin. Hosted API nahin ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)). Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+`Approved` (owner, 2026-12-17); P0 ka hissa nahin. Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
 
 - **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`, `Candidate`). Koi backend, Tunnel, database ya log nahin.
 - **W0:** pages sirf `rules-pack/explanations/` aur `bt-map/` se build hon; invoice ya engine nahin.
+
+## Aage: Phase 4 Browser Checker (W1, Deferred)
+
+`Deferred` ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)): sirf jab demand kamyab ho. Neeche ka naap sirf record hai. Hosted API Phase 5 (`Deferred`).
+
 - **W1 engine:** `invoicespan-core` WASM (`wasm32-unknown-unknown`) mein, Web Worker ke andar. Naap (Claude, 2026-12-17, `opt-level = "z"`, LTO): `einvoice-validator` 0.4.0 (`default-features = false`) aur `einvoice-schematron` 0.4.0 ka cdylib 4.79 MB, gzip ~0.83 MB. Aaj `invoicespan-core` wasm32 par compile nahin hota, kyunke `engine/einvoice.rs` crate ke `RuleSetCache`, `FetchOptions` aur `fetched_rule_set` istemal karta hai jo WASM par band hain; is liye "bundle bytes se load" ka raasta chahiye.
 - **W1 rules:** browser OpenPeppol ki Schematron files pinned commit par `raw.githubusercontent.com` se khud laye (CORS `*`, 2026-12-17 ko jaancha), `einvoice-schematron` se compile kare aur engine ke pinned compiled SHA-256 se milaye; IndexedDB mein cache. ISO Schematron skeleton Maven Central se browser mein nahin aa sakta (CORS header nahin, 2026-12-17), is liye woh hamari site se, us ki license (ph-schematron, `Andaza` Apache-2.0) tasdeeq ke baad. Hamari site koi OpenPeppol file serve nahin karti.
 - **Privacy:** invoice sirf browser memory mein; CSP `connect-src` sirf `'self'` aur `raw.githubusercontent.com`, taa-ke page ka code bhi invoice bahar na bhej sake; analytics bina cookie aur bina invoice data. CLI ka masking aur F-07 web report par bhi.

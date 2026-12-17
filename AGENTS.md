@@ -4,7 +4,7 @@
 
 - **What:** Open-source toolkit jo e-invoices check karta hai aur validation errors saaf zaban mein samjhata hai. Phase 1: Rust core library, `ispan` CLI aur rules pack (Peppol BIS 3.0, XRechnung, EN16931).
 - **Project Type:** Large (`development`, `staging`, `production`).
-- **Risk:** Medium (owner, 2026-12-14). Invoices mein karobari data hota hai; hosted version invoices kabhi save nahin karega.
+- **Risk:** Medium (owner, 2026-12-14). Invoices mein karobari data hota hai; CLI, wazahat pages (Phase 2) aur baad ka koi bhi browser ya hosted version (Phase 4 aur 5, `Deferred`, [ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)) invoices kabhi save nahin karega.
 - **Customer / Decision Owner:** Hafiz Ahmed Zia (own product).
 - **Repo:** `hafizahmedzia/invoicespan` (public, open source; [ADR-001](Docs/decisions/ADR-001-public-open-source.md)).
 - **Console File:** `/Users/ahmedzia/lab/Console/projects/invoicespan.md`
@@ -21,8 +21,8 @@ P0 ka dhancha aur versions Stage 7 par tay ho kar ban chuke (0.0.25): structure 
 | Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | P0 mein bana; V1 Phase 1 |
 | CLI | `cli/` | `ispan` command, terminal aur CI ke liye | P0 mein bana; V1 Phase 1 |
 | Rules pack | `rules-pack/` | Profiles, wazahat aur BT map (P0: Peppol 3.0.22); code se alag versions | P0 mein bana; V1 Phase 1 |
-| Web checker | `web/` | Static site: wazahat pages (W0), baad mein shayad browser checker (W1) | Phase 2: W0 `Approved`, W1 `Candidate` |
-| (Hosted API) | `server/` (khaali) | Nahin ([ADR-006](Docs/decisions/ADR-006-phase-3-hatana.md)); kabhi wapas aaye to nayi ADR se aur isi naam `server/` mein, `api/` nahin | — |
+| Web | `web/` | Static site: wazahat pages (W0); browser checker (W1) baad mein | Phase 2 W0 `Approved`; Phase 4 W1 `Deferred` |
+| Hosted API | `server/` (khaali) | Owner ka server, sirf jab demand barhe ([ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)); naam sirf `server/`, `api/` nahin | Phase 5 `Deferred` |
 
 Database aur mobile layer nahin.
 
@@ -34,7 +34,7 @@ Database aur mobile layer nahin.
 
 ## Stack
 
-- **Choices:** Core aur CLI Rust mein (1.100.1, edition 2024); web checker Astro static site, Cloudflare Pages par (Phase 2). Hosted API aur Axum nahin ([ADR-006](Docs/decisions/ADR-006-phase-3-hatana.md)). Tafseel `Docs/architecture/` aur ADR mein.
+- **Choices:** Core aur CLI Rust mein (1.100.1, edition 2024); wazahat pages Astro static site, Cloudflare Pages par (Phase 2). Phases: 0 P0, 1 CLI V1, 2 wazahat pages, 3 Release, 4 browser checker (`Deferred`), 5 hosted API (`Deferred`) ([ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)). Hosted API ka stack Phase 5 par tay hoga. Tafseel `Docs/architecture/` aur ADR mein.
 - **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
 - **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
 - **Engineering Rules:** Locked (Console 0.2.11) (owner, 2026-12-14; [ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). CLI par login, API, database, files, email aur mobile ke hisse `Not applicable`.

@@ -3,7 +3,7 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 # ADR-001: Public Open-Source Repo
 
 - **Date:** 2026-12-14
-- **Status:** Accepted (owner, 2026-12-14). Web checker aur API server ka license Pending (research ke baad). "Rules pack Apache-2.0" ko [ADR-003](ADR-003-v1-hadein.md) wazeh karta hai: sirf hamari apni files; bahar ke rules apni license par. Badla: [ADR-006](ADR-006-phase-3-hatana.md) (2026-12-17): API server aur "kamai: hosted version" ab laagu nahin.
+- **Status:** Accepted (owner, 2026-12-14). Web checker aur API server ka license Pending (research ke baad). "Rules pack Apache-2.0" ko [ADR-003](ADR-003-v1-hadein.md) wazeh karta hai: sirf hamari apni files; bahar ke rules apni license par. Badla: [ADR-006](ADR-006-phase-3-hatana.md) (2026-12-17): API server aur "kamai: hosted version" ab laagu nahin. Phir [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) (2026-12-17): hosted API Phase 5 (`Deferred`); us ki license tab tay hogi.
 
 ## Context
 
