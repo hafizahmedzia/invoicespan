@@ -32,4 +32,4 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 
 ## Checks Aur Docs
 
-Root AGENTS.md ke Commands. Report ya JSON ki shakal badle to `Docs/architecture/02-data-model.md` aur JSON Schema fixture usi commit mein.
+Root AGENTS.md ke Commands. Report ya JSON ki shakal badle to `Docs/architecture/02-data-model.md` aur mutalliq golden files (`cli/tests/golden/`) usi commit mein. P0 mein JSON Schema file nahin.

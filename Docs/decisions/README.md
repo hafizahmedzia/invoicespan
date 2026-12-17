@@ -4,8 +4,9 @@ Document Status: In Use (2026-12-14). Kuch ADRs par 2026-12-14 tak pehli line ka
 
 | ADR | Status | Faisla |
 | --- | --- | --- |
-| [ADR-001](ADR-001-public-open-source.md) | Accepted | Repo public open source, ek hi repo; `production` mein sirf code, docs nahin; root license Apache-2.0; web checker aur API server ka license Pending |
+| [ADR-001](ADR-001-public-open-source.md) | Accepted | Repo public open source, ek hi repo; `production` mein sirf code, docs nahin; root license Apache-2.0; web checker ka license Pending; API server wala hissa ADR-006 ne hataya |
 | [ADR-002](ADR-002-engine-slot.md) | Accepted | Core mein engine slot; V1 mein `einvoice-validator`; KoSIT/phive (Java) sirf testing; fallback ko ADR-003 ne `UNSUPPORTED` se badla; apna engine baad mein |
 | [ADR-003](ADR-003-v1-hadein.md) | Accepted | Java ship nahin, fail profile `UNSUPPORTED`; exit codes 0–5; data masking aur koi temp copy nahin; har license alag, binary mein rules Pending |
 | [ADR-004](ADR-004-p0-prototype.md) | Accepted (P0); D-01–D-08 `Agreed` (owner, 2026-12-14) | Demand prototype P0 PRD/architecture lock se pehle; workspace (core, cli, rules-pack), engine `fetch` feature, profile lazmi, masking by value, rules cache, test data, Engineering Rules |
 | [ADR-005](ADR-005-p0-owner-faisle.md) | Accepted (owner, 2026-12-14) | P0 ke saat owner faisle: `--show-values` sirf terminal, 20 MiB had, sirf UTF-8 aur DOCTYPE mana, rules ki pehchan engine se, demand test build ke saath, OpenPeppol license wazahat pilot se pehle, masked mode mein file ka naam nahin; aur "P0 Build Approved" |
+| [ADR-006](ADR-006-phase-3-hatana.md) | Accepted (owner, 2026-12-17) | Phase 3 Hosted API khatam; wapsi sirf nayi ADR se; Release ab Phase 3; web checker sirf static site; W0 wazahat pages manzoor, W1 `Candidate` |

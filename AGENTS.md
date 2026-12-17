@@ -14,31 +14,31 @@
 
 ## Layers
 
-Poora project abhi design hota hai; build phases mein (owner, 2026-12-14). Har layer ka andar ka structure Stage 7 (Architecture) par tay hoga.
+P0 ka dhancha aur versions Stage 7 par tay ho kar ban chuke (0.0.25): structure [01-system-architecture](Docs/architecture/01-system-architecture.md), exact versions `versions.lock.json`. Baqi layer (`web/`) ka andar ka structure apne phase par tay hoga.
 
 | Layer | Folder | Kaam | Build |
 | --- | --- | --- | --- |
-| Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | Phase 1 |
-| CLI | `cli/` | `ispan` command, terminal aur CI ke liye | Phase 1 |
-| Rules pack | `rules-pack/` | Peppol, XRechnung aur EN16931 ke rules aur un ki wazahat; code se alag versions | Phase 1 |
-| Web checker | `web/` | Browser mein invoice check karne ka page | Baad ka phase |
-| API server | `server/` | Hosted version (owner ka server) | Baad ka phase |
+| Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | P0 mein bana; V1 Phase 1 |
+| CLI | `cli/` | `ispan` command, terminal aur CI ke liye | P0 mein bana; V1 Phase 1 |
+| Rules pack | `rules-pack/` | Profiles, wazahat aur BT map (P0: Peppol 3.0.22); code se alag versions | P0 mein bana; V1 Phase 1 |
+| Web checker | `web/` | Static site: wazahat pages (W0), baad mein shayad browser checker (W1) | Phase 2: W0 `Approved`, W1 `Candidate` |
+| (Hosted API) | `server/` (khaali) | Nahin ([ADR-006](Docs/decisions/ADR-006-phase-3-hatana.md)); kabhi wapas aaye to nayi ADR se aur isi naam `server/` mein, `api/` nahin | — |
 
 Database aur mobile layer nahin.
 
 ## Read First
 
 - Yeh file → `Docs/repo-map/handoff.md` → `Docs/README.md` → `Docs/repo-map/00-repo-overview.md` → `Docs/repo-map/01-source-of-truth.md` → `Docs/repo-map/status.md` → mutalliq PRD/architecture owner → nearest layer `AGENTS.md` → jin files par kaam hai.
-- **Layer Rules:** `core/AGENTS.md`, `cli/AGENTS.md`, `rules-pack/AGENTS.md`, `web/AGENTS.md`, `server/AGENTS.md`.
+- **Layer Rules:** `core/AGENTS.md`, `cli/AGENTS.md`, `rules-pack/AGENTS.md`, `web/AGENTS.md` (abhi khaali; `server/AGENTS.md` bhi khaali, koi layer nahin).
 - Har task par sab kuch parhna zaroori nahin; sirf woh jo task ko chahiye.
 
 ## Stack
 
-- **Choices:** Core, CLI aur API server Rust mein (server Axum); web checker Astro, Cloudflare Pages par. Tafseel aur versions Stage 7 par `Docs/architecture/` aur ADR mein.
+- **Choices:** Core aur CLI Rust mein (1.100.1, edition 2024); web checker Astro static site, Cloudflare Pages par (Phase 2). Hosted API aur Axum nahin ([ADR-006](Docs/decisions/ADR-006-phase-3-hatana.md)). Tafseel `Docs/architecture/` aur ADR mein.
 - **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
 - **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
 - **Engineering Rules:** Locked (Console 0.2.11) (owner, 2026-12-14; [ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). CLI par login, API, database, files, email aur mobile ke hisse `Not applicable`.
-- **P0 Dhancha:** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)).
+- **P0 Dhancha (manzoor, bana):** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)). Engine `einvoice-validator` 0.4.0 (`default-features = false`, `fetch`), Peppol 3.0.22 commit `38d693d`; sab exact versions `versions.lock.json` mein.
 
 ## Architecture Boundaries
 

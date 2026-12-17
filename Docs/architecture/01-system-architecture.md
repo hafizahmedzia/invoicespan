@@ -27,18 +27,23 @@ invoicespan/
 │   │   ├── explain.rs      # rule ID → wazahat aur BT
 │   │   ├── report.rs       # RunReport waghera (serde)
 │   │   └── render/{text.rs,json.rs}
+│   ├── examples/fetch-smoke.rs  # CI fetch-smoke: asal cache par fetch, list aur load
 │   └── tests/
 │       ├── fixtures/       # sirf farzi invoices
 │       └── conformance.rs  # official unit tests (env ISPAN_CONFORMANCE_DIR ho tab)
 ├── cli/                    # crate invoicespan, bin "ispan"
-│   ├── src/main.rs         # clap, catch_unwind, panic hook, exit code
-│   ├── src/commands/{check.rs,rules.rs}
-│   └── tests/              # assert_cmd end-to-end, golden/*.json
+│   ├── src/main.rs         # sirf wiring: guard::run(app::dispatch)
+│   ├── src/app.rs          # clap parser, command dispatch, argument errors
+│   ├── src/guard.rs        # catch_unwind, khamosh panic hook, output aur exit code
+│   ├── src/commands/{mod.rs,check.rs,rules.rs}
+│   └── tests/              # bootstrap.rs, panic.rs (assert_cmd end-to-end); golden/*.json aur *.txt
 └── rules-pack/             # crate invoicespan-rules (data)
     ├── profiles.toml
     ├── explanations/peppol-3.0.22.toml
     ├── bt-map/peppol-3.0.22.toml
-    └── src/lib.rs          # include_str!, parse, validate
+    └── src/
+        ├── lib.rs          # profiles.toml ka catalogue: include_str!, parse
+        └── explanations.rs # wazahat aur BT map: include_str!, parse, validate
 ```
 
 Har file 700 lines se kam (Console Project Rules); `main.rs` sirf wiring.
@@ -51,37 +56,40 @@ Har file 700 lines se kam (Console Project Rules); `main.rs` sirf wiring.
 
 P0 mein sirf ek engine; trait sirf itna ke engine ka code ek file mein band rahe (P0G-18).
 
+Code (`core/src/engine/mod.rs`, `core/src/report.rs`) ki asal shakal. Trait aur engine ki types `pub(crate)` hain, yani crate ke bahar nahin; adapter seedha report ki types (`Info`, `Finding`, `CheckRun`) bharta hai, alag "raw" types nahin.
+
 ```rust
-pub trait ValidationEngine: Send + Sync {
-    fn info(&self) -> EngineInfo;                 // naam, version
+pub(crate) trait ValidationEngine: Send + Sync {
+    fn info(&self) -> Info;                       // naam, version (report.rs)
     fn rules(&self) -> &RulesInfo;                // 02-data-model "Rules Ki Pehchan"
     fn validate(&self, xml: &[u8]) -> Result<EngineOutput, EngineError>;
 }
-
-pub struct EngineOutput { pub findings: Vec<RawFinding>, pub checks: Vec<CheckRun> }
+pub(crate) struct EngineOutput { pub checks: Vec<CheckRun>, pub findings: Vec<Finding> }
 pub struct CheckRun {                   // har mutawaqqa jaanch, manifest ki tarteeb (02 "checks")
     pub name: String,                   // "ubl-2.1", "CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"
-    pub kind: CheckKind,                // Schema | Stylesheet
+    pub kind: &'static str,             // "SCHEMA" | "STYLESHEET"
     pub sha256: Option<String>,         // stylesheet: report se; schema: None
     pub status: CheckStatus,            // Ran | Failed | NotRun
 }
-pub struct RawFinding {
-    pub source: Source,                 // Schematron | Schema
+pub struct Finding {
+    pub source: &'static str,           // "SCHEMATRON" | "SCHEMA"
     pub rule_id: Option<String>,        // engine na de to None, kabhi ghari nahin
-    pub severity: Severity,             // Fatal | Warning
+    pub severity: &'static str,         // "FATAL" | "WARNING"
     pub stylesheet: String,             // CheckRun.name jis ne finding di
     pub location: Option<String>,       // engine ki khaali string → None
     pub line: Option<u32>, pub column: Option<u32>,
-    pub message: EngineMessage,         // Schematron: engine ka matn; Schema: sirf kind aur element
+    pub bt: Vec<String>,                // adapter khaali chhorta hai; explain bharta hai
+    pub message: String,                // Schematron: engine ka matn; Schema: sirf kind aur element
+    pub explanation: Option<Explanation>, // adapter None; explain bharta hai
 }
-pub enum EngineError {
+pub(crate) enum EngineError {
     NotXml, TooDeep,                    // exit 2 (D6 mapping)
-    Engine { kind: &'static str },      // exit 3; matn nahin, sirf variant ka naam
+    Failed,                             // exit 3, ENGINE_FAILED; engine ka matn nahin
 }
 ```
 
 - Document type (D5) core khud root aur namespace se dekhta hai; engine ka `Syntax::detect` Invoice aur CreditNote dono ko `Ubl` kehta hai, is liye us par bharosa nahin.
-- `EngineError` aur `EngineMessage` mein engine ke error ka matn nahin jata (masking [03](03-security-architecture.md#masking)).
+- `EngineError` mein engine ke error ka matn nahin jata, aur Schema finding ke `message` mein sirf kind aur element (masking [03](03-security-architecture.md#masking)).
 
 ### einvoice-validator Adapter
 
@@ -133,7 +141,7 @@ Load aur fetch ke waqt ke errors R6 aur `rules fetch` ki table mein ([04](04-api
 
 ## Pipeline
 
-Run: R2–R7, phir har document D1–D8, phir masking (har output string, [03](03-security-architecture.md#masking)), wazahat aur BT ([02](02-data-model.md)), render. Tafseel aur codes: [04-api-contracts](04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai).
+Run: R2–R7, phir har document D1–D6. Engine ki report milte hi findings ki masking (message aur location, [03](03-security-architecture.md#masking)) aur wazahat aur BT ([02](02-data-model.md)) lagti hain, phir D7 (takmeel: har mutawaqqa check `RAN`) aur D8 (verdict). D8 ka faisla sirf finding ki severity/source aur checks par hai, masking ya wazahat par nahin (`core/src/input.rs`). Aakhir mein render (masked mode mein file ka naam sirf `#n`). Tafseel aur codes: [04-api-contracts](04-api-contracts.md#nateeja-ka-silsila-exit-code-kaise-tay-hota-hai).
 
 ## Testing Ke Do Darje (P0G-01, P0R-02)
 
@@ -159,3 +167,14 @@ Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine j
 | `coverage` | P0-04 (P0-04a ki files ke saath) | Official 3.0.22 Schematron download kar ke (repo se bahar): har wazahat ID usi `stylesheet` mein `fatal` ke saath; har BT/BG syntax binding ya rule ke message se; dono files ke keys ek; ginti report mein. [02](02-data-model.md#rules-packexplanationspeppol-3022toml) ka contract |
 
 Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `production` mein `.github/workflows/` jaye ya nahin, owner Release phase mein tay karein.
+
+## Aage: Web Checker (Phase 2, Proposed)
+
+W0 `Approved` (owner, 2026-12-17), W1 `Proposed`; dono P0 ka hissa nahin. Hosted API nahin ([ADR-006](../decisions/ADR-006-phase-3-hatana.md)). Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+
+- **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`, `Candidate`). Koi backend, Tunnel, database ya log nahin.
+- **W0:** pages sirf `rules-pack/explanations/` aur `bt-map/` se build hon; invoice ya engine nahin.
+- **W1 engine:** `invoicespan-core` WASM (`wasm32-unknown-unknown`) mein, Web Worker ke andar. Naap (Claude, 2026-12-17, `opt-level = "z"`, LTO): `einvoice-validator` 0.4.0 (`default-features = false`) aur `einvoice-schematron` 0.4.0 ka cdylib 4.79 MB, gzip ~0.83 MB. Aaj `invoicespan-core` wasm32 par compile nahin hota, kyunke `engine/einvoice.rs` crate ke `RuleSetCache`, `FetchOptions` aur `fetched_rule_set` istemal karta hai jo WASM par band hain; is liye "bundle bytes se load" ka raasta chahiye.
+- **W1 rules:** browser OpenPeppol ki Schematron files pinned commit par `raw.githubusercontent.com` se khud laye (CORS `*`, 2026-12-17 ko jaancha), `einvoice-schematron` se compile kare aur engine ke pinned compiled SHA-256 se milaye; IndexedDB mein cache. ISO Schematron skeleton Maven Central se browser mein nahin aa sakta (CORS header nahin, 2026-12-17), is liye woh hamari site se, us ki license (ph-schematron, `Andaza` Apache-2.0) tasdeeq ke baad. Hamari site koi OpenPeppol file serve nahin karti.
+- **Privacy:** invoice sirf browser memory mein; CSP `connect-src` sirf `'self'` aur `raw.githubusercontent.com`, taa-ke page ka code bhi invoice bahar na bhej sake; analytics bina cookie aur bina invoice data. CLI ka masking aur F-07 web report par bhi.
+- **Barabari:** web aur CLI ek hi farzi samples par ek jaisa JSON (golden test).

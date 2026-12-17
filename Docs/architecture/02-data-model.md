@@ -108,7 +108,7 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 | D7 | Engine ne report di magar adhoori | Saari mutawaqqa entries (Peppol: schema aur do stylesheets), kam az kam ek `FAILED` ya `NOT_RUN` | `INCOMPLETE` | 3 |
 
 - **Error codes (P0):** run: `BAD_ARGUMENT`, `NOT_SUPPORTED`, `SHOW_VALUES_NOT_ALLOWED` (P0-03 se), `RULES_MISSING`, `RULES_CORRUPT`, `RULES_MISMATCH`. Document: `READ_FAILED`, `TOO_LARGE`, `UNSUPPORTED_ENCODING`, `DOCTYPE_NOT_ALLOWED`, `NOT_XML`, `TOO_DEEP`, `NOT_SUPPORTED`, `ENGINE_FAILED`, `INCOMPLETE`, `EMPTY_INPUT`. Fetch (sirf exit code aur stderr): `FETCH_FAILED`. Har code ka kam az kam ek test, us unit mein jahan woh code banta hai ([roadmap](../roadmap/phase-00-roadmap.md)).
-- **Jaanch ka tareeqa:** naya tool nahin. `RunReport` serde types hain; Codex har haalat ka golden JSON (`cli/tests/golden/*.json`) rakhe aur test exact milaye (version jaise badalne wale fields normalize kar ke). Summary ka hisaab test mein documents se dobara gina jaye. Jahan stdout khaali hona chahiye (R1, panic) wahan test khaali-pan milaye, JSON parse na kare. `report-v0.schema.json` sirf documentation ke liye, P0 mein machine jaanch nahin (D-03 se bahar tool nahin).
+- **Jaanch ka tareeqa:** naya tool nahin. `RunReport` serde types hain; Codex har haalat ka golden JSON (`cli/tests/golden/*.json`) rakhe aur test exact milaye (version jaise badalne wale fields normalize kar ke). Summary ka hisaab test mein documents se dobara gina jaye. Jahan stdout khaali hona chahiye (R1, panic) wahan test khaali-pan milaye, JSON parse na kare. P0 mein koi JSON Schema file (`report-v0.schema.json`) nahin; shakal ki jaanch sirf `cli/tests/golden/` ke 35 golden JSON se hoti hai (D-03 se bahar tool nahin). Schema file baad mein bane to documentation ke liye.
 
 ### Har Haalat Ka JSON (P0R-03)
 
@@ -183,7 +183,7 @@ version = "*"
 reason = "not in this version"
 ```
 
-- Load par `rules-pack` test: `engine_version` = `einvoice_validator::VERSION`, aur engine ka `fetched_rule_set(engine_rule_set).version()` = `version`; na mile to build/test fail (aur runtime par `RULES_MISMATCH`).
+- Yeh jaanch `core` ka test hai (`core/src/engine/einvoice.rs`, `catalogue_and_version_guard`), `rules-pack` ka nahin, kyunke data crate engine par depend nahin kar sakta: `engine_version` = `einvoice_validator::VERSION`, aur engine ka `fetched_rule_set(engine_rule_set).version()` = `version`; na mile to test fail (aur runtime par `RULES_MISMATCH`, golden `r6-mismatch.json`).
 - `version = "*"` = us id ka har version unsupported.
 
 ## rules-pack/explanations/peppol-3.0.22.toml
