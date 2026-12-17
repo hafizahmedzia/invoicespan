@@ -4,7 +4,9 @@ Document Status: In Use (2026-12-17)
 
 Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
-[ADR-006](../decisions/ADR-006-phase-3-hatana.md) ke baad Phase 3 Release hai. Hosted API ka kaam khatam hua. W0 `Approved` hai aur W1 browser checker `Candidate` hai. Is daur mein web ke pages nahin banaye. [Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
+Phases ab [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md) ke mutabiq hain (0 P0, 1 CLI V1, 2 W0, 3 Release, 4 W1 Deferred, 5 Hosted API Deferred).
+
+W0 `Approved` hai. Is daur mein web ke pages nahin banaye. [Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
 
 README aur GitHub Actions ki misaal dono `0.0.27` install karte hain. Dono tags par README ki 5/5 commands alag saaf containers mein jaanchi gayin. `0.0.27` chuna kyunke rules ghayab hon to JSON mein bhi fetch ki command milti hai.
 

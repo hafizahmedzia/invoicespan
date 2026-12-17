@@ -6,9 +6,11 @@ Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. 
 
 ## Maujooda faisle
 
+Phases ab [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md) ke mutabiq hain (0 P0, 1 CLI V1, 2 W0, 3 Release, 4 W1 Deferred, 5 Hosted API Deferred).
+
 - **Phase 1** ka faisla demand test ke nateeje par hoga. Batch A ki 10 teamon se rabtay ke liye owner ki haan baqi hai. OpenPeppol ki license wazahat tak bahari pilot ruka hai. [Issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) ka jawab bhi Pending hai.
-- **Phase 2** mein W0 ke wazahat pages Phase 0 ke baad banane ki manzoori hai. Abhi pages nahin bane. Public karne ke liye owner ki alag haan chahiye. W1 browser checker `Candidate` hai. [Web ki shartein](../roadmap/master-roadmap.md#web-checker-ki-tajweez) dekhein.
-- **Phase 3** ab Release hai. [ADR-006](../decisions/ADR-006-phase-3-hatana.md) ne Hosted API ko roadmap se hata diya. Isay wapas lane ke liye nayi ADR chahiye.
+- **Phase 2** mein W0 ke wazahat pages Phase 0 ke baad banane ki manzoori hai. Abhi pages nahin bane. Public karne ke liye owner ki alag haan chahiye. [W0 ki shartein](../roadmap/master-roadmap.md#phase-2-wazahat-pages-w0) dekhein.
+- **Phase 3** Release hai.
 
 ## Pichla record
 

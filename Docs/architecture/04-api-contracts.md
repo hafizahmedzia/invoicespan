@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API roadmap se hat gayi ([ADR-006](../decisions/ADR-006-phase-3-hatana.md), owner 2026-12-17); web checker (Phase 2, `Candidate`) bhi network API nahin.
+Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
 
 # CLI Contract (P0)
 
