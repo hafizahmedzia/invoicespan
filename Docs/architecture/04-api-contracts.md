@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
+Document Status: Ready for owner lock (Architecture Baseline v1, V1 hissa "V1 (Phase 1) Ki Tabdeeliyan"; Claude 2026-12-17, S-1 se mashroot). P0 hissa bana hua (2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
 
 # CLI Contract (P0)
 
@@ -158,6 +158,42 @@ impl RunReport { pub fn exit_code(&self) -> u8 }
 - `CheckOptions.show_values`: library caller ki zimmedari; CLI R4 ka qaida lagati hai.
 - P0 mein library ka API stable nahin (`0.0.x`).
 
+## V1 (Phase 1) Ki Tabdeeliyan
+
+`Proposed (S-1)`. Upar ka P0 contract qaim; yeh badalta ya jurta hai.
+
+```text
+ispan check <PATH>... --profile <ID[@VERSION]> [--compare [<ID@VERSION>]] [--fail-on-next] [--format text|json] [--show-values] [--no-color]
+ispan rules fetch <ID[@VERSION]> [--from-dir <DIR>]
+ispan rules list [--format text|json]
+```
+
+- `--profile`: `peppol`, `peppol@3.0.22`, `peppol@3.1.0` (S-2 ke baad), `xrechnung`, `xrechnung@3.0.2`. Bina `@`: aaj ka lazmi version (BR-16).
+- `--compare`: bina value ke = usi profile ka agla version (jis ki `mandatory_from` asal version ke baad sab se pehle ho). Value ke saath: usi profile id ka koi aur version. `--fail-on-next` sirf `--compare` ke saath (clap `requires`, warna R1 exit 2).
+- `rules fetch xrechnung`: engine KoSIT ke package registry (`projekte.kosit.org`) se configuration zip laata hai; baqi rawayya upar ki `rules fetch` table jaisa.
+
+**Profiles (V1):**
+
+| Qism | Misaal | Nateeja |
+| --- | --- | --- |
+| Supported | `peppol`, `peppol@3.0.22`, `xrechnung`, `xrechnung@3.0.2` (aur S-2 ke baad `peppol@3.1.0`) | Check chalta hai |
+| Maloom, unsupported | `en16931`, `peppol@3.1.0` (S-2 tak) | R3, exit 4 |
+| Anjaana | `xyz`, `peppol@9.9` | R2, exit 2 |
+
+**Silsile mein tabdeeli:**
+
+| # | Marhala | Rukawat | Code | Exit |
+| --- | --- | --- | --- | --- |
+| R2 | `--compare` ki value: alag profile id, wahi version, ya koi agla version nahin | `BAD_ARGUMENT` | run_error | 2 |
+| R3 | Compare ka version maloom-unsupported | Run nahin rukta: `compare_profile.status = UNSUPPORTED`, har document ka `compare.verdict = UNSUPPORTED`; exit par asar sirf `--fail-on-next` se (4) | — | — |
+| R6 | Dono rule sets ka load (asal pehle, phir compare); kisi ka bhi masla | `RULES_MISSING`/`CORRUPT`/`MISMATCH`, message mein `id@version` | run_error | 5 |
+| D5 | Document type profile ki `documents` mein nahin (maslan CII) | `NOT_SUPPORTED` (`UNSUPPORTED`) | document | 4 |
+| D6a | Scenario wala rule set (XRechnung) aur document kisi scenario se na mile | `NO_SCENARIO` (`FAIL`) | document | 1 |
+| D6–D8 | Compare par dono validators par alag; asal verdict exit mein, compare ka sirf `--fail-on-next` par | — | — | BR-14 |
+
+- **Misalein:** `--profile peppol@3.0.22 --compare` (3.1.0 unsupported) → asal ka nateeja, compare `UNSUPPORTED`, exit asal se. Wahi `--fail-on-next` ke saath → exit kam az kam 4. `--profile xrechnung` aur Peppol CustomizationID wali invoice → D6a, exit 1. `--profile xrechnung` aur CII → D5, exit 4. `--profile peppol --compare xrechnung@3.0.2` → R2, exit 2.
+- **Library API:** `load_profile(spec, today)`; `load_rules` dono ke liye; `CheckOptions { show_values, compare: Option<Rules>, fail_on_next }`. `RunReport::exit_code()` BR-14 lagata hai.
+
 ## P0 Mein Nahin
 
-Version compare, support report, `rules update`/`use`, doosra engine: Phase 1 ([product design](../prd/00-product-design.md) section 7).
+Version compare aur doosre profiles: V1 (upar). Support report, `rules update`/`use`, doosra engine: lean V1 mein bhi nahin, baad mein (S-1).

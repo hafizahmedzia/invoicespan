@@ -2,17 +2,19 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan ki haalat
 
-Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
+Aakhri update 2026-12-17, Claude (branch `claude/project-thread-f0byeu`, version merge par). Owner ne Phase 1 aur 2 ka build demand ke jawab ke baghair manzoor kiya ([ADR-008](../decisions/ADR-008-phase-1-2-build-demand-gate-ke-baghair.md)). PRD aur architecture ke V1 hisse, [phase-01](../roadmap/phase-01-roadmap.md) aur [phase-02](../roadmap/phase-02-roadmap.md) roadmaps aur Codex ki ek [goal-mode brief](../briefs/codex-p1-p2-2026-12-17.md) tayyar; sab "Ready for owner lock". Owner ke sawal: S-1 lean V1 scope, S-2 Peppol 3.1.0 ka engine raasta, S-3 `astro` dependency ([PRD section 6](../prd/01-prd.md#6-sawal-phase-1-ke-lock-se-pehle-owner)). Codex abhi kuch nahin chala raha. Agla: owner ke jawab aur lock, merge (`0.0.30`), phir Codex brief (`0.0.31` se).
 
 ## Maujooda faisle
 
 Phases ab [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md) ke mutabiq hain (0 P0, 1 CLI V1, 2 W0, 3 Release, 4 W1 Deferred, 5 Hosted API Deferred).
 
-- **Phase 1** ka faisla demand test ke nateeje par hoga. Batch A ki 10 teamon se rabtay ke liye owner ki haan baqi hai. OpenPeppol ki license wazahat tak bahari pilot ruka hai. [Issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) ka jawab bhi Pending hai.
-- **Phase 2** mein W0 ke wazahat pages Phase 0 ke baad banane ki manzoori hai. Abhi pages nahin bane. Public karne ke liye owner ki alag haan chahiye. [W0 ki shartein](../roadmap/master-roadmap.md#phase-2-wazahat-pages-w0) dekhein.
+- **Phase 1** ka build `Approved` (owner, 2026-12-17, [ADR-008](../decisions/ADR-008-phase-1-2-build-demand-gate-ke-baghair.md)); demand gate hat gayi. Scope aur docs "Ready for owner lock" (S-1 se S-3). Peppol 3.1.0 engine mein nahin; [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) par 2026-12-17 tak koi jawab nahin (S-2). OpenPeppol ki license wazahat tak bahari pilot ruka hai.
+- **Phase 2** (W0) Phase 1 ke saath banega ([phase-02](../roadmap/phase-02-roadmap.md)); sirf local build. Public deploy owner ki alag haan se.
 - **Phase 3** Release hai.
 
 ## Pichla record
+
+Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
 Aakhri update 2026-12-17, Codex. [P0-06 · 0.0.25](../reports/codex-p0-build-2026-12-17.md). 0.0.24 ki paanch jobs pass. Audit mein 0 Blocker, 5 hal aur P0X-06–17 Claude ke liye. [5406a33 ki CI](https://github.com/hafizahmedzia/invoicespan/actions/runs/50079523988) pehli koshish mein 5/5 pass. Tests 1–8 aur Break-It ki 17/17 rows local aur CI par jaanchi gayin. Phase 0 ka technical prototype mukammal hai. License, demand aur #57 Pending. Bahari pilot ruka hai.
 

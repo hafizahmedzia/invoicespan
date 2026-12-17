@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 aur P0S-01 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
+Document Status: Ready for owner lock (Architecture Baseline v1; Claude, 2026-12-17). P0 ka hissa bana hua aur [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01–D-08 `Agreed`; V1 ka hissa neeche "V1 (Phase 1) Ki Tabdeeliyan", PRD ke sawal S-1 se S-3 se mashroot. Owner ki haan par "Architecture Baseline v1 — Locked".
 
 # System Architecture (P0)
 
@@ -168,12 +168,55 @@ Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine j
 
 Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `production` mein `.github/workflows/` jaye ya nahin, owner Release phase mein tay karein.
 
-## Aage: Phase 2 Wazahat Pages (W0)
+## V1 (Phase 1) Ki Tabdeeliyan
 
-`Approved` (owner, 2026-12-17); P0 ka hissa nahin. Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+Scope [PRD](../prd/01-prd.md#v1-support-table-lean); units [phase-01](../roadmap/phase-01-roadmap.md). Upar ka P0 dhancha qaim; sirf yeh badalta hai.
 
-- **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`, `Candidate`). Koi backend, Tunnel, database ya log nahin.
-- **W0:** pages sirf `rules-pack/explanations/` aur `bt-map/` se build hon; invoice ya engine nahin.
+### Profiles Aur Default Version
+
+- `rules-pack/profiles.toml` schema 2 ([02](02-data-model.md#v1-phase-1-ki-tabdeeliyan)): har supported profile-version ki apni entry: `engine_rule_set`, `documents`, `stylesheets` (mutawaqqa naam), `mandatory_from`, wazahat aur BT map ki files.
+- `core` ka profile resolve `today` (UTC date) leta hai: `peppol` = sab se naya supported version jis ki `mandatory_from` <= today (BR-16). `cli` `SystemTime` se UTC date nikalta hai (haath ka civil-date hisaab, nayi crate nahin). Tests core ko fixed dates dete hain; binary mein date badalne ka koi env ya flag nahin.
+
+### Engine Adapter (V1)
+
+- **Rule sets:** Peppol `peppol-bis-billing-ubl` (3.0.22; 3.1.0 S-2 ke baad), XRechnung `xrechnung-ubl` (3.0.2, KoSIT configuration 2026-08-31). Ek run mein har mutawaqqa profile-version ka `Validator` ek dafa load (compare par do).
+- **D5 (document type):** profile ki `documents` list se. Peppol aur XRechnung: `UBL_INVOICE` aur `UBL_CREDIT_NOTE` (BR-17). CII aur baqi `NOT_SUPPORTED` 4.
+- **Scenario wale rule sets (XRechnung):** engine `RuleSet::selects_by_scenario()` par document se scenario chunta hai (CustomizationID). Takmeel (D7) ki mutawaqqa stylesheets ab us scenario ki list hain jo `report.scenario` ne chuna (manifest ke `[[scenario]]` ki `stylesheets`), poore manifest ki nahin. `report.no_scenario` `Some` ho to naya marhala **D6a**: verdict `FAIL`, code `NO_SCENARIO`, exit 1, `checks: []` (BR-15; KoSIT validator aur engine ka `Verdict::Invalid` dono yahi kehte hain). P0 ka "no_scenario par sab `NotRun`" qaida sirf un rule sets par jo scenario se nahin chunte.
+- **Scenario ki severity:** XRechnung ke scenarios kuch rules ka darja badalte hain (maslan Extension scenario mein `BR-CL-*` warning). Finding ka darja hamesha engine ki report se; wazahat sirf rule ID se (darje se nahin), P0 jaisa.
+- **Peppol 3.1.0:** engine 0.4.0 load nahin karta. Raasta S-2: (a) upstream release aaye to `einvoice-validator` ka naya exact version (alag commit, owner ki haan, conformance dobara); (b) owner ka fork `[patch.crates-io]` se, sirf `format-integer()` ki decimal pictures; (c) `[[unsupported]]` mein rehta hai. Tab tak `peppol@3.1.0` R3 exit 4, aur compare mein `UNSUPPORTED`.
+
+### Compare Pipeline
+
+`--compare` par R6 do rule sets load karta hai (pehla `--profile`, doosra compare). Har document ke bytes memory mein ek dafa parhe jate hain (D1–D5 ek dafa), phir dono validators par D6–D8 alag alag; disk par copy nahin. Dono reports par masking aur wazahat (har ek apne version ki files se). Diff rule ID par: `new_fatal` (doosre mein fatal, pehle mein nahin), `resolved_fatal` (ulta), `warning_to_fatal`, `fatal_to_warning`; har list ID ke hisaab se sorted aur bina duplicate. Exit BR-14. Contract [04](04-api-contracts.md#v1-phase-1-ki-tabdeeliyan), JSON [02](02-data-model.md#v1-phase-1-ki-tabdeeliyan), text [05](05-ui-design-system.md#v1-compare-report-pg-03).
+
+### Testing (V1)
+
+- **Rule ki satah, har supported cell:** Peppol 3.0.22 ke official unit tests ab Invoice aur Credit Note dono (sirf 4 Order cases chhore, wajah ke saath); Peppol 3.1.0 tag `3.1.0` (commit `35f81df`) ke official unit tests (S-2 ke baad); XRechnung 3.0.2: KoSIT testsuite 2026-08-31 aur XRechnung Schematron 2.6.0 ke unit tests, reference KoSIT validator (Java, sirf CI, ADR-002/003) ke verdict aur rule IDs se. Har cell par P0 jaise "Job fail jab" qaiday.
+- **Engine ke paimane ki report:** har cell (profile, document type) ki ek report `Docs/reports/codex-p1-engine-<profile>-<version>-<date>.md`: test ki tareekh, engine version, rules hash, ginti (kul, chale, chhore, ghalat pass, ghalat reject, ghalat darja). Ghalat PASS 0 na ho to cell `UNSUPPORTED` rehta hai aur unit ruk kar owner.
+- **Poori file:** farzi samples har profile aur document type ke (`examples/invoices/<profile>/`), compare ke samples (3.0.22 PASS jo 3.1.0 mein FAIL ho, warning se fatal wala rule samet).
+
+### CI (V1)
+
+| Job | Unit | Kya |
+| --- | --- | --- |
+| `checks` | P0 | Wahi |
+| `fetch-smoke` | P1-01 | Har supported profile-version ka fetch, phir network ke baghair load |
+| `conformance` | P1-02, P1-05 | Matrix: Peppol 3.0.22 (Invoice + Credit Note), Peppol 3.1.0 (S-2 ke baad) |
+| `conformance-xrechnung` | P1-03 | KoSIT testsuite aur unit tests, KoSIT validator reference (Java sirf yahan), pinned URLs aur SHA-256 |
+| `privacy` | P0, P1-06 | Wahi, aur compare ke saath |
+| `coverage` | P1-04 | Har profile-version: har wazahat ID usi stylesheet mein `fatal`, BT binding; aur ginti `explained/total fatal` print |
+| `samples` | P1-08 | `examples/invoices/` ke har sample ka nateeja, CI misaal ke commands |
+| `binaries` | P1-07 | Sirf tag par: `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`; har runner par smoke (`--version`, `rules fetch peppol`, ek sample); `SHA256SUMS`; sirf workflow artifacts, GitHub Release nahin (Phase 3) |
+| `web` | P2-01 | `web/` ka build aur W0 ki jaanchein ([phase-02](../roadmap/phase-02-roadmap.md)) |
+
+## Phase 2 Wazahat Pages (W0)
+
+`Approved` (owner, 2026-12-17); build [ADR-008](../decisions/ADR-008-phase-1-2-build-demand-gate-ke-baghair.md) ke mutabiq Phase 1 ke saath. Units [phase-02](../roadmap/phase-02-roadmap.md); tahqeeq [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+
+- **Dhancha:** `web/` mein Astro static site (S-3), build ka nateeja `web/dist/`, Cloudflare Pages ke liye tayyar (`invoicespan.ahmedzia.cc`, `Candidate`; deploy owner ki alag haan). Koi backend, Tunnel, database, log, analytics ya cookie nahin.
+- **Data:** `scripts/w0_export.py` (Python standard library `tomllib`) `rules-pack/profiles.toml`, `explanations/` aur `bt-map/` se `web/src/data/rules.json` banata hai (generated, commit nahin; build se pehle). Pages sirf isi JSON se; invoice, engine, OpenPeppol ya CEN ki koi file ya matn nahin.
+- **Pages:** `/` (home), `/install/`, `/rules/<profile>/<version>/` (index), `/rules/<profile>/<version>/<ID>/` (har wazahat wali ID). JavaScript ki zaroorat nahin (Astro ka default zero-JS).
+- **Headers:** `web/public/_headers`: `Content-Security-Policy: default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`.
 
 ## Aage: Phase 4 Browser Checker (W1, Deferred)
 

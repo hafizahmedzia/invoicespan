@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-06/15 ke baad). Exact versions ka akela owner root `versions.lock.json` hai; yeh file sirf qaida aur wajah.
+Document Status: Ready for owner lock (V1 rows neeche, Claude 2026-12-17; S-2 aur S-3 se mashroot). P0 hissa: Draft (2026-12-14; gap-finder P0G-06/15 ke baad). Exact versions ka akela owner root `versions.lock.json` hai; yeh file sirf qaida aur wajah.
 
 # Version Lock Matrix
 
@@ -27,3 +27,15 @@ Document Status: Draft (P0, 2026-12-14; gap-finder P0G-06/15 ke baad). Exact ver
 | CI: `cargo-deny` | Latest stable | License aur advisories | `Candidate` |
 | CI: gitleaks | Latest stable | Secrets scan | `Approved` (Console) |
 | GitHub Actions | Full commit SHA par pinned | Console Engineering Rules | `Approved` (Console) |
+
+## Matrix (V1, Phase 1 aur 2)
+
+| Cheez | Version | Kyun | Label |
+| --- | --- | --- | --- |
+| `einvoice-validator` | `=0.4.0` jab tak S-2 ka faisla; badalna alag commit aur owner ki haan | 3.1.0 ka raasta | `Agreed` (D-02); badlao S-2 |
+| Peppol BIS Billing 3.1.0 | Tag `3.1.0`, commit `35f81df` (OpenPeppol), CEN 1.3.17; lazmi 2027-02-22 | V1 compare aur naya lazmi version | `Approved` (scope); engine S-2 |
+| XRechnung | 3.0.2, KoSIT configuration 2026-08-31, Schematron 2.6.0 (engine ke pins); 3.0.x kam az kam 2027-07-31 tak | German pehle users | `Proposed (S-1)` |
+| KoSIT validator (sirf CI reference) | Latest stable, pinned URL aur SHA-256 (P1-03 mein Codex) | XRechnung ka reference | `Candidate` (ADR-002/003 ke tehat CI mein Java) |
+| Node | Latest LTS (P2-01 mein Codex), `web/.nvmrc` | Astro build | `Proposed (S-3)` |
+| `astro` (npm) | Latest stable, `web/package-lock.json` commit | W0 static site | `Proposed (S-3)`; koi aur npm package nahin |
+| Nayi Rust crate | Koi nahin | Compare, profiles, date ka hisaab haath se | — |

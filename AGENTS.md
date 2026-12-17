@@ -29,7 +29,7 @@ Database aur mobile layer nahin.
 ## Read First
 
 - Yeh file → `Docs/repo-map/handoff.md` → `Docs/README.md` → `Docs/repo-map/00-repo-overview.md` → `Docs/repo-map/01-source-of-truth.md` → `Docs/repo-map/status.md` → mutalliq PRD/architecture owner → nearest layer `AGENTS.md` → jin files par kaam hai.
-- **Layer Rules:** `core/AGENTS.md`, `cli/AGENTS.md`, `rules-pack/AGENTS.md`, `web/AGENTS.md` (abhi khaali; `server/AGENTS.md` bhi khaali, koi layer nahin).
+- **Layer Rules:** `core/AGENTS.md`, `cli/AGENTS.md`, `rules-pack/AGENTS.md`, `web/AGENTS.md` (W0; `server/AGENTS.md` khaali, koi layer nahin).
 - Har task par sab kuch parhna zaroori nahin; sirf woh jo task ko chahiye.
 
 ## Stack

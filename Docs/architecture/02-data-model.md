@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
+Document Status: Ready for owner lock (Architecture Baseline v1; Claude, 2026-12-17; V1 hissa neeche, S-1 se mashroot). P0 hissa (schema v0) bana hua: gap-finder P0G-03/05/08, P0R-01/03/05/07, P0S-01/04, aur 2026-12-15 ka wazahat contract.
 
 # Data Model (P0)
 
@@ -245,6 +245,78 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 
 - JSON aur text mein field ka naam `bt` hi rahega (schema v0); `BG-n` bhi isi list mein aata hai.
 - Text report mein BT ki jagah list comma se juri: `BT-112,BT-109,BT-110`; khaali list par khaali ([05](05-ui-design-system.md)).
+
+## V1 (Phase 1) Ki Tabdeeliyan
+
+`Proposed (S-1)`, Claude 2026-12-17. Upar ka v0 contract P0 ka record hai; V1 ka code isi hisse par.
+
+### profiles.toml (schema 2)
+
+```toml
+schema = 2
+
+[[profile]]
+id = "peppol"
+version = "3.0.22"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+engine_rule_set = "peppol-bis-billing-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+stylesheets = ["CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"]
+mandatory_from = "2026-12-14"
+explanations = "explanations/peppol-3.0.22.toml"
+bt_map = "bt-map/peppol-3.0.22.toml"
+
+[[profile]]
+id = "xrechnung"
+version = "3.0.2"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+engine_rule_set = "xrechnung-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+stylesheets = ["EN16931-UBL", "XRechnung-UBL"]
+mandatory_from = "2024-02-01"
+explanations = "explanations/xrechnung-3.0.2.toml"
+bt_map = "bt-map/xrechnung-3.0.2.toml"
+
+[[unsupported]]          # S-2 ke hal tak; phir upar jaisi [[profile]] entry (mandatory_from = "2027-02-22")
+id = "peppol"
+version = "3.1.0"
+reason = "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
+
+[[unsupported]]
+id = "en16931"
+version = "*"
+reason = "not in this version"
+```
+
+- `default = true` hat gaya; default version `mandatory_from` se (BR-16). `mandatory_from` ki tareekh Codex official source se lagaye aur report mein source likhe (XRechnung 3.0.x ki tareekh: KoSIT/xeinkauf; yahan `2024-02-01` sirf misaal, `Andaza`).
+- `stylesheets`: mutawaqqa naam; wazahat file ki `stylesheet` inhi mein se ho (load fail warna). `core` ka test: yeh list engine ke manifest (aur scenario) ki stylesheets se bilkul mile, aur `engine_rule_set` ka version = `version`.
+- Ek profile id ke kai versions; `id@version` har jagah unique.
+
+### JSON report schema v1
+
+`schema_version: "1"`. v0 ke sab fields aur maane wahi; sirf yeh jorhe (sab hamesha maujood, `null` jahan likha). Golden files P1-01 mein v1 par.
+
+| Field | Qeemat |
+| --- | --- |
+| `profile.default_used` | `true` jab user ne `@version` nahin diya aur date se chuna; warna `false` |
+| `profile.notice` | `null`, ya hamara template jab default lazmi version unsupported tha aur pichla chuna gaya (BR-16) |
+| `compare_profile` | `null`; `--compare` par `{ id, version, rules, status }`, `status`: `LOADED` ya `UNSUPPORTED` (rules `null`) |
+| `documents[].scenario` | XRechnung: engine ka chuna scenario ka naam; baqi aur `NO_SCENARIO` par `null` |
+| `documents[].compare` | `null`; `--compare` par `{ verdict, checks, findings, error, new_fatal, resolved_fatal, warning_to_fatal, fatal_to_warning }`. Pehle chaar fields document jaise (findings masked, wazahat compare version ki file se); chaaron lists rule IDs, sorted, bina duplicate. Document D1–D5 par ruka ho to `compare` mein wahi verdict aur error, lists khaali |
+| `summary.compare` | `null`; `--compare` par `{ pass, fail, incomplete, unsupported, input_error, new_fatal, documents_with_new_fatal }` |
+| `summary.exit_code` | BR-14: `--fail-on-next` na ho to sirf asal verdicts se |
+
+- **Naye codes:** document `NO_SCENARIO` (verdict `FAIL`, BR-15). Compare ke argument masle `BAD_ARGUMENT` (alag id, wahi version, ya koi agla version nahin).
+- **`rules list` v1:** har row mein `default` (`true`/`false`, aaj ki date se) aur `mandatory_from` jorhe.
+- **Text:** [05](05-ui-design-system.md#v1-compare-report-pg-03).
+
+### Wazahat aur BT map (V1)
+
+- File har supported profile-version ki: `explanations/<id>-<version>.toml` aur `bt-map/<id>-<version>.toml`, upar wala contract bilkul wahi, sirf `stylesheet` ab us profile ki `stylesheets` list se (XRechnung: `EN16931-UBL` ya `XRechnung-UBL`).
+- **Coverage (V1):** har profile-version ke liye `coverage` job official source se: Peppol (pinned archive ke `rules/sch/*.sch`), XRechnung (KoSIT configuration zip ki XSL aur XRechnung Schematron 2.6.0 source). Har ID usi stylesheet mein `fatal` (scenario ke baghair default flag), har BT binding ya message se (XRechnung mein CEN ki syntax binding EN 16931 UBL ki). Ginti print: `<id>@<version>: explained X of Y fatal IDs`. Phase 1 ka Done: har supported profile par X = Y (P1-09 audit).
+- Ek ID ka matn profiles mein alag ho sakta hai (rule ka matn version mein badla ho); jahan rule wahi hai, Claude ek jaisa matn rakhe.
 
 ## Memory Ki Types (core)
 

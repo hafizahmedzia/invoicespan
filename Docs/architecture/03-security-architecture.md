@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
+Document Status: Ready for owner lock (V1 hissa neeche; Claude 2026-12-17). P0 hissa: Draft (P0, 2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
 
 # Security Architecture (P0)
 
@@ -86,3 +86,11 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 - **License record (P0-01, Codex):** report mein har crate ka license (`cargo deny list`), aur har bahar se aane wali file (Peppol archive GitHub se, ISO skeleton Maven Central se, CEN): source, version, license, aur istemal (user ki machine par download, repo/binary mein nahin). Yeh qanooni clearance nahin; OpenPeppol ka huqooq ka sawal owner ka (pilot se pehle).
 - Har GitHub Action full SHA par; `permissions: contents: read`; secrets ki zaroorat nahin.
 - gitleaks CI mein aur har push se pehle.
+
+## V1 (Phase 1) Aur W0
+
+- **Network ke hosts (sirf `rules fetch`):** engine ke pins: Peppol archive GitHub (`github.com`/`codeload.github.com`), ISO skeleton Maven Central, XRechnung configuration `projekte.kosit.org`. `check` aur compare kabhi network nahin.
+- **Compare:** dono versions ki reports par wahi masking; document ke bytes memory mein ek dafa, disk par nahin. Privacy test (Test 6) compare ke saath bhi.
+- **Binaries (P1-07):** CI mein bante hain, `SHA256SUMS` ke saath, sirf workflow artifacts. Koi signing key ya secret Phase 1 mein nahin; signing/attestation aur publish Phase 3 mein owner ki haan se. Binary mein koi bahar ka rules pack nahin (ADR-003).
+- **W0 site (Phase 2):** sirf static HTML/CSS, koi JavaScript, form, cookie, analytics ya bahar ki request nahin; CSP [01](01-system-architecture.md#phase-2-wazahat-pages-w0) mein. Pages par sirf hamara Apache-2.0 matn; OpenPeppol, CEN ya KoSIT ka matn ya file nahin (P2 ki jaanch, Test W-3). Deploy owner ki alag haan se.
+- **CI mein Java:** sirf `conformance-xrechnung` mein reference ke liye (KoSIT validator, pinned URL aur SHA-256); user ko kabhi nahin (ADR-003).

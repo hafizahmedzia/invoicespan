@@ -1,4 +1,4 @@
-Document Status: Draft (P0 ki had tak, 2026-12-14).
+Document Status: Ready for owner lock (V1 flows, Claude 2026-12-17; S-1 se mashroot). P0 flows bane hue.
 
 # User Flows
 
@@ -11,9 +11,11 @@ Har flow product design ke safar (`J`) se. Commands ka contract: [04-api-contrac
 | UF-03 | J3 CI | `ispan check samples/ --profile peppol --format json` → JSON stdout par, exit code se build pass/fail. Report ko file mein redirect kar ke artifact rakhna CI chalane wali team ka alag step hai; [misaal](../../examples/github-actions.yml) sirf stdout aur exit deti hai | Haan | PG-02 |
 | UF-04 | J1 Folder | `ispan check invoices/ --profile peppol` → har file ka verdict, `#n` se (naam ki tarteeb; masked mode mein naam nahin, BR-13 `Approved`) → aakhir mein ginti aur sab se bura code | Haan | PG-01 |
 | UF-05 | J1 stdin | `cat invoice.xml \| ispan check - --profile peppol` → wahi report, file ka naam `<stdin>` | Haan | PG-01 |
-| UF-06 | J2 Naya version | `--compare` | Nahin (V1) | PG-03 |
-| UF-07 | J5, J7 Support | `--support-report` | Nahin (V1) | PG-04 |
-| UF-08 | J6 Update, wapsi | `rules update`, `rules use` | Nahin (V1) | PG-05 |
+| UF-06 | J2 Naya version | `ispan check invoices/ --profile peppol@3.0.22 --compare peppol@3.1.0` → har document ke do verdict, naye/khatam fatal, warning se fatal → exit sirf 3.0.22 se (`--fail-on-next` se dono) | Nahin (V1, Phase 1) | PG-03 |
+| UF-07 | J5, J7 Support | `--support-report` | Nahin (lean V1 mein bhi nahin, S-1) | PG-04 |
+| UF-08 | J6 Update, wapsi | `rules update`, `rules use` | Nahin (lean V1 mein bhi nahin, S-1) | PG-05 |
+| UF-10 | J1 XRechnung | `ispan rules fetch xrechnung` (KoSIT se) → `ispan check rechnung.xml --profile xrechnung` → findings `BR-DE-*` samet; CustomizationID XRechnung ka na ho to `NO_SCENARIO` FAIL | Nahin (V1, Phase 1) | PG-01, PG-02 |
+| UF-11 | W0 wazahat page | Developer validator ki rule ID search kare → `invoicespan.ahmedzia.cc/rules/<profile>/<version>/<ID>` (deploy owner ki haan ke baad) → field, wajah, fix ka ishara → CLI install guide | Nahin (Phase 2) | PG-07, PG-08 |
 | UF-09 | J8 Naya rules version | Maintainer metadata update → CI official tests → release | Hissa (P0 mein 3.0.22 pin) | — |
 
 P0-02 mein UF-01 aur UF-03–05 ke saath UF-02 mein masked finding aur rule ID milti hain. BT, wazahat aur fix ki baari P0-04 aur P0-04a mein hai. [Jaanch ka record](../reports/codex-p0-build-2026-12-15.md#p0-02--0018--15-december-2026).

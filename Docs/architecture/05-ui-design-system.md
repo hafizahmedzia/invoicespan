@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 aur P0S-01 ke baad).
+Document Status: Ready for owner lock (V1 compare output neeche; Claude 2026-12-17, S-1 se mashroot). P0 hissa bana hua (2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 aur P0S-01 ke baad).
 
 # Output Design (CLI)
 
@@ -32,3 +32,26 @@ Exit code 4
 - **Chaurai:** lines wrap nahin; indent 2 aur 9 spaces.
 - **stdout aur stderr:** report stdout par; run_error par stdout khaali aur stderr par do lines: `error: rules for peppol 3.0.22 not found` aur `hint: run "ispan rules fetch peppol"`. `rules fetch` ki progress stderr par.
 - **Masking:** [03](03-security-architecture.md#masking).
+
+## V1: Compare Report (PG-03)
+
+```text
+#1  PASS  (0 fatal, 2 warnings)
+  WARN   DE-R-T02  BT-…  /Invoice/…
+         …
+  next peppol 3.1.0: FAIL  (1 fatal)  new fatal: DE-R-T02 · warning to fatal: DE-R-T02
+  FATAL  DE-R-T02  …
+         …
+#2  PASS
+  next peppol 3.1.0: PASS
+
+2 entries: 2 pass, 0 fail, 0 incomplete, 0 unsupported, 0 input errors. 0 of 0 findings explained.
+Next peppol 3.1.0: 1 pass, 1 fail. 1 document has new fatal findings.
+Profile peppol 3.0.22 · compare peppol 3.1.0 · rules archive sha256 … · einvoice-validator 0.4.0 · values and file names masked
+Exit code 0 (from peppol 3.0.22; use --fail-on-next to fail on 3.1.0)
+```
+
+- Har entry: pehle asal report P0 jaisi, phir `next <id> <version>:` line (verdict, ginti, aur sirf ghair-khaali lists), phir doosre version ki findings usi shakal mein. Doosra version unsupported: `next peppol 3.1.0: UNSUPPORTED  engine cannot load … (NOT_SUPPORTED)`.
+- Aakhri lines mein ek line compare ki ginti; exit line batati hai ke code kis version se aaya. `--fail-on-next` par `(from both versions)`.
+- XRechnung: entry ki pehli line ke baad `  scenario: EN16931 XRechnung (UBL Invoice)`; `NO_SCENARIO` par `#n  FAIL  no XRechnung 3.0 scenario matches this document (NO_SCENARIO)`.
+- Default version unsupported tha (BR-16): profile line ke baad `notice: …` line, stderr par nahin (report ka hissa).

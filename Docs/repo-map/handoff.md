@@ -2,15 +2,17 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
-Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
+Aakhri update 2026-12-17, Claude (branch `claude/project-thread-f0byeu`, version merge par). Owner ne Phase 1 aur 2 ka build demand ke jawab ke baghair manzoor kiya ([ADR-008](../decisions/ADR-008-phase-1-2-build-demand-gate-ke-baghair.md)). PRD aur architecture ke V1 hisse, [phase-01](../roadmap/phase-01-roadmap.md) aur [phase-02](../roadmap/phase-02-roadmap.md) roadmaps aur Codex ki ek [goal-mode brief](../briefs/codex-p1-p2-2026-12-17.md) tayyar; sab "Ready for owner lock". Owner ke sawal: S-1 lean V1 scope, S-2 Peppol 3.1.0 ka engine raasta, S-3 `astro` dependency ([PRD section 6](../prd/01-prd.md#6-sawal-phase-1-ke-lock-se-pehle-owner)). Codex abhi kuch nahin chala raha. Agla: owner ke jawab aur lock, merge (`0.0.30`), phir Codex brief (`0.0.31` se).
 
 Phases ab [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md) ke mutabiq hain (0 P0, 1 CLI V1, 2 W0, 3 Release, 4 W1 Deferred, 5 Hosted API Deferred).
 
-W0 `Approved` hai. Is daur mein web ke pages nahin banaye. [Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
+Phase 1 aur 2 ka build `Approved` (ADR-008); docs owner lock ke intezar mein. W0 ke pages abhi nahin bane. [Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
 
 README aur GitHub Actions ki misaal dono `0.0.27` install karte hain. Dono tags par README ki 5/5 commands alag saaf containers mein jaanchi gayin. `0.0.27` chuna kyunke rules ghayab hon to JSON mein bhi fetch ki command milti hai.
 
 ## Pichla record
+
+Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
 Aakhri update 2026-12-17, Codex. [P0-06 · 0.0.25](../reports/codex-p0-build-2026-12-17.md). 0.0.24 ki paanch jobs pass. Audit mein 0 Blocker, 5 hal aur P0X-06–17 Claude ke liye. [5406a33 ki CI](https://github.com/hafizahmedzia/invoicespan/actions/runs/50079523988) pehli koshish mein 5/5 pass. Tests 1–8 aur Break-It ki 17/17 rows local aur CI par jaanchi gayin. Phase 0 ka technical prototype mukammal hai. License, demand aur #57 Pending. Bahari pilot ruka hai.
 
