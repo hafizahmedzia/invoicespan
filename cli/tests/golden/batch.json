@@ -108,14 +108,14 @@
       "input": 3,
       "kind": "FILE",
       "path": null,
-      "document_type": "UBL_CREDIT_NOTE",
+      "document_type": "CII",
       "scenario": null,
       "verdict": "UNSUPPORTED",
       "checks": [],
       "findings": [],
       "error": {
         "code": "NOT_SUPPORTED",
-        "message": "UBL Credit Note is not supported in this version"
+        "message": "CII is not supported in this version"
       },
       "compare": null
     }

@@ -11,6 +11,7 @@ BIN = Path("target/debug/ispan").resolve()
 READY = Path(os.environ["ISPAN_RULES_DIR"]).resolve()
 GOLD = Path("cli/tests/golden")
 GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
+CREDIT = Path("core/tests/fixtures/credit-note.xml").read_bytes()
 PROFILE = ["--profile", "peppol@3.0.22"]
 JSON = ["--format", "json"]
 SENTINEL = "XX00TEST_PRIVATE"
@@ -107,6 +108,27 @@ def explanations():
         totals["explanation"] += 1
 
 
+def credit_notes():
+    """The same rules, in the element names of a credit note."""
+    amount = b"12.00</cbc:PayableAmount>"
+    line = b'<cbc:LineExtensionAmount currencyID="EUR">10.00</cbc:LineExtensionAmount>\n    <cac:Item>'
+    assert CREDIT.count(amount) == CREDIT.count(line) == 1
+    for name, xml, code, rid in [
+        ("credit-note", CREDIT, 0, None),
+        ("credit-note-fatal", CREDIT.replace(amount, b"13.00</cbc:PayableAmount>"), 1, "BR-CO-16"),
+        (None, CREDIT.replace(line, line.replace(b"10.00", b"11.00")), 1, "PEPPOL-EN16931-R120"),
+        (None, CREDIT.replace(line, line.replace(b"10.00", b"11.00")), 1, "BR-CO-10"),
+        (None, CREDIT.replace(b"<CreditNote ", b"<CreditNote bad='XX00TESTBAD' "), 1, None),
+    ]:
+        doc = check(["-", *PROFILE], code, data=xml, gold=name)[0]
+        assert doc["document_type"] == "UBL_CREDIT_NOTE" and all(c["status"] == "RAN" for c in doc["checks"])
+        if rid:
+            finding, = (f for f in doc["findings"] if f["rule_id"] == rid)
+            assert finding["bt"] and finding["severity"] == "FATAL"
+            assert ("credit note" in finding["explanation"]["fix"]) == (rid != "BR-CO-16")
+        totals["credit-note"] += 1
+
+
 def suite(root):
     missing = root / "none"
     hidden = root / (SENTINEL + ".xml")
@@ -149,7 +171,6 @@ def suite(root):
     for profile,code in [("xyz",2),("xrechnung@3.0.2",4)]:
         run(["rules","fetch",profile],code,missing)
         totals["fetch-profile"]+=1
-    credit = b'<CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"/>'
     cii = b'<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>'
     warning = GOOD.replace(b"<cbc:CustomizationID>",b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
     fatal = GOOD.replace(b"12.00</cbc:PayableAmount>",b"13.00</cbc:PayableAmount>")
@@ -171,6 +192,7 @@ def suite(root):
         totals["whole"]+=1
 
     explanations()
+    credit_notes()
 
     def depth(n):
         return (b'<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">'
@@ -184,7 +206,7 @@ def suite(root):
         (b'<!DOCTYPE a [<!ENTITY x SYSTEM "file:///nonexistent">]><a>&x;</a>',2,"DOCTYPE_NOT_ALLOWED"),
         (b'<!DOCTYPE a [<!ENTITY x "XX">]><a>&x;</a>',2,"DOCTYPE_NOT_ALLOWED"),
         (depth(256),1,None),(depth(257),2,"TOO_DEEP"),(depth(300),2,"TOO_DEEP"),
-        (credit,4,"NOT_SUPPORTED"),(cii,4,"NOT_SUPPORTED"),(b'<Invoice xmlns="wrong"/>',4,"NOT_SUPPORTED"),
+        (cii,4,"NOT_SUPPORTED"),(b'<Invoice xmlns="wrong"/>',4,"NOT_SUPPORTED"),
         (b"<Other/>",4,"NOT_SUPPORTED"),(limit,0,None),(limit+b" ",2,"TOO_LARGE"),
         (b"\xff<!DOCTYPE a>",2,"UNSUPPORTED_ENCODING"),(b"<!DOCTYPE a><",2,"DOCTYPE_NOT_ALLOWED"),
     ]:
@@ -207,7 +229,7 @@ def suite(root):
     hidden.write_bytes(GOOD)
     folder=root/"folder"
     folder.mkdir()
-    (folder/"Z.Xml").write_bytes(credit)
+    (folder/"Z.Xml").write_bytes(cii)
     (folder/"a.xml").write_bytes(b"<")
     (folder/"skip.txt").write_bytes(GOOD)
     (folder/"loop.xml").symlink_to(folder)
@@ -237,7 +259,7 @@ def suite(root):
         totals["batch"]+=1
     # Exercise the complete document priority chain with the same inputs in reverse.
     batch = []
-    for idx, data in enumerate([GOOD, fatal, b"<", partial, credit]):
+    for idx, data in enumerate([GOOD, fatal, b"<", partial, cii]):
         path = root / f"mixed-{idx}.xml"
         path.write_bytes(data)
         batch.append(path)

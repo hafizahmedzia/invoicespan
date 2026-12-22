@@ -9,7 +9,8 @@ use std::{
 struct Totals {
     cases: usize,
     ran: usize,
-    credit: usize,
+    invoices: usize,
+    credit_notes: usize,
     order: usize,
     expected: usize,
     met: usize,
@@ -21,7 +22,8 @@ struct Totals {
 impl Totals {
     fn green(&self) -> bool {
         self.ran > 0
-            && self.cases == self.ran + self.order + self.credit
+            && self.cases == self.ran + self.order
+            && self.ran == self.invoices + self.credit_notes
             && self.expected >= self.ran
             && self.met == self.expected
             && self.false_pass + self.false_reject + self.wrong_severity + self.incomplete == 0
@@ -93,7 +95,7 @@ fn files(root: &Path) -> Vec<PathBuf> {
 }
 #[test]
 #[ignore = "requires the pinned official tests and verified rules; mandatory in conformance CI"]
-fn official_invoice_cases() {
+fn official_cases() {
     let dir = PathBuf::from(std::env::var_os("ISPAN_CONFORMANCE_DIR").unwrap());
     let cache = PathBuf::from(std::env::var_os("ISPAN_RULES_DIR").unwrap());
     let rules = load_rules(
@@ -117,17 +119,13 @@ fn official_invoice_cases() {
             let invoice = children.next().unwrap();
             assert!(children.next().is_none());
             match invoice.tag_name().name() {
-                "CreditNote" => {
-                    totals.credit += 1;
-                    totals.cases += 1;
-                    continue;
-                }
                 "Order" => {
                     totals.order += 1;
                     totals.cases += 1;
                     continue;
                 }
-                "Invoice" => {}
+                "Invoice" => totals.invoices += 1,
+                "CreditNote" => totals.credit_notes += 1,
                 _ => panic!("unknown document type"),
             }
             let expected: Vec<_> = assertion
@@ -173,8 +171,13 @@ fn official_invoice_cases() {
     eprintln!("{totals:?} missing_stylesheet_rejected={removed} wrong_severity_rejected={changed}");
     assert!(totals.green() && removed && changed);
     assert_eq!(
-        (totals.ran, totals.credit, totals.order, totals.expected),
-        (581, 93, 4, 590)
+        (
+            totals.invoices,
+            totals.credit_notes,
+            totals.order,
+            totals.expected
+        ),
+        (581, 93, 4, 683)
     );
 }
 #[test]
@@ -182,6 +185,7 @@ fn rejects_empty_and_partial_results() {
     assert!(!Totals::default().green());
     let mut t = Totals {
         ran: 1,
+        invoices: 1,
         cases: 1,
         expected: 1,
         met: 1,
