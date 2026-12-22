@@ -147,6 +147,7 @@ R2–R6 ka `message` hamara template; us mein user ka raasta ya cache folder ka 
 
 - `status`: `READY`, `MISSING`, `INVALID`, `UNSUPPORTED`. `READY` par `rules` bilkul `check` ke `profile.rules` jaisa (poori lists); baqi par `null`.
 - `reason`: `READY` par `null`; `MISSING` par hamesha `"not fetched; run: ispan rules fetch <id>"`; `INVALID` par hamara template `"rules cache is damaged; run: ispan rules fetch <id>"` (engine ka matn nahin); `UNSUPPORTED` par profiles.toml ki wajah.
+- `rules use` ki file kharab ho: rows phir bhi aati hain, sab `"selected": false`, aur `run_error` `RULES_SELECTION`, exit 5.
 - Cache folder tay na ho sake (`RuleSetCache::new()` fail): `cache_dir` = `null`, `profiles` = `[]`, `run_error` = `{ "code": "RULES_MISSING", "message": "rules cache folder could not be determined; set ISPAN_RULES_DIR" }`, exit 5.
 - `cache_dir` user ki apni machine ka raasta hai, invoice ka nahin; masking ke bahar.
 
@@ -336,4 +337,4 @@ CII ka rule set usi profile mein doosra `[[profile.rule_set]]` hai: `engine_rule
 `<cache folder>/ispan-selection.toml`: `schema = 1` aur `[selected]` mein `peppol = "3.0.22"`. Invoice ka kuch nahin. Had 65,536 bytes, parhne aur likhne dono par.
 
 - **Likhna:** parhne se rename tak `ispan-selection.lock` par taala, is liye do `rules use` ek saath ek doosre ka chunao nahin mitate. Nayi file usi folder mein, phir rename.
-- **Kharab file:** parhi na jaye, aam file na ho, tooti hui link, had se bari, anjaana profile ya unsupported version ho to `check` ruk jata hai (`RULES_SELECTION`, exit 5). Default version par chupke se kabhi nahin jata.
+- **Kharab file:** parhi na jaye, aam file na ho, tooti hui link, had se bari, ya kisi bhi profile ka anjaana naam ya unsupported version ho to `check` ruk jata hai (`RULES_SELECTION`, exit 5). Default version par chupke se kabhi nahin jata. Agla `rules use` file ko naye sire se likhta hai, aur us ki likhi file hamesha parhi ja sakti hai.

@@ -174,7 +174,7 @@ reviewed = "2026-12-22"
 stylesheet = "EN16931-CII"
 title = "Line net amount (BT-131) is missing"
 why = "Every line must state its amount without VAT."
-fix = "Add ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount to the line, with the quantity times the net price, plus charges and minus allowances of the line."
+fix = "Add ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount to the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line."
 reviewed = "2026-12-22"
 
 [rule."BR-25"]

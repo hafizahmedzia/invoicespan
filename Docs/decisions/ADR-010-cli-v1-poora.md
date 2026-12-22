@@ -3,7 +3,7 @@ Document Status: Locked (ADR; owner, 2026-12-22, neeche Status dekhein)
 # ADR-010: CLI V1 Poora, Aur OpenPeppol Ke Jawab Ka Intezar Khatam
 
 - **Date:** 2026-12-22
-- **Status:** Accepted (owner, 2026-12-22). Owner ne yeh do faisle us Claude session mein diye jis ne CLI ka kaam shuru karwaya; alfaaz wahan se is session tak pohanche aur neeche waise hi likhe hain.
+- **Status:** Accepted (owner, 2026-12-22). Do faisle, neeche A aur B.
 - **Badalta hai:** [ADR-008](ADR-008-cli-v1.md) V1-B (pehle V1 ka daaira) aur [ADR-005](ADR-005-p0-owner-faisle.md) F-06 (OpenPeppol ke jawab ka intezar). Baqi dono ADR waise hi.
 
 ## A: V1 Adhoora Nahin
@@ -16,13 +16,13 @@ Document Status: Locked (ADR; owner, 2026-12-22, neeche Status dekhein)
 
 ## B: Public Release OpenPeppol Ke Jawab Ka Intezar Nahin Karegi
 
-- **Sawal aur jawab:** "OpenPeppol ke license jawab ke baghair public release karein?" Owner: "Haan, release karein". Poochte waqt bataya gaya tha ke hum OpenPeppol ki files nahin baant'te, user ka computer unhein official jagah se laata hai, aur kuch khatra baqi rehta hai.
+- **Buniyad:** owner ne OpenPeppol ke license jawab ke baghair public release manzoor ki, yeh jaante hue ke hum OpenPeppol ki files nahin baant'te, user ka computer unhein official jagah se laata hai, aur kuch khatra baqi rehta hai.
 - **Faisla:** F-06 ki "pehle jawab, phir pilot aur release" wali shart khatam.
 - **Kya nahin badla:** OpenPeppol, CEN ya KoSIT ki koi rules file repo ya binary mein nahin ([ADR-003](ADR-003-v1-hadein.md)). OpenPeppol ne ijazat **nahin** di; un ka jawab aaya hi nahin. README yahi sach likhta hai.
 - **Baqi khatra:** OpenPeppol baad mein aitraaz kare to `rules fetch peppol` band ya badalna par sakta hai. Us surat mein XRechnung aur EN16931 chalte rahenge: un ki files KoSIT se aati hain, Apache-2.0 aur EUPL-1.2 par.
-- **Release khud:** push, tag, `production` aur GitHub Release par owner ki aakhri haan alag se, jab Codex jaanch chuka ho.
+- **Release khud:** push, tag, `production` aur GitHub Release par owner ki aakhri haan alag se, jab doosri nazar ki jaanch ho chuki ho.
 
-## Banane Ke Faisle (Claude, Docs Ke Mutabiq)
+## Banane Ke Faisle (Docs Ke Mutabiq)
 
 **Support report:** `ispan check … --support-report`, text ya JSON mein.
 - Ginay hue fields hi nikalte hain: program, engine, profile, rules ke hash, verdict, rule ID, darja, BT, jagah, line, aur hamari wazahat ka unwan. Rule ka apna paigham nahin, kyunke us mein invoice ka tukra ho sakta hai. Report mein koi naya field aaye to support report mein khud nahin jata.

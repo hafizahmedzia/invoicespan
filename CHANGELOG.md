@@ -2,6 +2,14 @@
 
 There is no public release yet. The versions below are tags on the way to it.
 
+## 0.2.7 (2026-12-22)
+
+- `ispan rules use` always leaves a choice that the next check can read. An unsupported version in that file stops every profile, not only its own, until `rules use` writes the file again.
+- The fix for a missing line amount (`BR-24`, `PEPPOL-EN16931-R179`) now counts the price base quantity.
+- Website: the worked example for `BR-CO-15` has a wrong total that fails in CII too. All eight examples are now tried against the official rules, in UBL and CII.
+- Reports show the names of the official signature elements. Names that are not in the schemas stay `*`.
+- For users of the Rust library: since 0.2.4, `update_rules` takes a third argument, a function that is called before each download.
+
 ## 0.2.6 (2026-12-22)
 
 - Website: clearer colours in light and dark, yellow with clean black and white.

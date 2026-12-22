@@ -1,6 +1,7 @@
 """Every relative link in the documents leads to a file and a heading that exist.
 
-The documents that stay public must not lead into the internal folders of Docs/ either.
+The documents that stay public, in Docs/ and at the root, must not lead into the internal folders
+of Docs/ either. What goes to `production` has no Docs/ at all, so it must not lead there.
 """
 from pathlib import Path
 import re
@@ -8,6 +9,14 @@ import subprocess
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 INTERNAL = ("Docs/briefs", "Docs/reports", "Docs/repo-map")
+# What the production branch holds, without any AGENTS.md: Docs/roadmap/phase-03-release-tayyari.md.
+RELEASED = ("Cargo.", "rust-toolchain.toml", "clippy.toml", "deny.toml", "versions.lock.json", "LICENSE", "README.md",
+            "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md", ".github/ISSUE_TEMPLATE", "core/", "cli/", "rules-pack/",
+            "scripts/", "examples/", "vendor/")
+
+
+def released(name):
+    return name.startswith(RELEASED) and not name.endswith("AGENTS.md")
 
 
 def headings(path):
@@ -46,6 +55,8 @@ def main():
                 problems.append(f"{name}: {link} has no such heading")
             elif inside.startswith(INTERNAL) and name.startswith("Docs/") and not name.startswith(INTERNAL):
                 problems.append(f"{name}: {link} leads into an internal folder")
+            elif released(name) and not released(inside + "/" * target.is_dir()):
+                problems.append(f"{name}: {link} is not in the production branch")
     if problems:
         raise SystemExit("\n".join(problems))
     print(f"{links} links checked")

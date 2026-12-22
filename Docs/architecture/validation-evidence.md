@@ -32,7 +32,7 @@ Date 2026-12-22, `einvoice-validator` 0.4.0, Rust 1.100.1, Linux arm64 container
 | KoSIT se muqabla, XRechnung | 2,216 | `scripts/v1_xrechnung.py` |
 | KoSIT se muqabla, EN16931 | 3,356; in mein CEN ke 1,140 unit tests, 1,142 tawaqqo | wahi |
 | Har fatal rule ki wazahat | 2,333 | `scripts/p0_coverage.py` |
-| Fix ke qadam chala kar | 20 | `scripts/v1_fixes.py` |
+| Fix ke qadam chala kar, aur site ki aath misaalein (UBL aur CII) | 23 + 16 | `scripts/v1_fixes.py` |
 | Privacy: disk, terminal, panic, support report | – | `scripts/p0_privacy.py`, `scripts/v1_support.py` |
 
 Files aur un ke SHA-256 `versions.lock.json` ke `test_sources` mein; Peppol ke commits usi ke `peppol` mein. Poori commands [ci.yml](../../.github/workflows/ci.yml) mein.
@@ -43,6 +43,8 @@ Files aur un ke SHA-256 `versions.lock.json` ke `test_sources` mein; Peppol ke c
 - **Adhoori jaanch:** kuch bigri hui files par rule beech mein ruk jata hai, Saxon mein bhi. Jawab `INCOMPLETE` (exit 3) hai, `PASS` kabhi nahin. CII mein yeh zyada hota hai, kyunke us ka schema bohot se elements dohrane deta hai.
 - **KoSIT se farq:** jahan file schema par hi radd hoti hai wahan rules ki poori list nahin milayi jati, sirf nateeja. CEN ke 1,140 unit tests aise tukre hain, poori invoices nahin.
 - **28 wazahatein un rules ki hain jo kabhi fail nahin hote:** `BR-CO-05` se `BR-CO-08` (chhe packs) aur CII ke `BR-AF-09`, `BR-AG-09`. Publisher ne in ki shart hamesha sach rakhi hai. Un par `active = false` likha hai aur site unhein mashwara kehti hai; jaanch ki ginti mein inhein asar wala mat gino.
-- **Wazahat ka matn** machine se itna hi jaancha jata hai: rule maujood, field aur element sahi, "bilkul ek" wale rules mein dohrana bhi zikr, aur 20 rules par fix chala kar. Baqi matn insaan ya doosre reviewer ne parha hai.
+- **Wazahat ka matn** machine se itna hi jaancha jata hai: rule maujood, field aur element sahi, "bilkul ek" wale rules mein dohrana bhi zikr, aur 23 namoonon par fix chala kar. Baqi matn insaan ya doosre reviewer ne parha hai.
 - **Nahin jaancha:** asal customer invoices (public repo, jaan boojh kar), ZUGFeRD aur Factur-X PDF, memory ka kharch.
+- **`BR-CO-15` CII mein narm hai:** official shart us file ko bhi guzar deti hai jis mein VAT ke sath total bilkul VAT ke baghair wale total ke barabar ho. `ispan` aur KoSIT dono us par `PASS` dete hain.
+- **Bohat zyada ghaltiyan:** aam bari invoice ka waqt lines ke hisaab se barhta hai (4,000 lines, 0.6 second). Ek hi qism ki hazaron ghaltiyan hon to engine har ghalti ki jagah alag ginta hai: 1,000 lines par 0.4, 4,000 lines (8,000 ghaltiyan) par 4.7 second, `--compare` par dugna. Report chhapne ka waqt is mein na hone ke barabar hai (2026-12-22, release build).
 - **License:** OpenPeppol, CEN aur KoSIT ke rules is repo ya binary mein nahin. OpenPeppol se ijazat maangi, jawab `Pending`.

@@ -5,6 +5,9 @@ python3 scripts/v1_fixes.py, with ISPAN_RULES_DIR holding every pack and target/
 Each case breaks a good invoice, so that its rule fails, and then takes the steps of the fix. The
 rule must be gone and no other fatal rule may be new. The case names our fix word for word: who
 changes that text has to look at the steps again.
+
+The worked examples of the website (rules-pack/examples.json) get the same treatment, in UBL and in
+CII: an invoice with these amounts passes, and with the wrong one that very rule fails.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -107,6 +110,25 @@ def category_o(i):
     i.cut("ram:CategoryTradeTax/ram:RateApplicablePercent")
 
 
+def ten_for_ten(quantity, amount, price, base):
+    """Ten pieces, at a price of 10.00 for ten: the line is worth 10.00, not 100.00."""
+    def damage(i):
+        i.set(quantity, "10")
+        i.put(price, base)
+        i.cut(amount)
+    return damage
+
+
+UBL_TEN = ten_for_ten("cbc:CreditedQuantity", "cac:CreditNoteLine/cbc:LineExtensionAmount", "cac:Price/cbc:PriceAmount",
+                      '<cbc:BaseQuantity unitCode="C62">10</cbc:BaseQuantity>')
+CII_TEN = ten_for_ten("ram:BilledQuantity", "ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount",
+                      "ram:NetPriceProductTradePrice/ram:ChargeAmount", '<ram:BasisQuantity unitCode="C62">10</ram:BasisQuantity>')
+
+
+def line_amount(i):
+    i.put("cbc:CreditedQuantity", f'<cbc:LineExtensionAmount currencyID="EUR">{10 * 10 / 10:.2f}</cbc:LineExtensionAmount>')
+
+
 # (profile, invoice, rule, our fix, how to break the invoice, the steps of the fix)
 CASES = [
     (P, UBL_IN, "PEPPOL-EN16931-R210", "Give exactly one cac:Party with the details of the buyer in cac:AccountingCustomerParty.",
@@ -157,6 +179,12 @@ CASES = [
      lambda i: i.cut("ram:TaxCurrencyCode")),
     (E, CII_IN, "BR-CO-15", "Set ram:GrandTotalAmount to ram:TaxBasisTotalAmount plus the ram:TaxTotalAmount in the invoice currency, rounded to two decimals.",
      lambda i: i.set("ram:GrandTotalAmount", "12.90"), lambda i: i.set("ram:GrandTotalAmount", "11.90")),
+    (P, "credit-note.xml", "PEPPOL-EN16931-R179", "Give exactly one cbc:LineExtensionAmount in the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line.",
+     UBL_TEN, line_amount),
+    (OLD, "credit-note.xml", "BR-24", "Add cbc:LineExtensionAmount to the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line.",
+     UBL_TEN, line_amount),
+    (E, CII_IN, "BR-24", "Add ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount to the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line.",
+     CII_TEN, lambda i: i.put("ram:SpecifiedTradeSettlementLineMonetarySummation", f"<ram:LineTotalAmount>{10 * 10 / 10:.2f}</ram:LineTotalAmount>", inside=True)),
     (E, UBL_IN, "BR-CO-10", "Set cac:LegalMonetaryTotal/cbc:LineExtensionAmount to the sum of all cac:InvoiceLine/cbc:LineExtensionAmount values (cac:CreditNoteLine in a credit note).",
      lambda i: i.set("cac:LegalMonetaryTotal/cbc:LineExtensionAmount", "9.00"),
      lambda i: i.set("cac:LegalMonetaryTotal/cbc:LineExtensionAmount", "10.00")),
@@ -193,9 +221,112 @@ def run(folder, number, case):
     return f"{profile} {rule}: fixed"
 
 
+# What the invoice of each example holds: lines with their VAT rate, allowances, charges, paid before.
+EXAMPLES = {
+    "BR-CO-10": ([(600, 19), (450, 19)], [], [], 0),
+    "BR-CO-11": ([(1000, 19)], [60, 40], [], 0),
+    "BR-CO-12": ([(1000, 19)], [], [30, 20], 0),
+    "BR-CO-13": ([(1050, 19)], [100], [50], 0),
+    "BR-CO-14": ([(900, 19), (100, 7)], [], [], 0),
+    "BR-CO-15": ([(1000, 19)], [], [], 0),
+    "BR-CO-16": ([(1000, 19)], [], [], 200),
+    "BR-CO-17": ([(1000, 19)], [], [], 0),
+}
+
+
+def example_invoice(syntax, lines, allowances, charges, paid):
+    """One of our invoices with other lines and totals that fit together."""
+    ubl = syntax == "UBL"
+    text = (INVOICES / (UBL_IN if ubl else CII_IN)).read_text()
+
+    def money(name, amount):
+        return f'<{name} currencyID="EUR">{amount:.2f}</{name}>' if ubl or "TaxTotal" in name else f"<{name}>{amount:.2f}</{name}>"
+
+    def between(start, end, new):
+        nonlocal text
+        a, b = text.index(start), text.rindex(end) + len(end)
+        text = text[:a] + new + text[b:]
+
+    def vat(rate):
+        return f"<cbc:ID>S</cbc:ID><cbc:Percent>{rate}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>"
+
+    basis = {}
+    for amount, rate in [*lines, *((-a, 19) for a in allowances), *((c, 19) for c in charges)]:
+        basis[rate] = basis.get(rate, 0) + amount
+    net = sum(basis.values())
+    tax = sum(b * r / 100 for r, b in basis.items())
+    lines_sum, less, more = sum(a for a, _ in lines), sum(allowances), sum(charges)
+    extras = [("false", a) for a in allowances] + [("true", c) for c in charges]
+    if ubl:
+        a = text.index("  <cac:InvoiceLine>")
+        line = text[a:text.index("</Invoice>")]
+        between("  <cac:InvoiceLine>", "</cac:InvoiceLine>", "".join(
+            line.replace("<cbc:ID>1<", f"<cbc:ID>{n}<").replace(">10.00<", f">{amount:.2f}<").replace("<cbc:Percent>20<", f"<cbc:Percent>{rate}<")
+            for n, (amount, rate) in enumerate(lines, 1)))
+        between("<cac:TaxTotal>", "</cac:LegalMonetaryTotal>", "".join(
+            f"<cac:AllowanceCharge><cbc:ChargeIndicator>{kind}</cbc:ChargeIndicator><cbc:AllowanceChargeReason>Example</cbc:AllowanceChargeReason>"
+            f"{money('cbc:Amount', amount)}<cac:TaxCategory>{vat(19)}</cac:TaxCategory></cac:AllowanceCharge>" for kind, amount in extras)
+            + "<cac:TaxTotal>" + money("cbc:TaxAmount", tax) + "".join(
+                f"<cac:TaxSubtotal>{money('cbc:TaxableAmount', b)}{money('cbc:TaxAmount', b * r / 100)}<cac:TaxCategory>{vat(r)}</cac:TaxCategory></cac:TaxSubtotal>"
+                for r, b in basis.items())
+            + "</cac:TaxTotal><cac:LegalMonetaryTotal>" + "".join(money("cbc:" + n, a) for n, a in (
+                ("LineExtensionAmount", lines_sum), ("TaxExclusiveAmount", net), ("TaxInclusiveAmount", net + tax), ("AllowanceTotalAmount", less),
+                ("ChargeTotalAmount", more), ("PrepaidAmount", paid), ("PayableAmount", net + tax - paid)))
+            + "</cac:LegalMonetaryTotal>")
+    else:
+        start, end = "<ram:IncludedSupplyChainTradeLineItem>", "</ram:IncludedSupplyChainTradeLineItem>"
+        line = text[text.index(start):text.index(end) + len(end)]
+        between(start, end, "".join(
+            line.replace("<ram:LineID>1<", f"<ram:LineID>{n}<").replace(">10.00<", f">{amount:.2f}<").replace(">19<", f">{rate}<")
+            for n, (amount, rate) in enumerate(lines, 1)))
+        a = text.index("<ram:ApplicableTradeTax>", text.index("<ram:ApplicableHeaderTradeSettlement>"))
+        header = text[a:]
+        text = text[:a] + "".join(
+            f"<ram:ApplicableTradeTax>{money('ram:CalculatedAmount', b * r / 100)}<ram:TypeCode>VAT</ram:TypeCode>{money('ram:BasisAmount', b)}"
+            f"<ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>{r}</ram:RateApplicablePercent></ram:ApplicableTradeTax>"
+            for r, b in basis.items()) + "".join(
+            allowance(kind, "S", "<ram:RateApplicablePercent>19</ram:RateApplicablePercent>").replace(">0.00<", f">{amount:.2f}<") for kind, amount in extras
+            ) + header[header.index("<ram:SpecifiedTradePaymentTerms>"):]
+        between(f"<{TOTALS}>", f"</{TOTALS}>", f"<{TOTALS}>" + "".join(money("ram:" + n, a) for n, a in (
+            ("LineTotalAmount", lines_sum), ("ChargeTotalAmount", more), ("AllowanceTotalAmount", less), ("TaxBasisTotalAmount", net),
+            ("TaxTotalAmount", tax), ("GrandTotalAmount", net + tax), ("TotalPrepaidAmount", paid), ("DuePayableAmount", net + tax - paid))) + f"</{TOTALS}>")
+    invoice = Invoice(UBL_IN)
+    invoice.root = ET.fromstring(text.encode())
+    return invoice
+
+
+def run_example(folder, rule, syntax):
+    example = SITE[rule]
+    right = sum(-r["cents"] if r.get("sign") == "-" else r["cents"] for r in example["rows"])
+    right = right * example.get("rate", {"percent": 100})["percent"] / 100
+    place = example["places"][syntax]
+    path = f"{place['parent']}/{place['element']}"
+    invoice = example_invoice(syntax, *EXAMPLES[rule])
+    name = f"{rule}-{syntax}"
+    found = {n.text for n in invoice.all(path)}
+    assert found == {f"{right / 100:.2f}"}, f"{name}: the page says {right / 100:.2f}, the invoice has {found}"
+    good = fatal(invoice, E, folder, name + "-good.xml")
+    assert not good, f"{name}: the right amounts fail {sorted(good)}"
+    wrong = f"{example['wrong'] / 100:.2f}"
+    invoice.set(path, wrong)
+    broken = fatal(invoice, E, folder, name + "-wrong.xml")
+    assert rule in broken, f"{name}: {wrong} does not fail the rule, only {sorted(broken)}"
+    if rule == "BR-CO-15":
+        # Somebody who makes this mistake asks for the wrong total too. Nothing else shows it then.
+        invoice.set("cbc:PayableAmount" if syntax == "UBL" else "ram:DuePayableAmount", wrong)
+        broken = fatal(invoice, E, folder, name + "-due.xml")
+        assert broken.keys() == {rule}, f"{name}: with the same amount due {sorted(broken)}"
+    return f"example {rule} in {syntax}: wrong fails, right passes"
+
+
+SITE = json.loads(Path("rules-pack/examples.json").read_text())
+
+
 if __name__ == "__main__":
+    assert SITE.keys() == EXAMPLES.keys(), "an example of the website has no invoice here"
     with tempfile.TemporaryDirectory() as temp, ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
         jobs = [pool.submit(run, Path(temp), n, case) for n, case in enumerate(CASES)]
+        jobs += [pool.submit(run_example, Path(temp), rule, syntax) for rule in EXAMPLES for syntax in ("UBL", "CII")]
         failed = 0
         for job in jobs:
             try:
@@ -203,5 +334,5 @@ if __name__ == "__main__":
             except AssertionError as problem:
                 failed += 1
                 print("FAILED", problem)
-    print(f"{len(CASES) - failed} of {len(CASES)} fixes hold")
+    print(f"{len(jobs) - failed} of {len(jobs)} hold: {len(CASES)} fixes, {len(jobs) - len(CASES)} examples")
     raise SystemExit(bool(failed))

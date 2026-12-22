@@ -32,7 +32,7 @@ Asal: [product design](00-product-design.md) section 7 aur [ADR-003](../decision
 | BR-17 | `INFO` darja (XRechnung `information`, ya KoSIT ne jise maloomat ka darja diya) dikhaya jata hai, verdict par asar nahin. Darja reference jaisa; anjaana flag hamesha fatal. |
 | BR-18 | `--compare`: exit code sirf base version ke verdict se. `--fail-on-next` ho to dono mein se bura. Doosra version adhoora ho to saaf dikhe, "koi farq nahin" kabhi na lage. |
 | BR-19 | `rules update` nakam ho to jo pack `ready` tha woh waisa hi chalta rahe. `check` ab bhi kabhi network nahin chhoota. |
-| BR-20 | `rules use` ki file kharab ho ya us ka version supported na ho to run ruk jata hai (exit 5); chupke se doosra version nahin. |
+| BR-20 | `rules use` ki file kharab ho ya us mein kisi bhi profile ka version supported na ho to run ruk jata hai (exit 5); chupke se doosra version nahin. |
 | BR-21 | `--profile en16931` sirf CEN ke rules chalata hai, BT-24 mein kuch bhi likha ho, aur darje CEN ke apne. "EN16931 PASS" ka matlab "XRechnung PASS" ya "Peppol PASS" nahin; report hamesha profile ka naam likhti hai ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)). |
 | BR-22 | `--support-report` mein sirf ginay hue fields: rule ka paigham, file ka naam aur invoice ki koi value nahin. |
 | BR-23 | File UBL hai ya CII, yeh us ka root element batata hai; user ko nahin batana parta. Wazahat aur BT usi format ke, ek format ka element doosre par kabhi nahin (coverage ki jaanch). |

@@ -32,6 +32,10 @@ fn prefix(namespace: &str) -> Option<&'static str> {
         "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" => "cac:",
         "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" => "cbc:",
         "urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2" => "ext:",
+        "urn:oasis:names:specification:ubl:schema:xsd:CommonSignatureComponents-2" => "sig:",
+        "urn:oasis:names:specification:ubl:schema:xsd:SignatureAggregateComponents-2" => "sac:",
+        "urn:oasis:names:specification:ubl:schema:xsd:SignatureBasicComponents-2" => "sbc:",
+        "http://www.w3.org/2000/09/xmldsig#" => "ds:",
         "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" => "rsm:",
         "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" => {
             "ram:"
@@ -208,6 +212,40 @@ mod tests {
             "qdt:DateTimeString",
         ] {
             assert_eq!(known(name), name);
+        }
+    }
+
+    #[test]
+    fn the_official_signature_names_are_shown() {
+        for (namespace, name, expected) in [
+            (
+                format!("{UBL}CommonSignatureComponents-2"),
+                "UBLDocumentSignatures",
+                "sig:UBLDocumentSignatures",
+            ),
+            (
+                format!("{UBL}SignatureAggregateComponents-2"),
+                "SignatureInformation",
+                "sac:SignatureInformation",
+            ),
+            (
+                format!("{UBL}SignatureBasicComponents-2"),
+                "ReferencedSignatureID",
+                "sbc:ReferencedSignatureID",
+            ),
+            (
+                "http://www.w3.org/2000/09/xmldsig#".to_owned(),
+                "SignatureValue",
+                "ds:SignatureValue",
+            ),
+        ] {
+            let path = |name| format!("/Q{{{UBL}Invoice-2}}Invoice[1]/Q{{{namespace}}}{name}[1]");
+            let short = |name| short(&path(name)).unwrap();
+            assert_eq!(short(name), format!("/Invoice/{expected}[1]"));
+            assert_eq!(known(&element(&format!("{{{namespace}}}{name}"))), expected);
+            // A name somebody made up stays hidden there too.
+            assert_eq!(short("ReviewCanary"), "/Invoice/*[1]");
+            assert!(!masked(path("ReviewCanary")).contains("Canary"));
         }
     }
 

@@ -21,11 +21,11 @@ Sirf kaghaz par. Push, merge, tag, `production` aur GitHub Release mein se kuch 
 
 ## Production Mein Kya Jayega
 
-`production` abhi khaali hai (sirf pehla commit). 261 files (`0.2.4` par gini; release par dobara). 2026-12-22 ko `0.1.0` ki files ka alag folder bana kar container mein build, 42 tests, clippy aur `cargo install` chalaye: sab pass, aur README ka koi link nahin toota.
+`production` abhi khaali hai (sirf pehla commit). 262 files (`0.2.7` par gini; release par dobara). 2026-12-22 ko `0.1.0` ki files ka alag folder bana kar container mein build, 42 tests, clippy aur `cargo install` chalaye: sab pass, aur README ka koi link nahin toota.
 
 | Kya | Files | Kyun |
 | --- | --- | --- |
-| `core/`, `cli/`, `rules-pack/` | 134 | Program, us ke tests aur wazahatein |
+| `core/`, `cli/`, `rules-pack/` | 135 | Program, us ke tests aur wazahatein |
 | `vendor/` | 67 | Engine ki patch wali copy; is ke baghair build nahin hota |
 | `examples/` | 25 | 24 farzi invoices aur CI ki misaal; README inhein istemal karta hai |
 | `scripts/` | 21 | Jaanch ke scripts, taa-ke koi bhi hamare dawe khud chala kar dekh sake |
@@ -114,7 +114,7 @@ Har "Owner" wala qadam alag haan hai. Koi qadam fail ho to wahin rukna.
     Ek hi binary se archive har dafa byte-byte wahi banta hai (`v1_package.py` khud do dafa bana kar milata hai). Binary khud har build par wahi banegi, iska daawa nahin: is liye jaanche hue archives hi rakhne hain, dobara banane nahin.
 
 12. **Owner:** `0.3.0` ka commit, tag, push. CI hari hone tak intezar.
-13. `gh release create 0.3.0 --draft --verify-tag`, phir usi tag ke build ke archives us mein. Draft sirf owner ko nazar aata hai.
+13. `gh release create 0.3.0 --draft --verify-tag`, phir usi tag ke build ke archives us mein. Draft un sab ko nazar aata hai jinhein repo mein push ki ijazat hai; aam logon ko nahin.
 14. Draft se paanchon archives utaar kar SHA-256 milana aur `scripts/v1_binary.py` se jaanchna.
 15. **Owner:** `production` branch ka commit (upar ka tareeqa, files ki list manzoor-shuda list se milti ho) aur push.
 16. **Owner khud:** GitHub par "Publish release". Yahi production deploy hai; agent yeh nahin karta.
@@ -159,7 +159,7 @@ Level: `Source checked`, 2026-12-22, CLI ki branch par (ab `development`). Relea
 | Secrets | Pass | `gitleaks`, har commit se pehle; push se pehle poori history par |
 | Dependency audit | Pass | `cargo deny check` (advisories, licenses, sources) |
 | Ports, admin, HTTPS, login, rate limit | Not applicable | Server, database ya login nahin |
-| CI ke paas zaroorat se zyada access nahin | Pass | `contents: read`, koi secret nahin. Qadam 11 sirf ek job ko `contents: write` dega |
+| CI ke paas zaroorat se zyada access nahin | Pass | `contents: read`, koi secret nahin. Raasta A yahi rakhta hai; sirf raasta B ek job ko `contents: write` dega |
 | Database, backup, migration | Not applicable | Kuch save nahin hota; rules ka cache dobara ban jata hai |
 | Production mein test data nahin | Pass | Sirf farzi misaalein, README mein likhi hui |
 | Critical rules ke tests | Pass | Official cases aur KoSIT validator se muqabla, ghalat PASS 0, ghalat reject 0 ([report](../architecture/validation-evidence.md)) |

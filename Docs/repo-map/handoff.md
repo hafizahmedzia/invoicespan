@@ -2,6 +2,14 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-22 · Claude, `0.2.7`, Codex ki dobara jaanch ka hal** — Codex (`0.2.6` par, repo se bahar): 28 band, 3 adhoore, 8 naye. Ab N01 se N08, R20 aur R27 theek; R05 owner ke faisle par ([phase-03](../roadmap/phase-03-release-tayyari.md#owner-se-chahiye) faisla 7).
+- **N01 (Blocker):** `rules use` ki file mein har profile ka version jaancha jata hai (`core/src/selection.rs`), is liye kharab value agli file mein nahin jati. `rules list` kharab file par bhi rows dikhata hai.
+- **N02:** `BR-CO-15` ki ghalat raqam ab 1,010.00. Misaalein `rules-pack/examples.json` mein; `scripts/v1_fixes.py` aathon ko UBL aur CII ki poori invoice mein official rules se jaanchta hai. **N03:** line amount ke 7 jumlon mein base quantity.
+- **N04 se N08, R20:** signature ke official naam; `web.yml` ka trigger; `check_docs.py` production ki files ke links bhi dekhta hai; font sizes tokens mein; draft aur `contents: write` ka bayan; public docs ki safai.
+- **R27:** naapa: chhapna muft hai, waqt engine ka hai aur ghaltiyon ki ginti ke square se barhta hai. Vendor ka code nahin badla; had [validation-evidence](../architecture/validation-evidence.md#hudood) mein.
+- **Jaancha (OrbStack):** Rust ke tests, Peppol 683/683 aur 762/762, KoSIT muqabla, coverage, samples 48, contracts 143, privacy 123, support, rules 53, fixes 23 aur misaalein 16; web unit 73, bani files 10, audit 0, Chromium 47/47. Nayi jaanchein purani ghalti par fail hoti dekhi gayin. **Nahin chala yahan:** Firefox ke tests aur `cargo deny` (koi dependency nahin badli); CI push par chalayegi.
+- **Agla:** owner ne push manzoor kiya; CI ke baad release ke faisle.
+
 **2026-12-22 · Claude, `0.2.6`, Marigold ke rang** — Owner ne teen combinations mein se **Rang 1** (peela aur saaf kaala) chuna, light aur dark ([ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-marigold-ke-rang)). Sirf `design.tokens.json` ke rang badle. **Jaancha:** types, unit 73, bani hui files 10, npm audit 0; axe har qism ke 9 pages par, light aur dark, 1200 aur 360 px, 0 kharabi. **Nahin chala yahan:** poore Chromium tests (47) aur Rust ki dobara jaanch, network sust hone se; GitHub CI push par chalayegi. `0.2.5` ke saare GitHub checks aur paanchon builds pass, Apple Silicon bhi. Owner ne push manzoor kiya.
 
 **2026-12-22 · Claude, `0.2.5`, website ka naya design** — Owner ne chaar namoonon mein se **Marigold** chuna; ab saare 740 pages par, light aur dark ([ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-design-marigold)). Rang aur font `design.tokens.json` mein. Naya: `BR-CO-10` se `BR-CO-17` par farzi raqam ki misaal (`web/src/lib/examples.ts`). Rules ka matn aur Rust ka code nahin badla.

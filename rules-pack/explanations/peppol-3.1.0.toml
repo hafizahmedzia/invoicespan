@@ -323,7 +323,7 @@ reviewed = "2026-12-22"
 stylesheet = "CEN-EN16931-UBL"
 title = "Line net amount (BT-131) is missing"
 why = "Every line must state its amount without VAT."
-fix = "Add cbc:LineExtensionAmount to the line, with the quantity times the net price, plus charges and minus allowances of the line."
+fix = "Add cbc:LineExtensionAmount to the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line."
 reviewed = "2026-12-22"
 
 [rule."BR-25"]
@@ -3624,7 +3624,7 @@ reviewed = "2026-12-22"
 stylesheet = "PEPPOL-EN16931-UBL"
 title = "Line net amount (BT-131) is missing or repeated"
 why = "Every line must state its amount without VAT."
-fix = "Give exactly one cbc:LineExtensionAmount in the line, with the quantity times the net price, plus charges and minus allowances of the line."
+fix = "Give exactly one cbc:LineExtensionAmount in the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R181"]

@@ -137,7 +137,7 @@ V1 mein login ya accounts nahin; roles istemal ke tareeqe hain.
 | R1 Developer | German ERP/billing developer | Apni machine par invoice check, error samajhna, export theek karna | `Pakka` (owner) |
 | R2 CI | Developer ki pipeline | Har build par sample invoices check; fail par build rokna | `Andaza` |
 | R3 Support | Vendor ki support team | Developer ki redacted report parh kar customer ko wajah batana | `Andaza` |
-| R4 Maintainer | InvoiceSpan ki team (Codex code, Claude wazahat, owner release) | Naya rules version jaanchna, wazahat likhna, release | `Andaza` |
+| R4 Maintainer | InvoiceSpan ke maintainers | Naya rules version jaanchna, wazahat likhna, release | `Andaza` |
 
 ## 6. Safar
 
@@ -223,7 +223,7 @@ CLI ke "screens": (1) `check` ki text report, (2) JSON report, (3) version compa
 - Har supported profile ke har **fatal** rule ki apni English wazahat: field (BT), wajah, fix ka ishara.
 - Warnings aur baqi rules: asal rule text, official link aur "wazahat abhi nahin"; banaya hua fix kabhi nahin.
 - Report mein ginti: kitni findings ki apni wazahat thi.
-- Zimmedar: wazahat ka matn Claude likhe, Codex rules pack mein jore, har naye rules version par dono (J8).
+- Zimmedar: maintainers; har naye rules version par wazahat ka matn aur rules pack dono (J8).
 
 ## 11. Mafrooze Aur Risks
 
@@ -286,4 +286,4 @@ Sab 2026-12-14 ko dekhe gaye.
 - [phive-rules](https://github.com/phax/phive-rules), [KoSIT validator](https://github.com/itplr-kosit/validator)
 - [einvoice-validator 0.4.0 on crates.io](https://crates.io/crates/einvoice-validator)
 - [Engine test](../architecture/validation-evidence.md)
-- Codex, Gemini aur Claude ki research reports, Codex ki engine report aur gap-finder report (2026-12-14), repo se bahar; un ke baqi sources wahin.
+- Research, engine aur gap-finder ki reports (2026-12-14) repo se bahar hain; un ke tasdeeq shuda nateeje isi file mein.

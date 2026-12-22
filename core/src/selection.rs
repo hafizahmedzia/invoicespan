@@ -50,7 +50,10 @@ fn load(path: &Path) -> Result<Option<BTreeMap<String, String>>, ()> {
     }
     let selected = invoicespan_rules::selection(&text).map_err(|_| ())?;
     let known = catalogue().map_err(|_| ())?.profile;
-    let all = selected.keys().all(|id| known.iter().any(|p| p.id == *id));
+    // Every choice, not only the one this run needs: `write` copies all of them, so a value
+    // that is let in here would be in the next file too.
+    let listed = |id: &str, v: &str| known.iter().any(|p| p.id == id && p.version == v);
+    let all = selected.iter().all(|(id, version)| listed(id, version));
     all.then_some(Some(selected)).ok_or(())
 }
 
@@ -215,8 +218,9 @@ mod tests {
             // A mistake in the argument is reported first.
             assert_eq!(resolve("other", dir), Err("BAD_ARGUMENT"));
         }
+        // A bad choice for one profile stops the others too: the file is damaged.
         fs::write(&file, "schema = 1\n[selected]\npeppol = \"3.0.21\"\n").unwrap();
-        assert_eq!(resolve("xrechnung", dir), Ok(("3.0.2".into(), "DATE")));
+        assert_eq!(resolve("xrechnung", dir), Err("RULES_SELECTION"));
         fs::write(&file, [0xff, 0xfe]).unwrap();
         assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"));
         assert!(use_rules("peppol", DAY, Some(dir)).unwrap().repaired);
@@ -227,6 +231,28 @@ mod tests {
         let e = use_rules("peppol@3.1.0", DAY, Some(dir)).unwrap_err();
         assert_eq!((e.code, e.exit()), ("RULES_SELECTION", 5));
         assert_eq!(files(dir), [LOCK, FILE]);
+    }
+
+    #[test]
+    fn whatever_was_in_the_file_a_choice_that_worked_can_be_read_again() {
+        let temp = tempfile::tempdir().unwrap();
+        let (dir, file) = (temp.path(), temp.path().join(FILE));
+        for value in [
+            "9.9".to_owned(),
+            // The file is within the limit; written out again it would be longer.
+            "x".repeat(MAX as usize - 47),
+            // Valid TOML that needs escapes.
+            r#"3.0.2\" #"#.to_owned(),
+            r"3.0.2\n".to_owned(),
+        ] {
+            let text = format!("schema=1\n[selected]\nxrechnung=\"{value}\"\n");
+            assert!(text.len() as u64 <= MAX);
+            fs::write(&file, text).unwrap();
+            assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"));
+            assert!(use_rules("peppol@3.1.0", DAY, Some(dir)).unwrap().repaired);
+            assert_eq!(resolve("peppol", dir), Ok(("3.1.0".into(), "RULES_USE")));
+            assert_eq!(resolve("xrechnung", dir), Ok(("3.0.2".into(), "DATE")));
+        }
     }
 
     #[test]
@@ -295,24 +321,25 @@ mod tests {
         let list = list_rules(Some(temp.path()), DAY);
         assert_eq!(list.run_error.unwrap().code, "RULES_SELECTION");
         assert!(!list.profiles.is_empty());
+        assert!(list.profiles.iter().all(|p| !p.selected));
     }
 
     #[test]
     fn readers_never_see_half_a_file() {
         let temp = tempfile::tempdir().unwrap();
-        let choice = |v: &str| BTreeMap::from([("peppol".to_owned(), v.repeat(200))]);
-        write(temp.path(), &choice("3")).unwrap();
+        let choice = |v: &str| BTreeMap::from([("peppol".to_owned(), v.to_owned())]);
+        write(temp.path(), &choice("3.0.22")).unwrap();
         std::thread::scope(|s| {
             s.spawn(|| {
                 for _ in 0..50 {
-                    for v in ["3", "4"] {
+                    for v in ["3.0.22", "3.1.0"] {
                         write(temp.path(), &choice(v)).unwrap();
                     }
                 }
             });
             for _ in 0..500 {
                 let seen = read(Some(temp.path())).unwrap();
-                assert!(seen == choice("3") || seen == choice("4"));
+                assert!(seen == choice("3.0.22") || seen == choice("3.1.0"));
             }
         });
     }

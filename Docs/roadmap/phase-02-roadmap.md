@@ -116,4 +116,4 @@ Mode `phase`, Claude, 2026-12-22. Console ka qaida hai ke banane wala khud jaanc
 
 ## Done (W0-01)
 
-Upar ki acceptance; Console Definition of Done; report `Docs/reports/claude-w0-wazahat-pages-2026-12-22.md`; Codex ki review brief; handoff mein apna hissa. Public deploy is ka hissa nahin.
+Upar ki acceptance; Console Definition of Done; doosri nazar ki jaanch. Public deploy is ka hissa nahin.

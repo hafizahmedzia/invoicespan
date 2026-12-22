@@ -183,7 +183,13 @@ pub fn list_rules(dir: Option<&Path>, today: &str) -> RulesList {
     let mut choice = Choice::on(today);
     match crate::selection::read(dir) {
         Ok(selected) => choice.selected = selected,
-        Err(e) => return list(Err(e), &choice),
+        Err(e) => {
+            // The rows stay: they show what the choice could be. None of them is chosen.
+            let mut result = list(cache(dir), &choice);
+            result.profiles.iter_mut().for_each(|r| r.selected = false);
+            result.run_error = Some(e);
+            return result;
+        }
     }
     list(cache(dir), &choice)
 }
@@ -212,11 +218,6 @@ fn list(cache: Result<RuleSetCache, Problem>, choice: &Choice) -> RulesList {
             version: version.clone(),
         })
         .collect();
-    // The rows stay: they show what the choice could be.
-    let chosen = choice.selected.keys();
-    result.run_error = chosen
-        .filter_map(|id| load_profile(id, choice).err())
-        .next();
     for data in cat.profile.clone() {
         let selected = load_profile(&data.id, choice).is_ok_and(|s| s.version == data.version);
         let p = Profile {

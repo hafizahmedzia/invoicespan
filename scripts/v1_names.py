@@ -22,6 +22,8 @@ PREFIXES = {
     UBL + "Invoice-2": "-", UBL + "CreditNote-2": "-",
     UBL + "CommonAggregateComponents-2": "cac", UBL + "CommonBasicComponents-2": "cbc",
     UBL + "CommonExtensionComponents-2": "ext",
+    UBL + "CommonSignatureComponents-2": "sig", UBL + "SignatureAggregateComponents-2": "sac",
+    UBL + "SignatureBasicComponents-2": "sbc", "http://www.w3.org/2000/09/xmldsig#": "ds",
     CII + "CrossIndustryInvoice:100": "rsm",
     CII + "ReusableAggregateBusinessInformationEntity:100": "ram",
     CII + "UnqualifiedDataType:100": "udt", CII + "QualifiedDataType:100": "qdt",
@@ -36,13 +38,14 @@ def schemas():
 
 
 def names():
-    found = {p: set() for p in ["-", "cac", "cbc", "ext", "rsm", "ram", "udt", "qdt", "@"]}
+    found = {p: set() for p in [*dict.fromkeys(PREFIXES.values()), "@"]}
     for file in schemas():
         root = ET.parse(file).getroot()
         prefix = PREFIXES.get(root.get("targetNamespace"))
         if prefix:
             found[prefix] |= {e.get("name") for e in root.iter(XSD + "element") if e.get("name")}
-        if "xmldsig" not in file.name:
+        # Only what an invoice can hold, not the attributes of other schemas in the folder.
+        if prefix or "xmldsig" not in file.name:
             found["@"] |= {a.get("name") for a in root.iter(XSD + "attribute") if a.get("name")}
     assert all(found.values()), found
     return "".join(f"{prefix} {' '.join(sorted(words))}\n" for prefix, words in found.items())
@@ -54,4 +57,4 @@ if __name__ == "__main__":
         FILE.write_text(expected)
     elif FILE.read_text() != expected:
         raise SystemExit("core/src/names.txt differs from the schemas; run scripts/v1_names.py --write")
-    print(len(expected.split()) - 9, "schema names")
+    print(len(expected.split()) - len(expected.splitlines()), "schema names")

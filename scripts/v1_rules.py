@@ -185,6 +185,15 @@ def use(cache):
         assert listing(cache, 5)["run_error"]["code"] == "RULES_SELECTION"
         run(cache, "rules", "use", "peppol")
         assert check(cache, "--profile", "peppol") == default
+    # Whatever was in the file, also for another profile: after a choice that worked, it can be read.
+    for value in ("9.9", "x" * 65_489, '3.0.2\\" #'):
+        (cache / CHOICE).write_text(f'schema=1\n[selected]\nxrechnung="{value}"\n')
+        assert check(cache, "--profile", "peppol", code=5)[2] == "RULES_SELECTION"
+        assert listing(cache, 5)["run_error"]["code"] == "RULES_SELECTION"
+        run(cache, "rules", "use", "peppol@3.1.0")
+        assert listing(cache)["selection"] == [{"id": "peppol", "version": "3.1.0"}]
+        assert check(cache, "--profile", "peppol") == ("3.1.0", "RULES_USE", None)
+    run(cache, "rules", "use", "peppol")
     for name, code in (("peppol@9.9", 2), ("other", 2), ("", 2), ("zugferd", 4)):
         run(cache, "rules", "use", name, code=code)
     # Two at once: the file is always whole, and one of them wins. Every result is read:
@@ -207,7 +216,7 @@ def use(cache):
         assert (cache / CHOICE).read_bytes() == before
     finally:
         cache.chmod(0o700)
-    return 33
+    return 36
 
 
 if __name__ == "__main__":

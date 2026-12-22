@@ -51,7 +51,10 @@
       "title": "1.3125rem",
       "lead": "clamp(1.125rem, 1rem + 0.5vw, 1.3125rem)",
       "body": "1.0625rem",
-      "label": "0.9375rem"
+      "label": "0.9375rem",
+      "control": "1rem",
+      "small": "0.875rem",
+      "code": "0.92em"
     },
     "weight": {
       "regular": 400,
