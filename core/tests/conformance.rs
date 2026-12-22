@@ -98,6 +98,8 @@ struct Release {
     profile: &'static str,
     dir: &'static str,
     counts: (usize, usize, usize, usize),
+    /// Every fatal rule that is reported must carry an explanation.
+    explained: bool,
 }
 #[test]
 #[ignore = "requires the pinned official tests and verified rules; mandatory in conformance CI"]
@@ -106,6 +108,7 @@ fn official_cases_3_0_22() {
         profile: "peppol@3.0.22",
         dir: "ISPAN_CONFORMANCE_DIR",
         counts: (581, 93, 4, 683),
+        explained: true,
     });
 }
 #[test]
@@ -115,6 +118,7 @@ fn official_cases_3_1_0() {
         profile: "peppol@3.1.0",
         dir: "ISPAN_CONFORMANCE_DIR_3_1_0",
         counts: (617, 94, 4, 762),
+        explained: false,
     });
 }
 fn official_cases(release: &Release) {
@@ -158,6 +162,16 @@ fn official_cases(release: &Release) {
             let input = Input::BufferedStdin(text.as_bytes()[invoice.range()].to_owned());
             let mut report = check(&rules, &[input], &CheckOptions::default());
             let doc = &mut report.documents[0];
+            assert!(
+                !release.explained
+                    || doc
+                        .findings
+                        .iter()
+                        .filter(|f| f.source == "SCHEMATRON" && f.severity == "FATAL")
+                        .all(|f| f.explanation.is_some()),
+                "a fatal rule without explanation in case {}",
+                totals.cases
+            );
             let before = totals.met;
             totals.assess(doc, &expected);
             if totals.met - before != expected.len() {

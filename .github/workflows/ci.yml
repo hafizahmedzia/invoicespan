@@ -222,17 +222,18 @@ jobs:
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/coverage.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
-          pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
-          curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
-          tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/sch/*.sch' '*/structure/syntax/*.xml'
+          python3 scripts/fetch_retry.py target/debug/ispan rules update
+          while read -r version key; do
+            pin="$(jq -er --arg key "$key" '.peppol[$key] | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
+            curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
+            mkdir "$base/peppol-$version"
+            tar -xzf "$base/cases.tar.gz" -C "$base/peppol-$version" --strip-components=1 --wildcards '*/rules/sch/*.sch' '*/structure/syntax/*.xml'
+          done <<< $'3.0.22 commit\n3.1.0 commit_3_1_0'
+          python3 -B scripts/v1_sources.py "$base" xrechnung-config xrechnung-schematron
           python3 -B scripts/p0_coverage.py "$base"
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check each synthetic sample with this build
-        run: |
-          # Reuse the verified cache in the next process.
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.1.0
-          python3 -B scripts/p0_samples.py
+        run: python3 -B scripts/p0_samples.py  # with the verified cache of the step before
       - name: Run the published example on the mixed folder and verify its expected rejection
         shell: bash
         env:

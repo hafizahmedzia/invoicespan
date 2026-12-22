@@ -21,7 +21,7 @@ Document Status: Approved (owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli
 
 Har unit apne tests ke saath, aur har unit par poore Quality Gates aur ab tak ke saare conformance.
 
-**Haalat (2026-12-22):** V1-01 se V1-07 mukammal (`claude/cli-v1`, push nahin, GitHub CI abhi nahin chala). V1-08a, V1-08b, V1-08c, V1-09 aur V1-10 baqi.
+**Haalat (2026-12-22):** V1-01 se V1-08a mukammal (`claude/cli-v1`, push nahin, GitHub CI abhi nahin chala). V1-08b, V1-08c, V1-09 aur V1-10 baqi.
 
 | Unit | Kya | Pura kab |
 | --- | --- | --- |

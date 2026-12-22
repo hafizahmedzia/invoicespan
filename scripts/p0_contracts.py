@@ -15,6 +15,8 @@ GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
 XRECHNUNG = Path("core/tests/fixtures/xrechnung.xml").read_bytes()
 CREDIT = Path("core/tests/fixtures/credit-note.xml").read_bytes()
 PROFILE = ["--profile", "peppol@3.0.22"]
+# Profiles in which every fatal rule has an explanation.
+EXPLAINED = {"peppol@3.0.22"}
 JSON = ["--format", "json"]
 SENTINEL = "XX00TEST_PRIVATE"
 totals = Counter()
@@ -61,6 +63,10 @@ def check(args, code, cache=READY, data=b"", gold=None, run_error=None, release=
     else:
         assert report["run_error"] is None and docs
         assert report["profile"]["rules"]["release"] == release
+        spec = f"{report['profile']['id']}@{report['profile']['version']}"
+        if spec in EXPLAINED:
+            assert all(f["explanation"] for d in docs for f in d["findings"]
+                       if f["severity"] == "FATAL" and f["source"] == "SCHEMATRON"), gold
     snapshot(gold, report)
     return docs
 
@@ -106,7 +112,8 @@ def explanations():
             assert finding["explanation"] is None and b"(no explanation yet)" in text.stdout
         else:
             assert set(finding["explanation"]) == {"title", "why", "fix"}
-            assert f"1 of {len(doc['findings'])} findings explained".encode() in text.stdout
+            count = len(doc["findings"])  # every one is fatal, so every one is explained
+            assert f"{count} of {count} findings explained".encode() in text.stdout
         totals["explanation"] += 1
 
 

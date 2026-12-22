@@ -172,7 +172,7 @@ mod tests {
             assert!(!explanations(&p).entries.is_empty());
         }
         let pack = explanations(&catalogue().unwrap().profile[0]);
-        assert_eq!(pack.entries.len(), 22);
+        assert_eq!(pack.entries.len(), 420);
         assert_eq!(
             pack.get("BR-CO-15").unwrap().1,
             ["BT-112", "BT-109", "BT-110"]
