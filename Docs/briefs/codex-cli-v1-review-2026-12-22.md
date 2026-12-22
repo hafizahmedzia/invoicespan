@@ -5,14 +5,14 @@ Document Status: In Use (2026-12-22)
 - **Kis Ke Liye:** Codex
 - **Likha:** Claude, 2026-12-22
 - **Branch:** `claude/cli-v1`, `development` ke `53883a1` se. Is brief ke waqt push nahin hui; owner ki haan ke baad dekhein. Is se pehle yehi folder: `~/Documents/Claude/invoicespan-cli-v1`.
-- **Manzoori:** owner, 2026-12-22 (chat): is kaam ka code Claude ne likha, Codex merge se pehle jaanchta hai. [ADR-008](../decisions/ADR-008-cli-v1.md) aur dono Baseline v1 `Locked`.
+- **Manzoori:** owner, 2026-12-22 (chat): is kaam ka code Claude ne likha, Codex merge se pehle jaanchta hai. [ADR-008](../decisions/ADR-008-cli-v1.md), [ADR-010](../decisions/ADR-010-cli-v1-poora.md) (support report, EN16931 akela, CII) aur dono Baseline v1 `Locked`.
 - **Report:** [claude-cli-v1-2026-12-22](../reports/claude-cli-v1-2026-12-22.md). Units aur "pura kab": [phase-01 roadmap](../roadmap/phase-01-roadmap.md).
 
 ## Kaam
 
 Sirf jaanch. Code, TOML ya docs khud mat badlo; findings `Docs/reports/codex-cli-v1-review-<tareekh>.md` mein likho (ID, saboot, asar, darja `Blocker` / `Important` / `Minor`). Claude theek karega.
 
-### 1. Sab se pehle yeh paanch sawal
+### 1. Sab se pehle yeh saat sawal
 
 Ghalat `PASS` sab se bura nateeja hai. Har sawal ka jawab code padh kar aur khud chala kar do:
 
@@ -20,19 +20,24 @@ Ghalat `PASS` sab se bura nateeja hai. Har sawal ka jawab code padh kar aur khud
 2. XRechnung ka scenario aur darja KoSIT jaisa hai? Khaas kar `INFO`: kya koi asal fatal rule `INFO` ya warning ban sakta hai? (`policy.rs`, `scripts/v1_xrechnung.py`)
 3. `--compare` mein kya doosre version ki nakami chhup sakti hai, ya exit code ghalat side se aa sakta hai? (`core/src/compare.rs`, `core/src/verdict.rs`)
 4. `rules use` ya `rules update` beech mein ruke, ya file kharab ho, to kya `check` chupke se doosra version chun sakta hai? (`core/src/selection.rs`, `core/src/profile.rs`, `scripts/v1_rules.py`)
-5. Kya naam, pata, IBAN, VAT ID ya file ka naam kisi masked output, error, notice ya cache ki file mein aa sakta hai? (`core/src/mask.rs`, `scripts/p0_privacy.py`)
+5. Kya naam, pata, IBAN, VAT ID ya file ka naam kisi masked output, error, notice ya cache ki file mein aa sakta hai? (`core/src/mask.rs`, `scripts/p0_privacy.py`) CII par khaas: kya koi private value `TradeParty`, account ya card ke dabbe se bahar bhi hoti hai?
+6. Support report mein invoice ki koi value, file ka naam ya anjaana element naam aa sakta hai? (`core/src/support.rs`, `core/src/location.rs`, `scripts/v1_support.py`)
+7. CII file par galti se UBL ke rules, scenario ya wazahat lag sakti hai, ya ulta? Kya `en16931` ka `PASS` kahin XRechnung ya Peppol ka `PASS` lagta hai? (`rules-pack/profiles.toml`, `core/src/engine/einvoice.rs`)
 
 ### 2. Vendor patch
 
 - `python3 scripts/check_vendor.py`: `vendor/` = crates.io ke packages + `vendor/peppol-3.1.0.patch`. Sirf patch parho.
 - Peppol 3.1.0 ke SHA-256 (`versions.lock.json`, patch) hum ne khud liye hain. Official release se khud utaar kar milao.
 
-### 3. Wazahatein (1,315: 420 + 548 + 347)
+### 3. Wazahatein (2,333)
+
+UBL: Peppol 3.0.22 420, 3.1.0 548, XRechnung 348, EN16931 281. CII: XRechnung 401, EN16931 335. EN16931 ki dono files XRechnung wali files ke rules ka hissa hain aur matan bilkul wahi (2026-12-22 ko milaya, farq 0), is liye XRechnung parhna dono parhna hai: 1,717 alag jaanchne wali.
 
 Roadmap ka qaida: har batch ka kam az kam 10%, aur har woh wazahat jis ka fix element batata hai, asal rule se milao. Ek bhi ghalat ho to poora batch wapas.
 
 - Machine ki jaanch: `ISPAN_RULES_DIR=<cache> python3 scripts/p0_coverage.py <BASE>`; `<BASE>` ki tayyari `ci.yml` ke `coverage` job jaisi. Yeh ID, stylesheet, BT, elements ke raaste, Invoice/Credit Note ka farq, aur official matn ki naqal dekhti hai. Matlab nahin dekhti.
 - Asal shart hamare matan ke saath parhne ke liye: usi command ke aage `--show peppol@3.1.0 'PEPPOL-EN16931-R2'` (profile, phir rule IDs ka regex). Output mein official rules ka matn hai: repo, report ya GitHub par mat chhoro.
+- **CII sab se naya aur sab se kam parha gaya hissa hai.** 280 rule IDs UBL jaise hain magar element alag; `BR-51` aur `BR-53` ki shart bhi alag. `--show xrechnung@3.0.2 '^CII-'` dono format saath dikhata hai.
 - Khaas dhyan: `VATEX-*` codes, mulkon wale rules (DK, IT, NL, NO, SE, GR, IS, DE), aur 3.1.0 ke 120 "exactly one" rules (R141–R276).
 - Pakka nahin: `GR-R-001-1`, `-4`, `-6`, `-7` (Greek number ke hisson ke naam). Report ka "Jo pakka nahin" dekho.
 
@@ -42,17 +47,19 @@ Har cheez OrbStack container mein (Console "Test, Build Aur Disk"): Quality Gate
 
 ### 5. Docs
 
-README ke commands jaise likhe hain waise chalte hain? `Docs/architecture` aur asal output ek jaise hain? Is kaam mein `Locked` files mein sirf misaal aur ginti badli: `02-data-model.md` (golden ki ginti), `05-ui-design-system.md` (compare ki misaal ki shakal).
+README ke commands jaise likhe hain waise chalte hain? `Docs/architecture` aur asal output ek jaise hain? `Locked` files mein V1-10 tak sirf misaal aur ginti badli; V1-11 se V1-13 ka daaira ADR-010 ke mutabiq likha gaya. Dekho ke is ke ilawa koi faisla to nahin badla.
 
 ## Merge Par (owner ki haan ke baad)
 
 1. Version aur tag: Phase 1 `0.1.0` se. README aur `examples/github-actions.yml` mein `--tag 0.1.0` likha hai; tag alag ho to dono badlo, warna install command toot jayegi.
-2. Saath wali branch `claude/w0-wazahat-pages` bhi `rules-pack/` ki TOML parhti hai (`schema = 1`, nahin badla). `web/`, `design.tokens.json` aur `ADR-009` us ki hain.
-3. `gitleaks git . --redact`, phir push, phir saare GitHub CI jobs. `conformance`, `xrechnung` aur `coverage` GitHub par pehli dafa chalenge.
-4. `gh workflow run release-build.yml --ref development`: paanch platforms. Windows aur macOS Intel wahin pehli dafa chalenge. Yeh kuch shaya nahin karta; artifact ya release ka step mat jorna.
+2. Saath wali branch `claude/w0-wazahat-pages` bhi `rules-pack/` ki TOML parhti hai (`schema = 1`, nahin badla), magar us ka `RuleId` pattern `BR-DE-23-a` jaise ID nahin maanta: pehle wahan theek karna hai, warna us ka build tootega ([handoff](../repo-map/handoff.md)). `web/`, `design.tokens.json` aur `ADR-009` us ki hain.
+3. `gitleaks git . --redact`, phir push, phir saare GitHub CI jobs. `xrechnung` GitHub par pehli dafa chalega, baqi jobs badal chuki hain. Un ke qadam local container mein pass hain (report).
+4. Tag ke baad README ka install command aur `examples/github-actions.yml` tag se chalao; CI misaal ko checkout se chalati hai.
+5. `gh workflow run release-build.yml --ref development`: paanch platforms. Windows aur macOS Intel wahin pehli dafa chalenge. Yeh kuch shaya nahin karta; artifact ya release ka step mat jorna. Release ka raasta alag kaghaz mein: [release ki tayyari](../roadmap/phase-03-release-tayyari.md); us ki jaanch bhi is brief ka hissa hai (files ki list, licenses, rollback).
 
 ## Mana
 
-- OpenPeppol, CEN ya KoSIT ki koi file repo, binary, report ya artifact mein nahin. Bahari pilot aur public release OpenPeppol ke jawab tak nahin.
+- OpenPeppol, CEN ya KoSIT ki koi file repo, binary, report ya artifact mein nahin.
+- Push, tag, `production` aur GitHub Release owner ki alag haan ke baghair nahin. (Release ab OpenPeppol ke jawab ka intezar nahin karti: ADR-010 B. Jawab nahin aaya; "ijazat mili" kahin mat likhna.)
 - Upstream par PR, issue ya comment, aur kisi team se rabta, owner ki alag haan ke baghair nahin.
 - Tests sirf farzi ya official sample invoices se.

@@ -8,7 +8,7 @@ Document Status: In Use (2026-12-14).
 | PRD (Locked, Product Baseline v1) | [prd/01-prd.md](prd/01-prd.md) se `05` tak |
 | Architecture (Locked, Architecture Baseline v1) | [architecture/](architecture/01-system-architecture.md) `00`–`05` |
 | Faisle (ADR) | [decisions/README.md](decisions/README.md) |
-| Roadmap aur Current Position | [roadmap/master-roadmap.md](roadmap/master-roadmap.md), [phase-00](roadmap/phase-00-roadmap.md), [phase-01](roadmap/phase-01-roadmap.md) |
+| Roadmap aur Current Position | [roadmap/master-roadmap.md](roadmap/master-roadmap.md), [phase-00](roadmap/phase-00-roadmap.md), [phase-01](roadmap/phase-01-roadmap.md), [release ki tayyari](roadmap/phase-03-release-tayyari.md) (`Draft`) |
 | Agents ki briefs | [briefs/](briefs/) |
 | Agents ki reports | [reports/](reports/) |
 | Haalat, handoff, sach ka owner | [repo-map/](repo-map/status.md) |
