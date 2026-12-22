@@ -1,1 +1,58 @@
-{}
+{
+  "format_version": 1,
+  "authority": "Owner approved 2026-12-22 (W0): colour option 4 Textmarker, font option 1 Atkinson Hyperlegible, board layout. This file is the only owner of these values.",
+  "color": {
+    "light": {
+      "background": "#FFFFFF",
+      "surfaceContainer": "#F3F3F1",
+      "onSurface": "#17181A",
+      "onSurfaceVariant": "#55575C",
+      "outline": "#7D8086",
+      "outlineVariant": "#DCDDDF",
+      "primary": "#17181A",
+      "onPrimary": "#FFFFFF",
+      "primaryContainer": "#FFE14D",
+      "onPrimaryContainer": "#17181A"
+    },
+    "dark": {
+      "background": "#141517",
+      "surfaceContainer": "#1F2023",
+      "onSurface": "#F0F0EE",
+      "onSurfaceVariant": "#B5B7BB",
+      "outline": "#82858B",
+      "outlineVariant": "#34363A",
+      "primary": "#FFE14D",
+      "onPrimary": "#17181A",
+      "primaryContainer": "#4A4006",
+      "onPrimaryContainer": "#FFEE9C"
+    }
+  },
+  "typography": {
+    "family": {
+      "sans": "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif",
+      "mono": "'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace"
+    },
+    "size": {
+      "display": "clamp(2.375rem, 1.5rem + 4.4vw, 3.75rem)",
+      "headline": "clamp(1.375rem, 1.2rem + 0.9vw, 1.625rem)",
+      "title": "1.1875rem",
+      "body": "1.0625rem",
+      "label": "0.9375rem"
+    },
+    "weight": { "regular": 400, "medium": 600, "bold": 700 }
+  },
+  "space": {
+    "1": "0.25rem",
+    "2": "0.5rem",
+    "3": "0.75rem",
+    "4": "1rem",
+    "6": "1.5rem",
+    "8": "2rem",
+    "12": "3rem"
+  },
+  "radius": { "box": "6px" },
+  "elevation": {},
+  "layout": { "column": "42rem", "gutter": "1rem", "target": "3rem" },
+  "accessibility": { "text_contrast": 4.5, "ui_contrast": 3 },
+  "platform_mirrors": { "web": "web/src/lib/tokens.ts writes these as CSS variables at build time" }
+}

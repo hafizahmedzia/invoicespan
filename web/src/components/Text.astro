@@ -1,0 +1,12 @@
+---
+import { segments } from "../lib/text.ts";
+
+interface Props {
+  text: string;
+}
+---
+
+{segments(Astro.props.text).map(({ text, code }) =>
+  // Code holds only the characters its pattern allows, so it needs no escaping.
+  code ? <code set:html={text.replaceAll("/", "/<wbr>")} /> : text,
+)}

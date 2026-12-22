@@ -36,6 +36,8 @@ Phases ki yeh tarteeb owner ne 2026-12-17 ko di ([ADR-007](../decisions/ADR-007-
 
 `Approved` (owner, 2026-12-17: "Wazahat pages manzoor"). Wajah, sources aur naap: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
 
+**Haalat (2026-12-22):** W0-01 (site, pages, checks) `claude/w0-wazahat-pages` par ban chuka; Codex ki jaanch aur merge baqi. W0-02 (public deploy) owner ki alag haan par. Tafseel: [phase-02-roadmap](phase-02-roadmap.md).
+
 - **Host:** `invoicespan.ahmedzia.cc` (owner ka khayal, `Candidate`), Cloudflare Pages, muft. Server, Tunnel ya database nahin.
 - **W0 Wazahat pages (2 units):** har wazahat wale rule ID ka ek static page (field, wajah, fix ka ishara), sirf hamara Apache-2.0 matn `rules-pack/explanations/` se; CLI install ki guide ka link. Koi invoice upload nahin, koi engine nahin, koi OpenPeppol file nahin. Kab: P0-06 ke baad, demand ke jawab ke intezar mein bhi. Build manzoor; public deploy (Pages aur subdomain) owner ki alag haan ke baad.
 - **Jawab na aaye:** 2027-01-09 tak (German chhuttiyon ki wajah se) koi jawab na ho to Phase 1 ka bara build nahin; owner ki manzoori se Batch A rabta, W0 aur aasan install se 4 hafte inbound naap; phir faisla (PRD: "sirf wazahat layer").

@@ -1,0 +1,21 @@
+---
+import type { Rule } from "../lib/rules.ts";
+
+interface Props {
+  rules: Rule[];
+}
+---
+
+<ul class="rules">
+  {Astro.props.rules.map(({ id, slug, explanations }) => {
+    const terms = [...new Set(explanations.flatMap((explanation) => explanation.terms))];
+    const text = explanations.map(({ title, why, fix }) => `${title} ${why} ${fix}`).join(" ");
+    return (
+      <li data-id={id} data-terms={terms.join(" ")} data-text={text}>
+        <a href={`/rules/${slug}/`}>{id}</a>
+        <span>{explanations[0].title}</span>
+        <span class="terms">{terms.join(" ")}</span>
+      </li>
+    );
+  })}
+</ul>

@@ -1,0 +1,25 @@
+---
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Page not found | InvoiceSpan" description="This page does not exist.">
+  <h1>There is no page here</h1>
+  <p class="lead">The rule may not have an explanation yet, or the address has a typing mistake.</p>
+  <p>
+    <a class="button" href="/">
+      Search all rules
+    </a>
+  </p>
+</Page>
+
+<script>
+  const name = location.pathname.match(/^\/rules\/([A-Za-z0-9-]+)\/?$/)?.[1];
+  if (name && name !== name.toLowerCase()) {
+    // Reports print rule IDs in capitals; the pages use small letters.
+    location.replace(`/rules/${name.toLowerCase()}/`);
+  } else if (name) {
+    const link = document.querySelector<HTMLAnchorElement>("a.button")!;
+    link.href = `/?q=${encodeURIComponent(name.toUpperCase())}`;
+    link.textContent = `Search for ${name.toUpperCase()}`;
+  }
+</script>

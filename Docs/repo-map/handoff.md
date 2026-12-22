@@ -47,6 +47,15 @@ Doosri local entry
 1. Codex [GitHub](https://github.com/hafizahmedzia/invoicespan/commits/0.0.19/) par `checks`, `fetch-smoke`, `conformance` aur `privacy` ki tasdeeq kare.
 2. Demand test ke pehle round ke jawabon ka intezar hai. Doosre round ke Batch A ki 10 teamon ki shortlist tayyar hai. Sirf manzoor teamon ko ek ek paigham bhejna hai. Batch B us ke baad.
 
+## Phase 2 · W0
+
+Aakhri update 2026-12-22, Claude · branch `claude/w0-wazahat-pages`, version aur tag merge par.
+
+- **Hua:** W0-01. 22 wazahat wale rules ke 22 static pages, search, install guide, 404, checks aur `.github/workflows/web.yml`. Container mein saare checks pass ([report](../reports/claude-w0-wazahat-pages-2026-12-22.md)).
+- **Tay hua (owner, 2026-12-22):** rang Textmarker, font Atkinson Hyperlegible, layout, packages, aur React/Tailwind/shadcn/ESLint ke baghair ([ADR-009](../decisions/ADR-009-web-ka-stack.md)).
+- **Baqi:** [Codex ki jaanch](../briefs/codex-w0-review-2026-12-22.md), phir merge. Us ke baad W0-02: public deploy owner ki alag haan se, aur us se pehle [roadmap](../roadmap/phase-02-roadmap.md#gap-finder) ke G-01 se G-04.
+- **CLI session ke liye:** `rules-pack/` ki TOML ya README ki `ispan` commands badlein to `web/` ke checks bhi chalao.
+
 ## Faisle Baqi
 
 - Web checker ka license Pending hai. W0 ke pages mein sirf apna Apache-2.0 matn istemal hoga.

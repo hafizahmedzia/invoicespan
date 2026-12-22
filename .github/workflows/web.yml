@@ -1,0 +1,42 @@
+name: Web
+
+# The pages are built from rules-pack, README.md and the tokens, so changes there are checked too.
+on:
+  push:
+    branches: [development]
+    paths:
+      - "web/**"
+      - "rules-pack/explanations/**"
+      - "rules-pack/bt-map/**"
+      - "README.md"
+      - "design.tokens.json"
+      - "versions.lock.json"
+      - ".github/workflows/web.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "web/**"
+      - "rules-pack/explanations/**"
+      - "rules-pack/bt-map/**"
+      - "README.md"
+      - "design.tokens.json"
+      - "versions.lock.json"
+      - ".github/workflows/web.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build --quiet
+      - run: docker compose run --rm -T web npm ci --ignore-scripts --no-fund --no-audit
+      - run: docker compose run --rm -T web npm run check
