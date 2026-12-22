@@ -45,7 +45,7 @@ Database aur mobile layer nahin.
 
 - Secrets code, docs ya commits mein kabhi nahin. Har credential ki asal value sirf Infisical mein; Dokploy mein sirf aam settings aur `${{vault...}}` references (Console `skills/docker-setup`).
 - Database aur app ke ports public nahin; bahar se raasta Cloudflare Tunnel ya Access se.
-- Repo public hai: asal invoices, asal logon ya companies ka data, IBAN, VAT IDs ya customer files repo, tests, docs, issues aur reports mein kabhi nahin. Tests sirf banaye hue ya official sample invoices se.
+- Repo public hai: asal invoices, asal logon ya companies ka data, IBAN, VAT IDs ya customer files repo, tests, docs, issues aur reports mein kabhi nahin. Jin companies se rabta hua un ki list bhi nahin; woh sirf private Console mein (owner, 2026-12-22). Tests sirf banaye hue ya official sample invoices se.
 - Rules pack mein bahar se aaye rules (Schematron waghera) sirf unke license ki tasdeeq ke baad, source aur version ke saath. Har cheez apni license par; binary mein bahar ke rules Pending ([ADR-003](Docs/decisions/ADR-003-v1-hadein.md)).
 - User ko Java kabhi ship nahin; jo profile engine ke paimane poore na kare woh `UNSUPPORTED`. CLI invoice kisi hosted service ko khud nahin bhejega.
 - Invoice data: default report mein hassas values masked, koi temp copy disk par nahin, logs aur crash reports mein invoice ka matn nahin (ADR-003).
@@ -90,6 +90,7 @@ CLI aur library ka release (crates.io waghera) Pending.
 
 - **Commit:** `<type>: <wazahat> (vX.Y.Z)`; types `docs`, `feat`, `fix`, `chore`, `release`.
 - **Tag:** Usi commit par annotated tag `X.Y.Z` (bina `v`); published tag move ya overwrite nahin.
+- **Naam (owner, 2026-12-22):** Commit, tag aur PR par sirf owner: `Hafiz Ahmed Zia <246515321+hafizahmedzia@users.noreply.github.com>`. `Co-Authored-By`, `Generated with` ya kisi tool (Claude, Codex, koi bhi) ki line kabhi nahin.
 - **Branches:** Kaam aur test `development` par, live `production`. GitHub ki default branch `production` hai, is liye clone ke baad pehle `git switch development`. Koi aur branch nahin (ADR-011).
 - **Safety:** Force push nahin; secrets commit nahin; khatarnak commands sirf owner ki manzoori se.
 - **Production Actions:** Jo push, tag ya workflow production badal sakta ho, woh production kaam hai; sirf owner ki manzoori se.

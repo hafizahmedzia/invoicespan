@@ -40,7 +40,7 @@ Aakhri update 2026-12-17, Codex. [P0-03a · 0.0.22](../reports/codex-p0-build-20
 - **Owner ke faisle** — Saaton sawal aur "P0 Build Approved" manzoor (2026-12-14), [ADR-005](../decisions/ADR-005-p0-owner-faisle.md) mein darj (`0.0.15`). Docs ke labels `Approved`.
 - **OpenPeppol** — 2026-12-15 ko owner ki hidayat par Gmail se OpenPeppol ko [license email](../briefs/owner-openpeppol-license-email-2026-12-14.md) ek baar bheji. Sent mein tasdeeq hui. Jawab ka intezar hai.
 - **P0 ki mukammal brief** — Owner ki hidayat (2026-12-15) par Phase 0 ka baqi sara kaam ek [brief](../briefs/codex-p0-final-2026-12-15.md) mein: Codex goal mode mein P0-03a (CI fetch ki nakami), P0-04 (wazahat loader), P0-05 (README, CI misaal, farzi samples) aur P0-06 (aakhri audit) ek ke baad ek.
-- **Demand test hafta 1** (2026-12-15) — 8 German teams shortlist ki gayin. Manzoor 6 teamon ko research paigham bheja aur sab ki tasdeeq hui. Abhi koi baat-cheet tay nahin hui. [Rabta record](../reports/demand-outreach-2026-12-15.md).
+- **Demand test hafta 1** (2026-12-15) — 8 German teams shortlist ki gayin. Manzoor 6 teamon ko research paigham bheja aur sab ki tasdeeq hui. Abhi koi baat-cheet tay nahin hui. Rabta record ab is public repo mein nahin (owner, 2026-12-22); owner ke private Console mein hai.
 - **Demand test doosra round** (2026-12-15) — Batch A ke 10 candidates shortlist mein hain. Rabtay se pehle owner ki manzoori baqi hai.
 - **Rok** — Bahari pilot (hafta 3) OpenPeppol ke jawab tak nahin. OpenPeppol files repo ya binary mein nahin.
 - **Upstream** — Peppol 3.1.0 ka [issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) owner ne 2026-12-14 ko post kiya. Jawab ka intezar.
