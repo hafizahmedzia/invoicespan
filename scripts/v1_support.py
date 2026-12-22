@@ -5,12 +5,15 @@ import re
 import tempfile
 import xml.etree.ElementTree as ET
 
-from p0_contracts import CREDIT, GOLD, GOOD, PROFILE, READY, XRECHNUNG, run
+from p0_contracts import CII, CREDIT, GOLD, GOOD, PROFILE, READY, XRECHNUNG, run
 
 SENTINEL = "XX00TEST"
 UBL = "urn:oasis:names:specification:ubl:schema:xsd:"
 SPACES = {"cac": UBL + "CommonAggregateComponents-2", "cbc": UBL + "CommonBasicComponents-2",
           "ext": UBL + "CommonExtensionComponents-2"}
+UNECE = "urn:un:unece:uncefact:data:standard:"
+SPACES |= {"rsm": UNECE + "CrossIndustryInvoice:100", "udt": UNECE + "UnqualifiedDataType:100",
+           "ram": UNECE + "ReusableAggregateBusinessInformationEntity:100"}
 RULES = {"release", "sources", "stylesheets"}
 KEYS = {
     "report": {"schema_version", "report", "tool", "platform", "engine", "profile", "notices", "compare",
@@ -47,7 +50,8 @@ def place(xml, finding):
     root, path = ET.fromstring(xml), finding["location"]
     assert path and path.count("[") == path.count("/") - 1 - path.count("/@"), path
     first, *steps = path[1:].split("/")
-    assert first == root.tag.split("}")[1]
+    space, name = root.tag[1:].split("}")
+    assert first == ("rsm:" if space == SPACES["rsm"] else "") + name
     owner = root
     for step in steps:
         if step.startswith("@"):
@@ -118,6 +122,9 @@ def documents():
         (xrechnung, 1, XRECHNUNG.replace(b"11.90</cbc:PayableAmount>", b"12.90</cbc:PayableAmount>"), None),
         (xrechnung, 1, GOOD, None),
         (["--profile", "en16931@1.3.16"], 1, fatal, None),
+        (xrechnung, 1, CII.replace(b"11.90</ram:DuePayableAmount>", b"12.90</ram:DuePayableAmount>"), "support-cii"),
+        (xrechnung, 1, CII.replace(b">20261215<", b">20261315<"), None),
+        (["--profile", "en16931@1.3.16"], 1, CII.replace(b">Example item<", b"><"), None),
     ]:
         report, output = support(["-", *args], code, xml, gold)
         private(report, output, xml)

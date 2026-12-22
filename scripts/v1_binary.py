@@ -98,11 +98,15 @@ def reports(ispan):
     """The same reports as on every other platform, byte for byte."""
     xrechnung = (FIXTURES / "xrechnung.xml").read_bytes()
     wrong = xrechnung.replace(b"11.90</cbc:PayableAmount>", b"12.90</cbc:PayableAmount>")
+    cii = (FIXTURES / "cii.xml").read_bytes()
+    wrong_cii = cii.replace(b"11.90</ram:DuePayableAmount>", b"12.90</ram:DuePayableAmount>")
     for name, xml, profile, code in (("pass", GOOD, "peppol@3.0.22", 0),
                                      ("credit-note", (FIXTURES / "credit-note.xml").read_bytes(), "peppol@3.0.22", 0),
                                      ("xr-info", xrechnung, "xrechnung@3.0.2", 0),
                                      ("xr-fatal", wrong, "xrechnung@3.0.2", 1),
-                                     ("en-fatal", wrong, "en16931@1.3.16", 1)):
+                                     ("en-fatal", wrong, "en16931@1.3.16", 1),
+                                     ("cii-info", cii, "xrechnung@3.0.2", 0),
+                                     ("cii-fatal", wrong_cii, "xrechnung@3.0.2", 1)):
         report = ispan.report("-", "--profile", profile, data=xml, code=code)
         assert report["tool"]["version"] == VERSION
         report["tool"]["version"] = "<version>"
@@ -175,7 +179,7 @@ def main(archive):
         reports(ispan)
         private(ispan)
         shown = color(ispan)
-    print(f"{Path(archive).name}: fetch, update, use, 5 golden reports, 24 samples, compare and masking pass; "
+    print(f"{Path(archive).name}: fetch, update, use, 7 golden reports, 24 samples, compare and masking pass; "
           f"color: {shown}; none of {messages} rule messages is inside")
 
 

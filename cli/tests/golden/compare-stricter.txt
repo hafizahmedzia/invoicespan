@@ -1,5 +1,5 @@
 #1 <stdin>  PASS now (3.0.22)  (0 fatal, 1 warnings)  ·  FAIL from 2027-02-22 (3.1.0)  (1 fatal, 0 warnings)
-  STRICTER  WARN -> FATAL  PEPPOL-COMMON-R054  BT-34,BT-49,BT-29,BT-46  /*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:AccountingSupplierParty[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:Party[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:EndpointID[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'][1]
+  STRICTER  WARN -> FATAL  PEPPOL-COMMON-R054  BT-34,BT-49,BT-29,BT-46  /Invoice/cac:AccountingSupplierParty[1]/cac:Party[1]/cbc:EndpointID[1]
          Dutch KVK number (scheme 0106) is not valid
          Why: A number of the Dutch trade register has exactly eight digits.
          Fix: Write only the eight digits, without spaces, or correct the schemeID if it is another kind of number.

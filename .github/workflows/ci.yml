@@ -200,7 +200,7 @@ jobs:
       - name: Install verified rules in temporary storage
         run: |
           export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/privacy.XXXXXXXX")"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
+          python3 scripts/fetch_retry.py target/debug/ispan rules update
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Test terminals, redirects, masking, disk and panic without network
         run: |
@@ -243,6 +243,9 @@ jobs:
           set -euo pipefail
           sed -n '/^        run: |$/,$ { /^          /s/^          //p; }' examples/github-actions.yml > "$RUNNER_TEMP/example.sh"
           test -s "$RUNNER_TEMP/example.sh"
+          # The tag in the example exists only after a release: install this checkout instead.
+          sed -i -E 's#--git https://github.com/hafizahmedzia/invoicespan --tag [0-9.]+ #--path cli #' "$RUNNER_TEMP/example.sh"
+          grep -q 'cargo install --path cli --locked invoicespan' "$RUNNER_TEMP/example.sh"
           status=0
           bash "$RUNNER_TEMP/example.sh" > "$RUNNER_TEMP/example.json" || status=$?
           test "$status" -eq 1

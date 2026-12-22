@@ -1,9 +1,9 @@
 #1 <stdin>  FAIL  (2 fatal, 0 warnings)
-  FATAL  PEPPOL-EN16931-R001  BT-23  /*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]
+  FATAL  PEPPOL-EN16931-R001  BT-23  /Invoice
          Business process (BT-23) is missing
          Why: Peppol needs the process ID to route the invoice.
          Fix: Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID.
-  FATAL  PEPPOL-EN16931-R007  BT-23  /*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]
+  FATAL  PEPPOL-EN16931-R007  BT-23  /Invoice
          Business process (BT-23) is not one that Peppol knows
          Why: Peppol uses the process ID to route the invoice, so it must be one of its approved values.
          Fix: Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID.

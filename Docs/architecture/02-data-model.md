@@ -281,7 +281,7 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 | `compare` | `null`, ya `{ version, rules, fail_on_next, summary }` |
 | `documents[]` | `{ input, kind, document_type, scenario, verdict, checks, findings, error, compare }`; `path` nahin. `compare` = `null` ya `{ verdict, checks, findings, error }` |
 | `findings[]` | `{ source, rule_id, severity, stylesheet, location, line, column, bt, title }`; `message` nahin. `title` hamari wazahat ka, na ho to `null` |
-| `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, ya XSD par element ka naam. Anjaane namespace ka element `*`; kisi aur shakal par `null` |
+| `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, CII par `/rsm:CrossIndustryInvoice/rsm:ExchangedDocument[1]`, ya XSD par element ka naam. Anjaane namespace ka element `*`; kisi aur shakal par `null` |
 
 ### profiles.toml, Schema 3
 
@@ -306,6 +306,8 @@ explanations = "explanations/xrechnung-3.0.2.toml"
 bt_map = "bt-map/xrechnung-3.0.2.toml"
 ```
 
+CII ka rule set usi profile mein doosra `[[profile.rule_set]]` hai: `engine_rule_set = "xrechnung-cii"`, `documents = ["CII"]`, `schema = "cii-d16b"`, apni stylesheets aur `explanations/cii/…`, `bt-map/cii/…`.
+
 - **`part = true`** (sirf `en16931`): package mein se sirf `stylesheets` wali files, package ke scenarios ke baghair. Tab us stylesheet ka apna version (1.3.16) hi profile ka version hai, aur `scenarios` nahin ho sakte. Hamara chhota manifest raasta aur hash engine ke pinned manifest se leta hai; hash ki jaanch engine karta hai (BR-12).
 - Ek document ki qism ek profile ke do rule sets mein nahin; loader ka test.
 - `profile.rules` mein us profile ke sab rule sets ki stylesheets hain; kaunsi chali, woh `documents[].checks` mein.
@@ -317,13 +319,14 @@ bt_map = "bt-map/xrechnung-3.0.2.toml"
 
 ### Wazahat V1
 
-- Files: `peppol-3.0.22`, `peppol-3.1.0`, `xrechnung-3.0.2`; **har file apne aap mein mukammal**. Jo rule kai versions mein ek jaisa hai us ka matn dohraya jata hai: wazahat pages yahi files parhte hain aur `extends` jaisa key format badal deta.
+- Files: `peppol-3.0.22`, `peppol-3.1.0`, `xrechnung-3.0.2`, `en16931-1.3.16`, aur CII ki `cii/xrechnung-3.0.2`, `cii/en16931-1.3.16`; **har file apne aap mein mukammal**. Jo rule kai versions mein ek jaisa hai us ka matn dohraya jata hai: wazahat pages yahi files parhte hain aur `extends` jaisa key format badal deta.
 - Dohrane se farq na aaye is liye `coverage`: ek hi rule ID, ek hi stylesheet qism aur ek hi shart par do files ka matn alag ho to job fail.
 - Rule ID ka qaida: chhote harf wale hisse bhi jaiz (`BR-DE-23-a`, `BR-DE-CVD-06-b`). Yeh loader ki jaanch hai, file ka format nahin.
 - `stylesheet`: us profile ke `stylesheets` mein se.
 - Credit Note: wazahat mein `cac:InvoiceLine` jaisa naam ho to Credit Note ka naam bhi (`cac:CreditNoteLine`), ya dono par durust lafz.
-- **BT map ka saboot:** Peppol 3.1.0 ke liye us ki apni syntax binding; XRechnung mein binding file nahin, is liye rule ka apna message (`BT-n`) ya us ka context.
-- **Coverage:** Peppol 3.0.22 420, 3.1.0 548, XRechnung 347 fatal rules; ginti Schematron se nikalti hai, haath se nahin likhi jati.
+- **BT map ka saboot:** Peppol 3.1.0 ke liye us ki apni syntax binding; XRechnung mein binding file nahin, is liye rule ka apna message (`BT-n`) ya us ka context. CII ki bhi koi binding file nahin: wahi rule ID UBL mein jo BT rakhta hai, rule ka apna message, ya koi doosra official CII rule jo usi parent mein usi element ko dekhta aur BT ka naam leta ho (`by_field`, `scripts/p0_coverage.py`).
+- **CII ke element:** har raasta official CII schema (D16B) mein maujood ho; `cbc:`/`cac:` naam CII ki wazahat mein ho to job fail.
+- **Coverage:** Peppol 3.0.22 420, 3.1.0 548, XRechnung 348, EN16931 281; CII par XRechnung 401, EN16931 335 fatal rules; ginti Schematron se nikalti hai, haath se nahin likhi jati.
 
 ### `rules use` Ki File
 

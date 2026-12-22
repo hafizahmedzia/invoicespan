@@ -14,6 +14,7 @@ GOLD = Path("cli/tests/golden")
 GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
 XRECHNUNG = Path("core/tests/fixtures/xrechnung.xml").read_bytes()
 CREDIT = Path("core/tests/fixtures/credit-note.xml").read_bytes()
+CII = Path("core/tests/fixtures/cii.xml").read_bytes()
 PROFILE = ["--profile", "peppol@3.0.22"]
 JSON = ["--format", "json"]
 SENTINEL = "XX00TEST_PRIVATE"
@@ -203,6 +204,48 @@ def en16931():
         totals["en16931"] += 1
 
 
+def cii():
+    """The other syntax, under both profiles that have it."""
+    start = b"urn:cen.eu:en16931:2017"
+    own = start + b"#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+    person = b"<ram:PersonName>Example Billing</ram:PersonName>"
+    assert CII.count(own) == CII.count(person) == 1
+    wrong_total = CII.replace(b"11.90</ram:DuePayableAmount>", b"12.90</ram:DuePayableAmount>")
+    two_names = CII.replace(person, person + b"<ram:DepartmentName>XX00TEST</ram:DepartmentName>")
+    extension = own + b"#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0"
+    note = {"BR-DE-TMP-32": "INFO"}
+    german, plain = ("xrechnung", "3.0.2"), ("en16931", "1.3.16")
+    for (profile, release), name, xml, code, error, rules in [
+        (german, "cii-info", CII, 0, None, note),
+        (german, "cii-fatal", wrong_total, 1, None, note | {"BR-CO-16": "FATAL"}),
+        (german, None, CII.replace(own, extension), 0, None, note),
+        # KoSIT raises this warning of CEN to an error.
+        (german, "cii-raised", two_names, 1, None, note | {"CII-SR-465": "FATAL"}),
+        (german, "cii-plain", CII.replace(own, start), 1, "PROFILE_MISMATCH", {}),
+        (german, "cii-xsd", CII.replace(b">380<", b" bad='XX00TESTBAD'>380<"), 1, None, note | {None: "FATAL"}),
+        (plain, "cii-en", two_names, 0, None, {"CII-SR-465": "WARNING"}),
+        (plain, None, CII.replace(own, start), 0, None, {}),
+        (plain, None, wrong_total, 1, None, {"BR-CO-16": "FATAL"}),
+    ]:
+        args = ["-", "--profile", f"{profile}@{release}"]
+        doc = check(args, code, data=xml, gold=name, release=release)[0]
+        assert doc["document_type"] == "CII" and (doc["error"] or {}).get("code") == error
+        assert {f["rule_id"]: f["severity"] for f in doc["findings"]} == rules
+        sheets = ["cii-d16b", "EN16931-CII"] + ["XRechnung-CII"] * (profile == "xrechnung")
+        assert [(c["name"], c["status"]) for c in doc["checks"]] == [(s, "RAN") for s in sheets if not error]
+        text = run(["check", *args, "--no-color"], code, data=xml).stdout.decode()
+        assert "XX00TEST" not in text and not any(ubl in text for ubl in ("cbc:", "cac:"))
+        if name:
+            assert text == (GOLD / (name + ".txt")).read_text(), name
+        totals["cii"] += 1
+    # Every element that may hold private text is in one of the blocks core/src/mask.rs knows.
+    secrets = [b"Example GmbH", b"Example Billing", b"+49 000", b"billing@", b"Example City", b"0000000000000", b"XX00TEST"]
+    message = CII.replace(b"Example GmbH", b"Amount  due\nfor payment").replace(b"11.90</ram:Due", b"12.90</ram:Due")
+    out = run(["check", "-", "--profile", "xrechnung@3.0.2", *JSON], 1, data=message).stdout
+    assert b"***" in out and b"Amount due for payment" not in out and not any(s in out for s in secrets)
+    totals["cii"] += 1
+
+
 def next_release():
     """The same documents under Peppol 3.1.0."""
     kvk = GOOD.replace(b'schemeID="0088">0000000000000', b'schemeID="0106">0000')
@@ -323,7 +366,7 @@ def suite(root):
     for profile,code in [("xyz",2),("zugferd",4)]:
         run(["rules","fetch",profile],code,missing)
         totals["fetch-profile"]+=1
-    cii = b'<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>'
+    other = b'<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>'
     warning = GOOD.replace(b"<cbc:CustomizationID>",b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
     fatal = GOOD.replace(b"12.00</cbc:PayableAmount>",b"13.00</cbc:PayableAmount>")
     xsd = GOOD.replace(b"<Invoice ",b"<Invoice bad='XX00TESTBAD' ")
@@ -345,7 +388,7 @@ def suite(root):
 
     # Each group only reads the verified cache.
     with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, en16931, next_release,
+        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, en16931, cii, next_release,
                                                        comparisons, lambda: compare_rules(root))]:
             job.result()
 
@@ -361,7 +404,7 @@ def suite(root):
         (b'<!DOCTYPE a [<!ENTITY x SYSTEM "file:///nonexistent">]><a>&x;</a>',2,"DOCTYPE_NOT_ALLOWED"),
         (b'<!DOCTYPE a [<!ENTITY x "XX">]><a>&x;</a>',2,"DOCTYPE_NOT_ALLOWED"),
         (depth(256),1,None),(depth(257),2,"TOO_DEEP"),(depth(300),2,"TOO_DEEP"),
-        (cii,4,"NOT_SUPPORTED"),(b'<Invoice xmlns="wrong"/>',4,"NOT_SUPPORTED"),
+        (other,4,"NOT_SUPPORTED"),(CII,4,"NOT_SUPPORTED"),(b'<Invoice xmlns="wrong"/>',4,"NOT_SUPPORTED"),
         (b"<Other/>",4,"NOT_SUPPORTED"),(limit,0,None),(limit+b" ",2,"TOO_LARGE"),
         (b"\xff<!DOCTYPE a>",2,"UNSUPPORTED_ENCODING"),(b"<!DOCTYPE a><",2,"DOCTYPE_NOT_ALLOWED"),
     ]:
@@ -384,7 +427,7 @@ def suite(root):
     hidden.write_bytes(GOOD)
     folder=root/"folder"
     folder.mkdir()
-    (folder/"Z.Xml").write_bytes(cii)
+    (folder/"Z.Xml").write_bytes(CII)
     (folder/"a.xml").write_bytes(b"<")
     (folder/"skip.txt").write_bytes(GOOD)
     (folder/"loop.xml").symlink_to(folder)
@@ -414,7 +457,7 @@ def suite(root):
         totals["batch"]+=1
     # Exercise the complete document priority chain with the same inputs in reverse.
     batch = []
-    for idx, data in enumerate([GOOD, fatal, b"<", partial, cii]):
+    for idx, data in enumerate([GOOD, fatal, b"<", partial, CII]):
         path = root / f"mixed-{idx}.xml"
         path.write_bytes(data)
         batch.append(path)

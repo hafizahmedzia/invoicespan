@@ -5,12 +5,12 @@ InvoiceSpan checks electronic invoices on your own computer and explains in Engl
 | Profile | Versions | Documents |
 | --- | --- | --- |
 | `peppol` (Peppol BIS Billing) | 3.0.22, and 3.1.0, which is mandatory from 2027-02-22 | UBL invoice and credit note |
-| `xrechnung` | 3.0.2 with the KoSIT configuration of 2026-08-31, including the extension and clean vehicle (CVD) documents | UBL invoice and credit note |
-| `en16931` (the European standard on its own) | the CEN rules 1.3.16, from the same KoSIT package | UBL invoice and credit note |
+| `xrechnung` | 3.0.2 with the KoSIT configuration of 2026-08-31, including the extension and clean vehicle (CVD) documents | UBL invoice and credit note, CII invoice |
+| `en16931` (the European standard on its own) | the CEN rules 1.3.16, from the same KoSIT package | UBL invoice and credit note, CII invoice |
 
-`ispan` runs the UBL schema and the official rule sets. Every fatal rule has an explanation: what is wrong, why it matters, how to fix it, and the business terms (BT) or groups (BG) it is about. Schema errors name the element and the line. Warnings keep the original message, which is German for XRechnung. A check that did not finish never passes. Your XML is never changed.
+`ispan` sees whether a file is UBL or CII and runs the schema and the official rule sets for it. Every fatal rule has an explanation, with the element names of that format: what is wrong, why it matters, how to fix it, and the business terms (BT) or groups (BG) it is about. Schema errors name the element and the line. Warnings keep the original message, which is German for XRechnung. A check that did not finish never passes. Your XML is never changed.
 
-CII, ZUGFeRD and Factur-X PDF files are not supported yet.
+ZUGFeRD and Factur-X PDF files are not supported yet. The XML inside them is CII, so once you have taken it out you can check it, for example with `--profile en16931`.
 
 ## Install from source
 
@@ -91,4 +91,4 @@ For a batch, the highest code wins. An error in the command itself stops the run
 
 ## License
 
-[Apache-2.0](LICENSE) covers InvoiceSpan's own code and explanations. The validation engine is [einvoice-validator](https://github.com/einvoice-validator/einvoice-validator) (MIT), with a small patch for Peppol 3.1.0 that is described in [vendor](vendor/README.md). Its built-in UBL schemas carry notices of OASIS, UN/CEFACT and W3C.
+[Apache-2.0](LICENSE) covers InvoiceSpan's own code and explanations. The validation engine is [einvoice-validator](https://github.com/einvoice-validator/einvoice-validator) (MIT), with a small patch for Peppol 3.1.0 that is described in [vendor](vendor/README.md). Its built-in UBL and CII schemas carry notices of OASIS, UN/CEFACT and W3C.

@@ -31,8 +31,8 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | XRechnung 3.0.2 UBL | Nahin (exit 4) | Haan; paimane poore | `Approved` (shart poori) |
 | Tayyar binaries | Nahin | Banti hain; public release Phase 3 | `Approved` (ADR-008) |
 | Support report (redacted) | Nahin | Haan, `--support-report` | `Approved` (owner, 2026-12-22; ADR-010) |
-| EN16931 akela (CEN 1.3.16) | Nahin (exit 4) | Haan, UBL Invoice aur Credit Note | `Approved` (owner, 2026-12-22; ADR-010) |
-| CII (XRechnung, EN16931) | Nahin (exit 4) | V1 shart: engine ke paimane | `Approved` (owner, 2026-12-22; ADR-010) |
+| EN16931 akela (CEN 1.3.16) | Nahin (exit 4) | Haan, UBL Invoice, Credit Note aur CII | `Approved` (owner, 2026-12-22; ADR-010) |
+| CII (XRechnung, EN16931) | Nahin (exit 4) | Haan; [paimane poore](../reports/claude-engine-test-cii-2026-12-22.md) | `Approved` (owner, 2026-12-22; ADR-010; shart poori) |
 | ZUGFeRD, Factur-X PDF | Nahin | Baad mein | `Deferred` |
 | Wazahat pages W0 (invoice nahin) | Nahin | Phase 2, P0-06 ke baad; public deploy owner ki alag haan se | `Approved` (owner, 2026-12-17) |
 | Browser checker W1: browser mein jaanch (invoice save nahin) | Nahin | Nahin; Phase 4, sirf jab demand kamyab ho ([roadmap](../roadmap/master-roadmap.md#moakhar-kaam-phase-4-aur-5)) | `Deferred` (owner, 2026-12-17, ADR-007) |
@@ -54,14 +54,13 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | 4 | 1 team CI pilot | Owner | P0-05 ki GitHub Actions misaal |
 
 Tester ko tool: public release nahin; Git tag se source build (`cargo install --git … --tag <P0 tag> invoicespan`) aur README ki guide. `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-05, owner 2026-12-14): hafta 1–2 P0 ke build ke saath shuru; 5 German teams se rabta aur calendar ki tareekhein owner ki. Hafta 3 ka pilot OpenPeppol ke jawab (F-06) ka intezar nahin karta (ADR-010 B).
-- **V1:** engine ke paimane (product design section 4) har supported profile par, conformance mein har dafa; wazahat ki coverage har profile ke har fatal rule par (Peppol 3.0.22: 420, 3.1.0: 548, XRechnung 3.0.2: 347).
+- **V1:** engine ke paimane (product design section 4) har supported profile par, conformance mein har dafa; wazahat ki coverage har profile ke har fatal rule par (UBL: Peppol 3.0.22 420, 3.1.0 548, XRechnung 3.0.2 348, EN16931 281; CII: XRechnung 401, EN16931 335).
 - Demand test ki shart Phase 1 ke **shuru** ke liye owner ne 2026-12-22 ko hatayi (chat). Demand ka naap khud jaari hai.
 
 ## 5. Mafrooze
 
-`einvoice-validator` 0.4.0 Peppol 3.0.22, XRechnung 3.0.2 aur (patch ke saath) Peppol 3.1.0 ki UBL Invoice aur Credit Note par reference se milta hai: 35,347 files, ghalat PASS 0, ghalat reject 0 ([engine test 2](../reports/claude-engine-test-v1-2026-12-22.md)). Baqi mafrooze aur risks product design section 11 mein.
+`einvoice-validator` 0.4.0 Peppol 3.0.22, XRechnung 3.0.2 aur (patch ke saath) Peppol 3.1.0 ki UBL Invoice aur Credit Note par reference se milta hai: 35,347 files, ghalat PASS 0, ghalat reject 0 ([engine test 2](../reports/claude-engine-test-v1-2026-12-22.md)). XRechnung aur EN16931 ki CII par 17,443 files, wahi nateeja ([CII test](../reports/claude-engine-test-cii-2026-12-22.md)). Baqi mafrooze aur risks product design section 11 mein.
 
 ## 6. Khule Sawal
 
-- CII ka engine test: V1-13 se pehle.
 - OpenPeppol rule files ki license: jawab nahin aaya. Owner ne 2026-12-22 ko tay kiya ke release us ka intezar nahin karegi ([ADR-010](../decisions/ADR-010-cli-v1-poora.md) B); rules user khud official jagah se laata hai.

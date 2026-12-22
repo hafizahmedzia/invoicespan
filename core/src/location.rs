@@ -1,6 +1,6 @@
 //! Element names and positions, never a value.
 
-/// The usual prefix of an invoice namespace. The document element of UBL has none.
+/// The usual prefix of an invoice namespace, UBL or CII. The document element of UBL has none.
 fn prefix(namespace: &str) -> Option<&'static str> {
     Some(match namespace {
         "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
@@ -8,6 +8,12 @@ fn prefix(namespace: &str) -> Option<&'static str> {
         "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" => "cac:",
         "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" => "cbc:",
         "urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2" => "ext:",
+        "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" => "rsm:",
+        "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" => {
+            "ram:"
+        }
+        "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100" => "udt:",
+        "urn:un:unece:uncefact:data:standard:QualifiedDataType:100" => "qdt:",
         _ => return None,
     })
 }
@@ -61,7 +67,7 @@ pub(crate) fn short(location: &str) -> Option<String> {
 /// What [`element`] returned, or `*` when the element is of a namespace we do not know.
 pub(crate) fn known(element: &str) -> &str {
     let name = match element.split_once(':') {
-        Some(("cac" | "cbc" | "ext", name)) => name,
+        Some(("cac" | "cbc" | "ext" | "rsm" | "ram" | "udt" | "qdt", name)) => name,
         None if matches!(element, "Invoice" | "CreditNote") => element,
         _ => "",
     };
@@ -95,6 +101,23 @@ mod tests {
             );
         }
         assert_eq!(short("/").as_deref(), Some("/"));
+    }
+
+    #[test]
+    fn cii_has_a_prefix_on_its_document_element_too() {
+        let data = "urn:un:unece:uncefact:data:standard:";
+        let long = format!(
+            "/Q{{{data}CrossIndustryInvoice:100}}CrossIndustryInvoice[1]\
+             /Q{{{data}ReusableAggregateBusinessInformationEntity:100}}IssueDateTime[1]\
+             /Q{{{data}UnqualifiedDataType:100}}DateTimeString[1]"
+        );
+        assert_eq!(
+            short(&long).as_deref(),
+            Some("/rsm:CrossIndustryInvoice/ram:IssueDateTime[1]/udt:DateTimeString[1]")
+        );
+        for name in ["rsm:CrossIndustryInvoice", "ram:ID", "udt:ID", "qdt:ID"] {
+            assert_eq!(known(name), name);
+        }
     }
 
     #[test]

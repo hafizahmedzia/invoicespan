@@ -204,7 +204,9 @@ core/src/
 └── selection.rs                     # `rules use` ki file parhna aur likhna
 rules-pack/
 ├── explanations/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
-└── bt-map/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
+├── explanations/cii/{xrechnung-3.0.2,en16931-1.3.16}.toml   # wahi profiles, CII ke element
+├── bt-map/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
+└── bt-map/cii/{xrechnung-3.0.2,en16931-1.3.16}.toml
 scripts/check_vendor.py              # crates.io ka package (hash) + patch = vendor/
 .github/workflows/release-build.yml  # binaries banana aur chalana; upload nahin
 ```
@@ -219,9 +221,9 @@ Ek profile ke andar har format ka apna rule set hai ([02](02-data-model.md#profi
 | --- | --- | --- | --- |
 | `fail_closed` | `true` (P0 jaisa) | `false`; warna 298 mein se 52 sahi files radd hoti hain | `true` |
 | Package | OpenPeppol | KoSIT | Wahi KoSIT package, sirf CEN ki stylesheet (`part`) |
-| Scenario | Nahin; aaye to anjaana rawayya, `INCOMPLETE` | Lazmi, aur sirf yeh 5: Invoice, Extension Invoice, CVD Invoice, Credit Note, CVD Credit Note | Nahin; hamara chhota manifest scenarios rakhta hi nahin |
+| Scenario | Nahin; aaye to anjaana rawayya, `INCOMPLETE` | Lazmi, aur sirf yeh 5: Invoice, Extension Invoice, CVD Invoice, Credit Note, CVD Credit Note. CII ke 3: standard, Extension, CVD | Nahin; hamara chhota manifest scenarios rakhta hi nahin |
 | Scenario na mila, ya aam EN16931 wala mila | – | `FAIL`, `PROFILE_MISMATCH` (V1-C). Engine ke nateeje chhor diye jate hain | – |
-| Mutawaqqa stylesheets (takmeel) | Manifest ki sab | Mile hue scenario ki: `EN16931-UBL`, `XRechnung-UBL` | `EN16931-UBL` |
+| Mutawaqqa stylesheets (takmeel) | Manifest ki sab | Mile hue scenario ki: `EN16931-UBL`, `XRechnung-UBL`; CII par `EN16931-CII`, `XRechnung-CII` | `EN16931-UBL`; CII par `EN16931-CII` |
 
 **Darja:** hamesha engine ke `severity` se, jis mein KoSIT ka `customLevel` lag chuka hota hai; `flag` se kabhi nahin.
 

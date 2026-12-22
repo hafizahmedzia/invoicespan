@@ -60,7 +60,7 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 | D3 | DOCTYPE | Document mein `<!DOCTYPE` | `INPUT_ERROR` | `DOCTYPE_NOT_ALLOWED` | 2 |
 | D4 | XML parse (roxmltree, depth 256) | Kharab XML | `INPUT_ERROR` | `NOT_XML` | 2 |
 | D4 | | Depth 257 ya zyada | `INPUT_ERROR` | `TOO_DEEP` | 2 |
-| D5 | Root element aur namespace | UBL `CreditNote`, CII, ya koi aur root/namespace | `UNSUPPORTED` | `NOT_SUPPORTED` | 4 |
+| D5 | Root element aur namespace | Us profile mein na ho (P0 mein UBL `CreditNote` aur CII bhi), ya koi aur root/namespace | `UNSUPPORTED` | `NOT_SUPPORTED` | 4 |
 | D6 | Engine validate | Engine ne report ke bajaye seedhi ghalti di ([01](01-system-architecture.md#engine-errors)); `checks: []` | `INCOMPLETE` | `ENGINE_FAILED` | 3 |
 | D6 | | Engine ki `NotXml` ya depth ghalti; `checks: []` | `INPUT_ERROR` | `NOT_XML` / `TOO_DEEP` | 2 |
 | D7 | Mukammal jaanch | Engine ne report di, magar koi stylesheet ya schema `FAILED`/`NOT_RUN` ([02](02-data-model.md#fields)) | `INCOMPLETE` | `INCOMPLETE` | 3 |
@@ -195,7 +195,7 @@ P0 ka silsila wahi; yeh marhale jorte hain:
 | R2a | `rules use` ki file kharab, ya us ka version ab supported nahin | `RULES_SELECTION` | run_error | 5 |
 | R3 | `--compare` ka version maloom magar unsupported | `NOT_SUPPORTED` | run_error | 4 |
 | R6 | Compare ka pack `Missing`/`Invalid`/mismatch | P0 wale codes, message mein us version ka naam | run_error | 5 |
-| D5 | Document ki qism `profile.documents` mein nahin (CII) | `NOT_SUPPORTED` | `UNSUPPORTED` | 4 |
+| D5 | Document ki qism profile ke kisi rule set mein nahin (maslan CII `peppol` par) | `NOT_SUPPORTED` | `UNSUPPORTED` | 4 |
 | D6a | XRechnung ka scenario nahin mila, ya aam EN16931 wala mila | `PROFILE_MISMATCH` | `FAIL` | 1 |
 
 - R2a sirf tab jab `--profile` mein version na likha ho; warna file nahin parhi jati.

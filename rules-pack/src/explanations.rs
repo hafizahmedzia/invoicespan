@@ -25,11 +25,13 @@ macro_rules! embed {
         }
     };
 }
-static PACKS: [Embedded; 4] = [
+static PACKS: [Embedded; 6] = [
     embed!("peppol-3.0.22"),
     embed!("peppol-3.1.0"),
     embed!("xrechnung-3.0.2"),
+    embed!("cii/xrechnung-3.0.2"),
     embed!("en16931-1.3.16"),
+    embed!("cii/en16931-1.3.16"),
 ];
 
 #[derive(Deserialize)]
@@ -179,7 +181,10 @@ mod tests {
         let sets = all
             .iter()
             .flat_map(|p| p.rule_set.iter().map(move |s| (p, s)));
-        assert_eq!(sets.map(count).collect::<Vec<_>>(), [420, 548, 348, 281]);
+        assert_eq!(
+            sets.map(count).collect::<Vec<_>>(),
+            [420, 548, 348, 401, 281, 335]
+        );
         let pack = explanations(&all[0], &all[0].rule_set[0]);
         assert_eq!(
             pack.get("BR-CO-15").unwrap().1,

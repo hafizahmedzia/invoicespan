@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import pty
+import re
 import shutil
 import subprocess
 import sys
@@ -251,27 +252,30 @@ def values(box):
 
 
 def v1_paths(box):
-    """Credit note, XRechnung and its extension, and both sides of --compare."""
-    credit, german = ((ROOT / f"core/tests/fixtures/{name}.xml").read_bytes() for name in ("credit-note", "xrechnung"))
+    """Credit note, XRechnung and its extension, CII, and both sides of --compare."""
+    credit, german, cii = ((ROOT / f"core/tests/fixtures/{name}.xml").read_bytes()
+                           for name in ("credit-note", "xrechnung", "cii"))
     standard = b"kosit:xrechnung_3.0"
     extension = german.replace(standard, standard + b"#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0")
     contact = [b"+49 000 0000000", b"billing@example.invalid", b"Example City", b"Example Billing"]
     peppol, xrechnung = ["--profile", "peppol@3.0.22"], ["--profile", "xrechnung@3.0.2"]
     for xml, args, sides in [
         (credit, peppol, 1), (german, xrechnung, 1), (extension, xrechnung, 1),
+        (cii, xrechnung, 1), (cii, ["--profile", "en16931@1.3.16"], 1),
         (GOOD, peppol + ["--compare", "3.1.0"], 2), (credit, peppol + ["--compare", "3.1.0"], 2),
     ]:
         # The seller is called what the message of the wrong total says.
-        seller = b"Example GmbH" if xml in (german, extension) else b"XX00TEST Party 1"
+        seller = b"Example GmbH" if xml in (german, extension, cii) else b"XX00TEST Party 1"
         due = b"1.90</cbc:PayableAmount>" if xml in (german, extension) else b"2.00</cbc:PayableAmount>"
+        due = b"1.90</ram:DuePayableAmount>" if xml == cii else due
         assert xml.count(seller) == xml.count(due) == 1
-        private = xml.replace(seller, b"Amount  due\nfor payment").replace(due, b"7.77</cbc:PayableAmount>")
+        private = xml.replace(seller, b"Amount  due\nfor payment").replace(due, b"7.77" + due[4:])
         (box.work / PRIVATE).write_bytes(private)
         for fmt in ("json", "text"):
             # The support report is safe without the masker: it never holds a message.
             raw, err = box.invoke(["check", PRIVATE, *args, "--support-report", "--format", fmt], 1, "terminal", "terminal")
             assert not err and not any(s in raw for s in [b"XX00TEST", b"***", b"for payment", b"7.77", *contact])
-            assert b"BR-CO-16" in raw and (b"LegalMonetaryTotal[1]" in raw)
+            assert b"BR-CO-16" in raw and re.search(rb"/cac:LegalMonetaryTotal\[1\]|HeaderMonetarySummation\[1\]", raw)
         for show, fmt in product((False, True), ("json", "text")):
             flags = ["--no-color", "--format", fmt] + (SHOW if show else [])
             raw, err = box.invoke(["check", PRIVATE, *args, *flags], 1, "terminal", "terminal")
@@ -373,5 +377,5 @@ if __name__ == "__main__":
         panic(sandbox, Path(sys.argv[1]).resolve())
         colors(sandbox)
         v1_paths(sandbox)
-        assert sandbox.scans == 111
+        assert sandbox.scans == 123
         print("Privacy checks and disk comparisons passed:", sandbox.scans)

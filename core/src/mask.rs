@@ -1,6 +1,17 @@
 use roxmltree::Document;
 use std::collections::BTreeSet;
 
+/// CII keeps a party, an account and a card in one block each, so all text below them is private.
+/// No UBL name ends like this.
+const CII_BLOCKS: [&str; 6] = [
+    "TradeParty",
+    "CreditorFinancialAccount",
+    "DebtorFinancialAccount",
+    "CreditorFinancialInstitution",
+    "DebtorFinancialInstitution",
+    "SettlementFinancialCard",
+];
+
 pub(crate) struct Mask(Vec<String>);
 impl Mask {
     pub fn collect(doc: &Document<'_>) -> Self {
@@ -25,9 +36,14 @@ impl Mask {
                 }
                 "PrimaryAccountNumberID" => parent == "CardAccount",
                 "EndpointID" | "ElectronicMail" | "Telephone" => true,
+                "CreditorReferenceID" | "DirectDebitMandateID" => true,
                 _ => false,
             };
-            if !(sensitive || under("PostalAddress") || under("Address")) {
+            let private = |name: &str| {
+                matches!(name, "PostalAddress" | "Address")
+                    || CII_BLOCKS.iter().any(|end| name.ends_with(end))
+            };
+            if !(sensitive || n.ancestors().skip(1).any(|p| private(p.tag_name().name()))) {
                 continue;
             }
             let joined: String = n
@@ -89,6 +105,30 @@ mod tests {
         assert_eq!(
             Mask::collect(&xml).apply("Long  XX00TEST\nName and Long XX00TEST Name!".into()),
             "*** and ***!"
+        );
+    }
+    #[test]
+    fn everything_in_the_private_blocks_of_cii() {
+        let blocks = [
+            ("SellerTradeParty", "ID"),
+            ("BuyerTradeParty", "Name"),
+            ("PayeePartyCreditorFinancialAccount", "IBANID"),
+            ("PayerPartyDebtorFinancialAccount", "AccountName"),
+            ("PayeeSpecifiedCreditorFinancialInstitution", "BICID"),
+            ("PayerSpecifiedDebtorFinancialInstitution", "BICID"),
+            ("ApplicableTradeSettlementFinancialCard", "ID"),
+            ("ShipToTradeParty", "PostalTradeAddress"),
+        ];
+        let (mut xml, mut text) = (String::from("<R>"), String::new());
+        for (i, (block, name)) in blocks.iter().enumerate() {
+            xml += &format!("<{block}><X><{name}>Test{i}</{name}></X></{block}>");
+            text += &format!("Test{i} ");
+        }
+        xml += "<CreditorReferenceID>TestC</CreditorReferenceID><DirectDebitMandateID>TestM</DirectDebitMandateID><SpecifiedTradeProduct><Name>Pen</Name></SpecifiedTradeProduct></R>";
+        let mask = Mask::collect(&Document::parse(&xml).unwrap());
+        assert_eq!(
+            mask.apply(text + "TestC TestM Pen"),
+            "*** ".repeat(blocks.len() + 2) + "Pen"
         );
     }
     #[test]

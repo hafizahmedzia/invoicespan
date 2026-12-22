@@ -36,6 +36,15 @@ Engine tak sirf woh document jata hai jo hamare D1–D4 ([04](04-api-contracts.m
 | Bank | `cac:PayeeFinancialAccount/cbc:ID`, `cac:FinancialInstitutionBranch/cbc:ID`, `cac:PaymentMandate//cbc:ID`, `cac:CardAccount/cbc:PrimaryAccountNumberID` |
 | Rabta | `cbc:ElectronicMail`, `cbc:Telephone` |
 
+CII (V1-13) mein har private cheez ek hi dabbe mein hoti hai, is liye us dabbe ke andar ka **sara** text, na ke chune hue fields:
+
+| Dabba (naam ka aakhri hissa) | Kya |
+| --- | --- |
+| `…TradeParty` | Naam, pata, rabta, VAT aur tax ID, party ID, electronic address: seller, buyer, payee, tax representative, ship-to |
+| `…CreditorFinancialAccount`, `…DebtorFinancialAccount`, `…CreditorFinancialInstitution`, `…DebtorFinancialInstitution` | IBAN, account number aur naam, BIC |
+| `…SettlementFinancialCard` | Card number aur naam |
+| `CreditorReferenceID`, `DirectDebitMandateID` (khud element) | SEPA creditor aur mandate ID |
+
 ### Kya masked hota hai
 
 | Output | Masked mode mein |
@@ -96,6 +105,7 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 | Compare ki doosri report | Values doosre raaste se nikal jayen | Dono reports ek hi mask se; privacy test `--compare` par bhi |
 | XRechnung ke messages | Naye rules, naya matn | Peppol, CEN aur XRechnung ki sab stylesheets dekhi gayin: message mein invoice ka hissa sirf element ka naam aur `@mimeCode`. Phir bhi har message mask se guzarta hai |
 | Extension aur CVD ki nayi jagahein | Mask set mein na hon | Privacy test Extension aur Credit Note ki farzi files par; naam, pata aur bank ki har jagah mein pehchani value |
+| CII (V1-13) | Element ke naam alag; purani fehrist kuch na pakarti | Dabbe ke hisaab se masking (upar); privacy, contracts aur support test ek farzi CII par bhi |
 | `PROFILE_MISMATCH` | BT-24 ki value dikh jaye | Message hamara template, value nahin |
 | Support report | User ise bahar bhejta hai; masking sirf pehchani hui values chhupati hai | Masking par bharosa nahin: rule ka paigham aur file ka naam jate hi nahin, jagah sirf jaane pehchane element ke naam aur number, anjaana profile naam nahin. `scripts/v1_support.py` har field ginta hai aur invoice ki har value report mein dhoondta hai |
 | `ispan-selection.toml` | Runtime code pehli dafa disk par likhta hai | Ek hi function mein `#[allow(clippy::disallowed_methods)]`; sirf profile ka naam aur version, sirf cache folder mein. Privacy test dekhe ke `check` ke baad disk par kuch naya nahin |

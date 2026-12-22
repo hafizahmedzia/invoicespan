@@ -5,8 +5,10 @@ python3 scripts/p0_coverage.py BASE, with ISPAN_RULES_DIR holding every pack and
   xrechnung-config/, xrechnung-schematron/   from scripts/v1_sources.py
 
 For every profile and syntax: the fatal rules of the sources and of the installed pack are the
-same set, with the CEN warnings that XRechnung raises to errors, every one of them has an explanation, each business term is one that the official
-binding or the rule itself names, each element path exists, and no official text is copied.
+same set, with the CEN warnings that XRechnung raises to errors, every one of them has an
+explanation, each business term is one that the official binding or the rule itself names, each
+element path exists, and no official text is copied. CEN publishes no binding for CII that a
+program can read; `by_field` says what counts as evidence there.
 
 For a reviewer, ... BASE --show PROFILE@VERSION REGEX prints the official rules with our text.
 """
@@ -19,10 +21,12 @@ import tomllib
 import xml.etree.ElementTree as ET
 
 TERM = re.compile(r"\bB[TG]-[0-9]+\b")
-NAME = r"c[ab]c:[A-Za-z]+"
+NAME = r"(?:c[ab]c|rsm|ram|udt|qdt):[A-Za-z]+"
 PATHS = re.compile(rf"{NAME}(?:/{NAME})*")
+XSD = "{http://www.w3.org/2001/XMLSchema}"
 XSL = "{http://www.w3.org/1999/XSL/Transform}"
 PACK = Path("rules-pack")
+PACKAGE = "rules/xrechnung-3.0.2"
 # All that a rule message may take from an invoice. Only @mimeCode is a value of it, and not
 # a private one; anything else needs a look at what core/src/mask.rs hides.
 SCENARIO = "{http://www.xoev.de/de/validator/framework/1/scenarios}"
@@ -107,6 +111,46 @@ def syntax(root):
     return terms, pairs
 
 
+def cii_schema(folder):
+    """Every parent/child pair of elements that the official CII schema allows."""
+    types, pairs, todo = {}, set(), []
+    for path in folder.glob("*.xsd"):
+        root = ET.parse(path).getroot()
+        ours = {"CrossIndustryInvoice:100": "rsm", "ReusableAggregateBusinessInformationEntity:100": "ram",
+                "UnqualifiedDataType:100": "udt", "QualifiedDataType:100": "qdt"}[root.get("targetNamespace").split("standard:")[1]]
+        for kind in root.iterfind(XSD + "complexType"):
+            types[f"{ours}:{kind.get('name')}"] = [(f"{ours}:{e.get('name')}", e.get("type")) for e in kind.iter(XSD + "element")]
+        todo += [("", f"{ours}:{e.get('name')}", e.get("type")) for e in root.iterfind(XSD + "element")]
+    seen = set()
+    while todo:
+        parent, name, kind = todo.pop()
+        pairs.add((parent, name))
+        if (name, kind) not in seen:
+            seen.add((name, kind))
+            todo += [(name, child, its) for child, its in types.get(kind, [])]
+    return pairs
+
+
+def by_field(rules, named):
+    """Rule -> business terms, for CII: what official rules with this ID name, and what another
+    official CII rule names that looks at the same element in the same parent."""
+    every, last, direct = {}, {}, {}
+    for (_, rid), rule in rules.items():
+        read = []
+        for part in ("context", "test", "lets"):
+            text = rule[part]
+            while (bare := re.sub(r"\[[^][]*\]", "", text)) != text:
+                text = bare
+            read.append([path.split("/") for path in PATHS.findall(text)])
+        ends = {path[-1] for path in read[0]}
+        tests = [[end, *path] if len(path) == 1 else path for path in read[1] + read[2] for end in ends or {""}]
+        from_context = [(end, path[0]) for path in read[1] + read[2] for end in ends]
+        last[rid] = {tuple(path[-2:]) for path in tests or read[0]}
+        every[rid] = {pair for path in read[0] + tests for pair in zip(path, path[1:])} | set(from_context)
+        direct[rid] = named[rid] | set(TERM.findall(rule["message"]))
+    return {rid: direct[rid].union(*(direct[o] for o in direct if last[rid] & every[o])) for rid in direct}
+
+
 def raised(scenarios, names):
     """Rules that one of the named scenarios makes an error, whatever flag they have."""
     found = [s for s in ET.parse(scenarios).getroot() if flat(s.findtext(SCENARIO + "name")) in names]
@@ -117,8 +161,8 @@ def raised(scenarios, names):
 
 def evidence(base, cache, profiles):
     """(profile, schema) -> rules, business terms and known element pairs."""
-    result, shared = {}, defaultdict(set)
-    known = set()
+    result, shared, named = {}, defaultdict(set), defaultdict(set)
+    known = {"ubl-2.1": set(), "cii-d16b": cii_schema(base / "xrechnung-config/resources/cii/16b/xsd")}
     for version in ("3.0.22", "3.1.0"):
         root = base / f"peppol-{version}"
         rules = compiled(cache / f"rules/peppol-bis-billing-ubl-{version}")
@@ -127,25 +171,32 @@ def evidence(base, cache, profiles):
             official.update(schematron(root / "rules/sch" / (sheet + ".sch")))
         require({k: r["flag"] for k, r in rules.items()} == official, f"{version}: pack and release differ")
         terms, pairs = syntax(root)
-        known |= pairs
+        known["ubl-2.1"] |= pairs
         for rule, found in terms.items():
             shared[rule] |= found
         result[f"peppol@{version}", "ubl-2.1"] = rules, terms
-    names = "EN16931-UBL", "XRechnung-UBL"
-    rules = {k: r for k, r in compiled(cache / "rules/xrechnung-3.0.2").items() if k[0] in names}
-    config = base / "xrechnung-config/resources"
-    official = compiled(config / "ubl/2.1/xsl") | compiled(config / "xrechnung/3.0.2/xsl")
-    require(rules == {k: r for k, r in official.items() if k[0] in names}, "xrechnung: pack and release differ")
-    source = next((base / "xrechnung-schematron").rglob("XRechnung-UBL-validation.sch"))
-    own = {k: v for k, v in schematron(source).items()}
-    require(own and own == {k: rules[k]["flag"] for k in own}, "xrechnung: Schematron and release differ")
-    # The CEN rules are the same rules, so the Peppol binding of their fields holds here too.
-    result["en16931@1.3.16", "ubl-2.1"] = {k: r for k, r in rules.items() if k[0] == "EN16931-UBL"}, shared
-    scenarios = next(s["scenarios"] for p, s in profiles if (p["id"], s["schema"]) == ("xrechnung", "ubl-2.1"))
-    errors = raised(base / "xrechnung-config/scenarios.xml", scenarios)
-    require(errors and errors <= {rid for _, rid in rules}, "raised rules")
-    result["xrechnung@3.0.2", "ubl-2.1"] = {
-        k: dict(r, flag="fatal") if k[1] in errors else r for k, r in rules.items()}, shared
+    package, config = compiled(cache / PACKAGE), base / "xrechnung-config/resources"
+    bindings = {"ubl-2.1": shared}
+    for schema, kind, folder in (("ubl-2.1", "UBL", "ubl/2.1/xsl"), ("cii-d16b", "CII", "cii/16b/xsl")):
+        names = f"EN16931-{kind}", f"XRechnung-{kind}"
+        rules = {k: r for k, r in package.items() if k[0] in names}
+        official = compiled(config / folder) | compiled(config / "xrechnung/3.0.2/xsl")
+        require(rules == {k: r for k, r in official.items() if k[0] in names}, "xrechnung: pack and release differ")
+        source = next((base / "xrechnung-schematron").rglob(names[1] + "-validation.sch"))
+        own = schematron(source)
+        require(own and own == {k: rules[k]["flag"] for k in own}, "xrechnung: Schematron and release differ")
+        # The CEN rules are the same rules, so the Peppol binding of their fields holds here too.
+        if kind == "UBL":
+            for (_, rid), rule in rules.items():
+                named[rid] |= shared[rid] | set(TERM.findall(rule["message"]))
+        else:
+            bindings[schema] = by_field(rules, named)
+        result["en16931@1.3.16", schema] = {k: r for k, r in rules.items() if k[0] == names[0]}, bindings[schema]
+        scenarios = next(s["scenarios"] for p, s in profiles if (p["id"], s["schema"]) == ("xrechnung", schema))
+        errors = raised(base / "xrechnung-config/scenarios.xml", scenarios)
+        require(errors and errors <= {rid for _, rid in rules}, "raised rules")
+        result["xrechnung@3.0.2", schema] = {
+            k: dict(r, flag="fatal") if k[1] in errors else r for k, r in rules.items()}, bindings[schema]
     return result, known
 
 
@@ -185,12 +236,12 @@ def verify(entries, mapping, rules, bindings, known):
     return len(entries), sum(map(len, mapping.values()))
 
 
-def negative_tests(rules, bindings, known):
+def negative_tests(schema, rules, bindings, known):
     # Self-authored entries. The copy control substitutes a message in memory only.
     sheet, rid = next(k for k, r in rules.items() if r["flag"] == "fatal")
     warning = next(k for k, r in rules.items() if r["flag"] == "warning")
-    invoice = next(k for k, r in rules.items() if r["flag"] == "fatal"
-                   and set(re.findall(r":(Invoice|CreditNote)\b", r["context"])) == {"Invoice"})
+    invoice = next((k for k, r in rules.items() if r["flag"] == "fatal"
+                    and set(re.findall(r":(Invoice|CreditNote)\b", r["context"])) == {"Invoice"}), None)
     entry = {"title": "Example", "why": "Example reason", "fix": "Example suggestion"}
     controls = [
         ((sheet, "XX-FAKE"), [], {}, "unknown ID"),
@@ -204,6 +255,13 @@ def negative_tests(rules, bindings, known):
         ((sheet, rid), [], {"fix": "Fill cac:InvoiceLine/cbc:ID"}, "without cac:CreditNoteLine"),
         (invoice, [], {"fix": "Fill cac:CreditNoteLine/cbc:ID"}, "of the other document"),
     ]
+    if schema == "cii-d16b":
+        name = "EN16931-CII", "CII-SR-009"
+        controls = controls[:7] + [
+            (name, ["BT-23"], {}, "unbound"),
+            ((sheet, rid), [], {"fix": "Fill cbc:ID"}, "no such path"),
+            ((sheet, rid), [], {"fix": "Fill ram:SellerTradeParty/ram:IBANID"}, "no such path"),
+        ]
     for (style, rule), terms, changes, error in controls:
         try:
             verify({rule: dict(entry, stylesheet=style, **changes)}, {rule: terms}, rules, bindings, known)
@@ -211,7 +269,7 @@ def negative_tests(rules, bindings, known):
             require(error in str(exc), f"unexpected control failure: {exc}")
         else:
             raise AssertionError(f"negative control accepted: {error}")
-    print(f"{len(controls)}/{len(controls)} negative controls rejected")
+    print(f"{schema}: {len(controls)}/{len(controls)} negative controls rejected")
 
 
 def same_text(texts, sources):
@@ -268,10 +326,11 @@ if __name__ == "__main__":
         for data in files:
             require((data["schema"], data["profile"], data["version"]) == (1, profile["id"], profile["version"]), "metadata")
         official, bound = sources[spec]
-        if not texts:
-            negative_tests(official, bound, known_pairs)
+        known = known_pairs[rules["schema"]]
+        if all(schema != rules["schema"] for _, schema in texts):
+            negative_tests(rules["schema"], official, bound, known)
         texts[spec] = files[0]["rule"]
-        count, linked = verify(texts[spec], files[1]["rule"], official, bound, known_pairs)
+        count, linked = verify(texts[spec], files[1]["rule"], official, bound, known)
         fatal = {rid for (_, rid), rule in official.items() if rule["flag"] == "fatal"}
         missing = sorted(fatal - texts[spec].keys())
         require(not missing, f"{spec}: no explanation for {missing}")

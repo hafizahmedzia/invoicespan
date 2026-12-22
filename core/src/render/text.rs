@@ -1,4 +1,4 @@
-use crate::{compare::differences, *};
+use crate::{compare::differences, location, *};
 use std::fmt::Write;
 fn paint(label: &str, color: bool) -> String {
     if !color {
@@ -66,7 +66,8 @@ fn finding(out: &mut String, label: &str, f: &Finding) {
         let _ = write!(out, "  line {l}:{c}");
     }
     if let Some(loc) = &f.location {
-        let _ = write!(out, "  {loc}");
+        // JSON has the engine's own path, which names a namespace in every step.
+        let _ = write!(out, "  {}", location::short(loc).unwrap_or(loc.clone()));
     }
     let _ = match &f.explanation {
         Some(e) => writeln!(

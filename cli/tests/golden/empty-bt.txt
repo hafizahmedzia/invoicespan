@@ -1,5 +1,5 @@
 #1 <stdin>  FAIL  (1 fatal, 0 warnings)
-  FATAL  PEPPOL-EN16931-R008  /*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:Note[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'][1]
+  FATAL  PEPPOL-EN16931-R008  /Invoice/cbc:Note[1]
          The invoice contains an empty element
          Why: Peppol rejects any element that has neither text nor child elements, even an optional one.
          Fix: Remove the empty element at the reported location, or give it a real value.
