@@ -1,0 +1,80 @@
+---
+import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
+import "@fontsource-variable/atkinson-hyperlegible-mono/index.css";
+import "virtual:tokens.css";
+import "../styles/site.css";
+import sansFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
+import { REPO } from "../lib/links.ts";
+import { tokens } from "../lib/tokens.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Leave out only for pages that must not be indexed. */
+  path?: string;
+}
+
+const { title, description, path } = Astro.props;
+const canonical = path && new URL(path, Astro.site).href;
+const { light, dark } = tokens().color;
+const nav = [
+  { href: "/", label: "Rules", current: path === "/" },
+  { href: "/install/", label: "Install", current: path === "/install/" },
+  { href: REPO, label: "GitHub", current: false },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical ? (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="InvoiceSpan" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <meta name="theme-color" content={light.background} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={dark.background} media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="bar">
+      <div class="column">
+        <a class="wordmark" href="/">
+          InvoiceSpan
+        </a>
+        <nav aria-label="Main">
+          {nav.map(({ href, label, current }) => (
+            <a href={href} aria-current={current ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="column" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="column">
+      <p>
+        The explanations are InvoiceSpan's own words, under{" "}
+        <a href={`${REPO}/blob/HEAD/LICENSE`}>Apache-2.0</a>. They are hints, not the official rule
+        text, and InvoiceSpan is not affiliated with OpenPeppol or CEN.
+      </p>
+    </footer>
+  </body>
+</html>

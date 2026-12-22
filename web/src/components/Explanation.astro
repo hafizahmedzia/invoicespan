@@ -1,0 +1,76 @@
+---
+import { fixLabel, reviewedOn, targetNames, targetsOf, type Explanation } from "../lib/rules.ts";
+import { longDate, names } from "../lib/text.ts";
+import Text from "./Text.astro";
+
+interface Props {
+  explanation: Explanation;
+  /** Heading level for the parts of the explanation. */
+  level: 2 | 3;
+}
+
+const { explanation, level } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+const Format = `h${level + 1}` as "h3" | "h4";
+const { title, why, terms, fixes } = explanation;
+const targets = targetsOf([explanation]);
+const reviewed = reviewedOn(explanation);
+const ruleSets = [...new Set(targets.map((target) => target.stylesheet))];
+---
+
+<div class="fields">
+  <p class="label">Fields</p>
+  {terms.length > 0 ? (
+    <ul class="strip">
+      {terms.map((term) => (
+        <li>
+          <a class:list={["field", { named: names(title, term) }]} href={`/?q=${term}`}>
+            {term}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p>This rule is not tied to a single field.</p>
+  )}
+</div>
+
+<section>
+  <Heading>Why it fails</Heading>
+  <p>
+    <Text text={why} />
+  </p>
+</section>
+
+<section class="fix">
+  <Heading>How to fix it</Heading>
+  {fixes.map((fix) => (
+    <div>
+      <Format>{fixLabel(fix, fixes)}</Format>
+      <p>
+        <Text text={fix.text} />
+      </p>
+    </div>
+  ))}
+</section>
+
+<dl class="facts">
+  <div>
+    <dt>Applies to</dt>
+    <dd>
+      {targetNames(targets).map((name) => (
+        <span class="target">{name}</span>
+      ))}
+    </dd>
+  </div>
+  <div>
+    <dt>Rule set</dt>
+    <dd>{ruleSets.join(", ")}</dd>
+  </div>
+  <div>
+    <dt>Last reviewed</dt>
+    <dd>
+      <time datetime={reviewed}>{longDate(reviewed)}</time>
+    </dd>
+  </div>
+</dl>

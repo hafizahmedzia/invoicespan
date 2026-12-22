@@ -1,0 +1,86 @@
+---
+import Explanation from "../../components/Explanation.astro";
+import RuleList from "../../components/RuleList.astro";
+import Page from "../../layouts/Page.astro";
+import { NEW_ISSUE } from "../../lib/links.ts";
+import {
+  allRules,
+  relatedRules,
+  syntaxesOf,
+  targetsOf,
+  wordingName,
+  type Rule,
+} from "../../lib/rules.ts";
+
+export function getStaticPaths() {
+  const rules = allRules();
+  return rules.map((rule) => ({
+    params: { slug: rule.slug },
+    props: { rule, related: relatedRules(rule, rules) },
+  }));
+}
+
+interface Props {
+  rule: Rule;
+  related: Rule[];
+}
+
+const { rule, related } = Astro.props;
+const [latest, ...others] = rule.explanations;
+const formats = syntaxesOf(targetsOf(rule.explanations)).join(" and ");
+const report = `${NEW_ISSUE}?title=${encodeURIComponent(`${rule.id}: explanation`)}`;
+---
+
+<Page
+  title={`${rule.id}: ${latest.title} | InvoiceSpan`}
+  description={`${latest.why} How to fix ${rule.id} in ${formats}.`}
+  path={`/rules/${rule.slug}/`}
+>
+  <article>
+    <h1>
+      <span class="id">{rule.id}</span> <span class="problem">{latest.title}</span>
+    </h1>
+    {others.length === 0 ? (
+      <Explanation explanation={latest} level={2} />
+    ) : (
+      <>
+        <nav class="wordings" aria-labelledby="wordings">
+          <p id="wordings">The explanation depends on your format and profile. Choose yours:</p>
+          <ul>
+            {rule.explanations.map((explanation, index) => (
+              <li>
+                <a href={`#wording-${index + 1}`}>{wordingName(explanation)}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {rule.explanations.map((explanation, index) => (
+          <section class="variant" id={`wording-${index + 1}`}>
+            <h2>{wordingName(explanation)}</h2>
+            {explanation.title !== latest.title && <p class="problem">{explanation.title}</p>}
+            <Explanation explanation={explanation} level={3} />
+          </section>
+        ))}
+      </>
+    )}
+  </article>
+
+  {related.length > 0 && (
+    <section>
+      <h2>Rules on the same fields</h2>
+      <RuleList rules={related} />
+    </section>
+  )}
+
+  <section>
+    <h2>Check the whole invoice</h2>
+    <p>
+      The ispan command line tool checks an invoice on your own computer and explains failures like
+      this one. <a href="/install/">Install ispan</a>
+    </p>
+    <p class="quiet">
+      Something wrong or unclear here? <a href={report}>Report it on GitHub</a>, without real
+      invoice data.
+    </p>
+  </section>
+</Page>

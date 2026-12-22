@@ -1,0 +1,93 @@
+---
+import RuleList from "../components/RuleList.astro";
+import Page from "../layouts/Page.astro";
+import { NEW_ISSUE } from "../lib/links.ts";
+import { allRules, targetNames, targetsOf } from "../lib/rules.ts";
+
+const rules = allRules();
+const coverage = new Intl.ListFormat("en").format(
+  targetNames(targetsOf(rules.flatMap(({ explanations }) => explanations))),
+);
+---
+
+<Page
+  title="E-invoice validation errors explained | InvoiceSpan"
+  description={`Plain-English explanations of ${rules.length} e-invoice validation rules for ${coverage}: why the invoice failed and which XML element to fix.`}
+  path="/"
+>
+  <h1>Find the rule your invoice failed</h1>
+  <p class="lead">
+    Why a validator rejected the invoice, and which XML element to fix. Covers {coverage}.
+  </p>
+
+  <form class="search" role="search">
+    <label for="q">Rule ID, field or word</label>
+    <div>
+      <input
+        id="q"
+        name="q"
+        type="text"
+        placeholder="BR-CO-16"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <button type="reset">Clear</button>
+    </div>
+  </form>
+
+  <p class="count" role="status">
+    {rules.length} rules
+  </p>
+  <RuleList rules={rules} searchable />
+  <div class="empty" hidden>
+    <h2>No explanation for this yet</h2>
+    <p>
+      Check the ID against your report, or try a field number such as BT-115. If the rule is
+      missing, <a href={NEW_ISSUE}>ask for it on GitHub</a>. Please leave out real invoice data.
+    </p>
+  </div>
+</Page>
+
+<script>
+  import { search } from "../lib/search.ts";
+
+  const form = document.querySelector<HTMLFormElement>(".search")!;
+  const input = form.querySelector("input")!;
+  const clear = form.querySelector("button")!;
+  const count = document.querySelector<HTMLElement>(".count")!;
+  const empty = document.querySelector<HTMLElement>(".empty")!;
+  const rows = [...document.querySelectorAll<HTMLElement>(".rules li")].map((row) => ({
+    row,
+    id: row.querySelector("a")?.textContent ?? "",
+    terms: (row.querySelector(".terms")?.textContent ?? "").split(" ").filter(Boolean),
+    text: row.dataset["words"] ?? "",
+  }));
+
+  function show() {
+    const query = input.value.trim();
+    const hits = search(rows, query);
+    for (const { row } of rows) row.hidden = true;
+    for (const { row } of hits) row.hidden = false;
+    count.textContent = query ? `${hits.length} of ${rows.length} rules` : `${rows.length} rules`;
+    empty.hidden = hits.length > 0;
+    clear.hidden = !query;
+    history.replaceState(null, "", query ? `/?q=${encodeURIComponent(query)}` : "/");
+    return hits;
+  }
+
+  input.value = new URLSearchParams(location.search).get("q") ?? "";
+  show();
+  input.addEventListener("input", show);
+  form.addEventListener("reset", (event) => {
+    event.preventDefault();
+    input.value = "";
+    show();
+    input.focus();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const [first, ...others] = show();
+    if (first && others.length === 0) first.row.querySelector("a")?.click();
+  });
+</script>

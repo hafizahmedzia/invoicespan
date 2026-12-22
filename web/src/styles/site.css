@@ -1,0 +1,460 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font: var(--weight-regular) 100% / 1.55 var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: var(--size-body);
+  overflow-wrap: break-word;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.column {
+  width: min(100%, calc(var(--layout-column) + 2 * var(--layout-gutter)));
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Text */
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+dl,
+dd,
+pre {
+  margin: 0;
+}
+
+h1,
+.id {
+  font-size: var(--size-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+h2,
+h3 {
+  font-size: var(--size-title);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  color: var(--color-on-surface-variant);
+}
+
+.label,
+.quiet,
+.count {
+  color: var(--color-on-surface-variant);
+  font-size: var(--size-label);
+}
+
+/* Frame */
+
+.skip {
+  position: absolute;
+  inset: var(--space-2) auto auto var(--space-2);
+  z-index: 1;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-box);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.bar {
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+}
+
+.bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-target);
+  color: var(--color-on-surface-variant);
+  font-size: var(--size-label);
+  text-decoration: none;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+}
+
+.bar .wordmark {
+  color: var(--color-on-surface);
+  font-size: var(--size-body);
+  font-weight: var(--weight-bold);
+}
+
+.bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+}
+
+.bar [aria-current] {
+  color: var(--color-on-surface);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+}
+
+main > .lead {
+  margin-top: calc(-1 * var(--space-4));
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+footer {
+  padding-block: 0 var(--space-12);
+}
+
+footer p {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
+  font-size: var(--size-label);
+}
+
+footer a {
+  color: inherit;
+}
+
+/* One rule */
+
+article,
+.variant {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.variant {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-outline);
+}
+
+.wordings ul {
+  padding: 0;
+  list-style: none;
+}
+
+.wordings a {
+  display: flex;
+  align-items: center;
+  min-height: var(--layout-target);
+}
+
+article h1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  font-size: inherit;
+  letter-spacing: normal;
+}
+
+.problem {
+  font-size: var(--size-headline);
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* Joined boxes, like the numbered boxes on a paper form. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 1px 1px 0;
+  list-style: none;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  min-height: var(--layout-target);
+  margin: 0 -1px -1px 0;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-outline);
+  color: var(--color-on-surface);
+  font: var(--weight-medium) 1rem / 1.2 var(--font-mono);
+  text-decoration: none;
+}
+
+.field:hover {
+  text-decoration: underline;
+}
+
+.field:focus-visible {
+  position: relative;
+}
+
+.field.named {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.fix {
+  padding: var(--space-6);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  border-radius: var(--radius-box);
+}
+
+/* The format, UBL or CII, that a fix is for. */
+.fix > div > :first-child {
+  font-size: var(--size-label);
+  font-weight: var(--weight-bold);
+}
+
+.fix > div + div {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-outline);
+}
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+  font-size: var(--size-label);
+}
+
+.facts dt {
+  flex: 0 1 8rem;
+  color: var(--color-on-surface-variant);
+}
+
+/* Moves under its label when there is no room beside it. */
+.facts dd {
+  flex: 1 1 9rem;
+}
+
+.target {
+  display: block;
+}
+
+/* Rule lists */
+
+.rules {
+  padding: 0;
+  list-style: none;
+}
+
+.rules li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr) 7.5rem;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+  font-size: var(--size-label);
+}
+
+.rules li:hover {
+  background: var(--color-surface-container);
+}
+
+.rules a {
+  font-weight: var(--weight-bold);
+}
+
+.terms {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+/* The whole row opens the rule. */
+.rules a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Search */
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.search label {
+  font-weight: var(--weight-medium);
+}
+
+.search > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--layout-target);
+  padding-inline: var(--space-4);
+  background: var(--color-background);
+  color: inherit;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-box);
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 1;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-target);
+  padding-inline: var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: 0;
+  border-radius: var(--radius-box);
+  font: var(--weight-medium) 1rem / 1.2 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.count {
+  margin-bottom: calc(-1 * var(--space-6));
+}
+
+.empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* Commands */
+
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-surface-container);
+  border-radius: var(--radius-box);
+}
+
+/* Wraps, so the whole command can be read before it is copied. */
+.command pre {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: var(--space-3) var(--space-2);
+  white-space: pre-wrap;
+}
+
+.command code {
+  font-weight: var(--weight-regular);
+}
+
+/* Lines break between words, never inside an option such as --profile. */
+.command span {
+  display: inline-block;
+}
+
+/* Copying and filtering need scripts; everything else works without them. */
+@media (scripting: none) {
+  .search,
+  [data-copy] {
+    display: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .bar > div,
+  .bar nav {
+    column-gap: var(--space-4);
+  }
+
+  .rules li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fix {
+    padding: var(--space-4);
+  }
+}
