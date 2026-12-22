@@ -2,10 +2,10 @@ Document Status: In Use (2026-12-22)
 
 # InvoiceSpan ki haalat
 
-## Abhi (2026-12-22, `0.2.5`)
+## Abhi (2026-12-22, `0.2.6`)
 
 - **Ho gaya:** CLI V1 aur W0 pages; Codex ki jaanch ke 31 mein se 28 nukte theek, baqi 3 ki tayyari.
-- **Website:** naya design Marigold saare pages par (owner, 2026-12-22).
+- **Website:** naya design Marigold, "Rang 1", saare pages par (owner, 2026-12-22).
 - **Baqi:** Codex ki dobara jaanch; release ke [faisle](../roadmap/phase-03-release-tayyari.md#owner-se-chahiye) owner se; phir Phase 3. Neeche ka hissa usi din ka pichla record hai.
 
 ## Phase 1 · CLI V1 (2026-12-22, `development` mein merge, `0.1.0`)

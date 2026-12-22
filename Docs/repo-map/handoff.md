@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-22 · Claude, `0.2.6`, Marigold ke rang** — Owner ne teen combinations mein se **Rang 1** (peela aur saaf kaala) chuna, light aur dark ([ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-marigold-ke-rang)). Sirf `design.tokens.json` ke rang badle. **Jaancha:** types, unit 73, bani hui files 10, npm audit 0; axe har qism ke 9 pages par, light aur dark, 1200 aur 360 px, 0 kharabi. **Nahin chala yahan:** poore Chromium tests (47) aur Rust ki dobara jaanch, network sust hone se; GitHub CI push par chalayegi. `0.2.5` ke saare GitHub checks aur paanchon builds pass, Apple Silicon bhi. Owner ne push manzoor kiya.
+
 **2026-12-22 · Claude, `0.2.5`, website ka naya design** — Owner ne chaar namoonon mein se **Marigold** chuna; ab saare 740 pages par, light aur dark ([ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-design-marigold)). Rang aur font `design.tokens.json` mein. Naya: `BR-CO-10` se `BR-CO-17` par farzi raqam ki misaal (`web/src/lib/examples.ts`). Rules ka matn aur Rust ka code nahin badla.
 - **Jaancha (OrbStack):** unit 73, bani hui files 10, npm audit 0, Chromium 47/47 (har page light aur dark, 320 px, 200% matn), Firefox 11/11 chune hue. Version badalne ke baad Rust ke fmt, clippy, tests aur `check_versions` bhi pass; conformance aur KoSIT dobara nahin chale (rules aur engine nahin badle). Owner ne push manzoor kiya; CI push ke baad. `0.2.4` ka Apple Silicon build GitHub par khaali Mac na milne se do dafa cancel hua, `0.2.5` par dekhna hai.
 - **Agla:** Codex: [dobara jaanch ki brief](../briefs/codex-dobara-jaanch-2026-12-22.md); findings Claude theek karega. Phir owner ke release wale faisle.

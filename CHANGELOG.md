@@ -2,6 +2,10 @@
 
 There is no public release yet. The versions below are tags on the way to it.
 
+## 0.2.6 (2026-12-22)
+
+- Website: clearer colours in light and dark, yellow with clean black and white.
+
 ## 0.2.5 (2026-12-22)
 
 - Website: new design on every page, in light and dark, with new fonts.

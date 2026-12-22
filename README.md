@@ -17,7 +17,7 @@ ZUGFeRD and Factur-X PDF files are not supported yet. The XML inside them is CII
 Use Rust 1.100.1 and Cargo. This gets one version of the source, with the sample invoices for the examples below, and installs it.
 
 ```sh
-git clone --depth 1 --branch 0.2.5 https://github.com/hafizahmedzia/invoicespan
+git clone --depth 1 --branch 0.2.6 https://github.com/hafizahmedzia/invoicespan
 cd invoicespan
 cargo install --path cli --locked
 ```

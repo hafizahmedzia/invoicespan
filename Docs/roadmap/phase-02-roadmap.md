@@ -112,6 +112,7 @@ Mode `phase`, Claude, 2026-12-22. Console ka qaida hai ke banane wala khud jaanc
 | W-4 | Font aur layout (5 fonts canvas par) | 1 · Atkinson Hyperlegible; layout board wala | `Approved` (owner, 2026-12-22); usi din W-6 ne badla |
 | W-5 | Public deploy, subdomain, analytics | W0-01 aur Codex ki jaanch ke baad | `Pending` |
 | W-6 | Naya design (4 namoone) | Marigold: rang, font, layout | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-design-marigold) |
+| W-7 | Marigold ke rang (3 combinations asal pages par) | Peela aur gehra neela; owner ne Rang 1 (peela aur saaf kaala) chuna | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-marigold-ke-rang) |
 
 ## Done (W0-01)
 

@@ -45,3 +45,10 @@ CSS se Tailwind par jana: taqreeban ek file (`web/src/styles/site.css`) ka kaam.
 - **Naya:** `BR-CO-10` se `BR-CO-17` par farzi raqam ki misaal (`web/src/lib/examples.ts`). Sahi jawab code khud ginta hai aur test use wazahat ke elements se milata hai. Baqi pages par misaal nahin, taa-ke koi ghalat misaal na bane.
 - **Dark:** namoona sirf light tha; dark rang usi se nikale, contrast har page par axe se jaancha jata hai.
 - **Badalna ho to:** `design.tokens.json`, `web/src/styles/site.css` aur font ke do packages.
+
+## Tabdeeli (2026-12-22): Marigold Ke Rang
+
+- **Faisla (owner, 2026-12-22):** "Rang 1", peela aur saaf kaala, light aur dark. Font aur layout wahi.
+- **Kyun:** pehle peela bohat tez aur kaala bhoora tha; dark mein bhoori zameen par saara matn peela tha. Ab zameen safed ya saaf kaali, matn kaala ya safed, aur dark mein peela sirf button, kinare aur aham jagah par.
+- **Doosre options:** peela aur gehra neela; halka peela aur gehra hara.
+- **Badalna ho to:** sirf `design.tokens.json` ka `color` hissa.
