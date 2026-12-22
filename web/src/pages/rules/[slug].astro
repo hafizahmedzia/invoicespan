@@ -1,7 +1,12 @@
 ---
-import Explanation from "../../components/Explanation.astro";
+import Example from "../../components/Example.astro";
+import Facts from "../../components/Facts.astro";
+import Fields from "../../components/Fields.astro";
+import Fix from "../../components/Fix.astro";
 import RuleList from "../../components/RuleList.astro";
+import Why from "../../components/Why.astro";
 import Page from "../../layouts/Page.astro";
+import { EXAMPLES } from "../../lib/examples.ts";
 import { NEW_ISSUE } from "../../lib/links.ts";
 import {
   allRules,
@@ -36,6 +41,7 @@ const title = same ? latest.title : `${titles.length} different causes`;
 const description = same
   ? latest.why
   : titles.map(({ label, title }) => `${label}: ${title}.`).join(" ");
+const example = EXAMPLES[rule.id];
 const report = `${NEW_ISSUE}&title=${encodeURIComponent(`${rule.id}: explanation`)}`;
 ---
 
@@ -44,14 +50,17 @@ const report = `${NEW_ISSUE}&title=${encodeURIComponent(`${rule.id}: explanation
   description={`${description} How to fix ${rule.id} in ${formats}.`}
   path={`/rules/${rule.slug}/`}
 >
-  <article>
-    <h1>
-      <span class="id">{rule.id}</span> <span class="problem">{problem}</span>
-    </h1>
-    {others.length === 0 ? (
-      <Explanation explanation={latest} level={2} />
-    ) : (
-      <>
+  <div slot="hero" class="rule">
+    <div>
+      <h1>
+        <span class="id">{rule.id}</span> <span class="problem">{problem}</span>
+      </h1>
+      {others.length === 0 ? (
+        <>
+          <Why explanation={latest} level={2} />
+          {example && <Facts explanation={latest} />}
+        </>
+      ) : (
         <nav class="wordings" aria-labelledby="wordings">
           <p id="wordings">The explanation depends on your format and profile. Choose yours:</p>
           <ul>
@@ -62,16 +71,42 @@ const report = `${NEW_ISSUE}&title=${encodeURIComponent(`${rule.id}: explanation
             ))}
           </ul>
         </nav>
-        {rule.explanations.map((explanation, index) => (
-          <section class="variant" id={`wording-${index + 1}`}>
-            <h2>{wordingName(explanation)}</h2>
-            {!same && <p class="problem">{explanation.title}</p>}
-            <Explanation explanation={explanation} level={3} />
-          </section>
-        ))}
-      </>
-    )}
-  </article>
+      )}
+    </div>
+    {others.length === 0 &&
+      (example ? (
+        <Example example={example} />
+      ) : (
+        <div class="paper">
+          <Fields explanation={latest} />
+          <Facts explanation={latest} />
+        </div>
+      ))}
+  </div>
+
+  {others.length === 0 && (
+    <Fragment slot="band">
+      <Fix explanation={latest} level={2} example={example} />
+    </Fragment>
+  )}
+
+  {others.length > 0 &&
+    rule.explanations.map((explanation, index) => (
+      <section class="variant" id={`wording-${index + 1}`}>
+        <h2>{wordingName(explanation)}</h2>
+        {!same && <p class="problem">{explanation.title}</p>}
+        <div class="rule">
+          <div>
+            <Why explanation={explanation} level={3} />
+          </div>
+          <div class="paper">
+            <Fields explanation={explanation} />
+            <Facts explanation={explanation} />
+          </div>
+        </div>
+        <Fix explanation={explanation} level={3} />
+      </section>
+    ))}
 
   {related.length > 0 && (
     <section>

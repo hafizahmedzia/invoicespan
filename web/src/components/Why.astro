@@ -1,0 +1,22 @@
+---
+import { neverFails, type Explanation } from "../lib/rules.ts";
+import Text from "./Text.astro";
+
+interface Props {
+  explanation: Explanation;
+  /** Heading level. */
+  level: 2 | 3;
+}
+
+const { explanation, level } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+const advice = neverFails(explanation);
+---
+
+{advice && <p class="advice">{advice}</p>}
+<section>
+  <Heading>{explanation.fixes.some((fix) => fix.active) ? "Why it fails" : "What it asks"}</Heading>
+  <p>
+    <Text text={explanation.why} />
+  </p>
+</section>

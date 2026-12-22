@@ -1,0 +1,49 @@
+---
+import { right, xml, type Example } from "../lib/examples.ts";
+import { fixLabel, syntaxesOf, type Explanation } from "../lib/rules.ts";
+import Text from "./Text.astro";
+
+interface Props {
+  explanation: Explanation;
+  /** Heading level. */
+  level: 2 | 3;
+  example?: Example | undefined;
+}
+
+const { explanation, level, example } = Astro.props;
+const { fixes } = explanation;
+const Heading = `h${level}` as "h2" | "h3";
+const Format = `h${level + 1}` as "h3" | "h4";
+---
+
+<section class="fix">
+  <Heading>How to fix it</Heading>
+  <div class="formats">
+    {fixes.map((fix) => (
+      <div>
+        <Format>{fixLabel(fix, fixes)}</Format>
+        <p>
+          <Text text={fix.text} />
+        </p>
+        {example &&
+          syntaxesOf(fix.targets).map((syntax) => {
+            const place = example.places[syntax];
+            return <pre>
+                <code>
+                  <span>{`<${place.parent}>`}</span>
+                  <del>
+                    <span class="unseen">wrong: </span>
+                    {xml(place, example.wrong)}
+                  </del>
+                  <ins>
+                    <span class="unseen">right: </span>
+                    {xml(place, right(example))}
+                  </ins>
+                  <span>{`</${place.parent}>`}</span>
+                </code>
+              </pre>;
+          })}
+      </div>
+    ))}
+  </div>
+</section>

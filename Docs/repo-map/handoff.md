@@ -2,6 +2,10 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-22 · Claude, `0.2.5`, website ka naya design** — Owner ne chaar namoonon mein se **Marigold** chuna; ab saare 740 pages par, light aur dark ([ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-design-marigold)). Rang aur font `design.tokens.json` mein. Naya: `BR-CO-10` se `BR-CO-17` par farzi raqam ki misaal (`web/src/lib/examples.ts`). Rules ka matn aur Rust ka code nahin badla.
+- **Jaancha (OrbStack):** unit 73, bani hui files 10, npm audit 0, Chromium 47/47 (har page light aur dark, 320 px, 200% matn), Firefox 11/11 chune hue. Version badalne ke baad Rust ke fmt, clippy, tests aur `check_versions` bhi pass; conformance aur KoSIT dobara nahin chale (rules aur engine nahin badle). Owner ne push manzoor kiya; CI push ke baad. `0.2.4` ka Apple Silicon build GitHub par khaali Mac na milne se do dafa cancel hua, `0.2.5` par dekhna hai.
+- **Agla:** Codex: [dobara jaanch ki brief](../briefs/codex-dobara-jaanch-2026-12-22.md); findings Claude theek karega. Phir owner ke release wale faisle.
+
 **2026-12-22 · Claude, `0.2.4`, Codex ki jaanch ka hal** — Codex ki poori jaanch (repo se bahar, 31 findings: 6 Blocker, 21 Important, 4 Minor) mein se code, wazahat, web, tests aur docs wali sab theek: R01–R04, R06–R21, R23, R25–R31. Khulasa [CHANGELOG](../../CHANGELOG.md), daawon ka saboot aur hudood [validation-evidence](../architecture/validation-evidence.md).
 - **Release wale teen (R05, R22, R24):** tayyari ho gayi, faisla owner ka: [phase-03](../roadmap/phase-03-release-tayyari.md#owner-se-chahiye) faisle 5, 7, 8, 9. GitHub par private security report aur immutable releases dono abhi band hain; koi setting nahin badli.
 - **Naya:** `scripts/v1_fixes.py`, `v1_names.py`, `check_docs.py`; `rules-pack/contract-cases.toml`; wazahat mein `active = false` (28 rules); `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, issue form.

@@ -17,54 +17,64 @@ const profiles = [...new Set(targets.map(({ profile }) => profile))];
   description="Install ispan, fetch the validation rules once, and check e-invoices on your own computer. Invoices are never uploaded."
   path="/install/"
 >
-  <h1>Install the ispan CLI</h1>
-  <p class="lead">
-    ispan checks invoices on your own computer and explains failures in plain English. Invoices are
-    never uploaded.
-  </p>
+  <Fragment slot="hero">
+    <h1>Install the ispan CLI</h1>
+    <p class="lead">
+      ispan checks invoices on your own computer and explains failures in plain English. Invoices
+      are never uploaded.
+    </p>
+  </Fragment>
 
-  <section>
+  <section class="step">
     <h2>1. Install from source</h2>
-    <p>You need Rust {rust}, Cargo and Git. Get the source, which has sample invoices too:</p>
-    <Command command={readmeCommand(readme, "git clone")} />
-    <p>Go to its folder, and install ispan from there:</p>
-    <Command command={readmeCommand(readme, "cd ")} />
-    <Command command={readmeCommand(readme, "cargo install")} />
+    <div>
+      <p>You need Rust {rust}, Cargo and Git. Get the source, which has sample invoices too:</p>
+      <Command command={readmeCommand(readme, "git clone")} />
+      <p>Go to its folder, and install ispan from there:</p>
+      <Command command={readmeCommand(readme, "cd ")} />
+      <Command command={readmeCommand(readme, "cargo install")} />
+    </div>
   </section>
 
-  <section>
+  <section class="step">
     <h2>2. Download the rules</h2>
-    <p>
-      This downloads the validation rules and verifies them. They are not part of InvoiceSpan and
-      have their own terms. After this step, checking works offline.
-    </p>
-    <Command command={readmeCommand(readme, "ispan rules ")} />
-  </section>
-
-  <section>
-    <h2>3. Check an invoice</h2>
-    <p>
-      Stay in that folder to use its <a href={repoFile("examples/invoices")}>sample invoices</a>, or
-      give the path of your own XML file.
-    </p>
-    <Command command={readmeCommand(readme, "ispan check")} />
-    {profiles.length > 1 && (
+    <div>
       <p>
-        --profile says which rules to use:{" "}
-        {new Intl.ListFormat("en", { type: "disjunction" }).format(profiles)}.
+        This downloads the validation rules and verifies them. They are not part of InvoiceSpan and
+        have their own terms. After this step, checking works offline.
       </p>
-    )}
-    <p>This sample fails on purpose, so you can see an explanation:</p>
-    <Command command={readmeCommand(readme, "ispan check", "fail-")} />
-    <p>For CI, ask for a JSON report:</p>
-    <Command command={readmeCommand(readme, "ispan check", "--format json")} />
+      <Command command={readmeCommand(readme, "ispan rules ")} />
+    </div>
   </section>
 
-  <section>
+  <section class="step">
+    <h2>3. Check an invoice</h2>
+    <div>
+      <p>
+        Stay in that folder to use its <a href={repoFile("examples/invoices")}>sample invoices</a>,
+        or give the path of your own XML file.
+      </p>
+      <Command command={readmeCommand(readme, "ispan check")} />
+      {profiles.length > 1 && (
+        <p>
+          --profile says which rules to use:{" "}
+          {new Intl.ListFormat("en", { type: "disjunction" }).format(profiles)}.
+        </p>
+      )}
+      <p>This sample fails on purpose, so you can see an explanation:</p>
+      <Command command={readmeCommand(readme, "ispan check", "fail-")} />
+      <p>For CI, ask for a JSON report:</p>
+      <Command command={readmeCommand(readme, "ispan check", "--format json")} />
+    </div>
+  </section>
+
+  <section class="step">
     <h2>Before you rely on it</h2>
-    <p>
-      The <a href={repoFile("README.md")}>README</a> lists what this version supports, the exit
-      codes for CI and how reports mask personal data.
-    </p>
+    <div>
+      <p>
+        The <a href={repoFile("README.md")}>README</a> lists what this version supports, the exit
+        codes for CI and how reports mask personal data.
+      </p>
+    </div>
   </section>
 </Page>

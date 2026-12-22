@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "smol-toml";
+import { EXAMPLES, money, right, xml } from "../src/lib/examples.ts";
 import { readmeCommand, readmeTag } from "../src/lib/readme.ts";
 import { readRepoFile, readRepoFolder } from "../src/lib/repo.ts";
 import {
@@ -13,6 +14,7 @@ import {
   neverFails,
   relatedRules,
   reviewedOn,
+  syntaxesOf,
   targetNames,
   targetsOf,
   wordingName,
@@ -485,4 +487,30 @@ describe("repository", () => {
     assert.ok(dockerfile.includes(`FROM ${web.node.image}@${web.node.digest}\n`));
     assert.ok(dockerfile.includes(`playwright@${web.dependencies["@playwright/test"]} `));
   });
+});
+
+it("calculates every worked example, and shows it where the rule and its fixes point", () => {
+  const rules = allRules();
+  for (const [id, example] of Object.entries(EXAMPLES)) {
+    const rule = rules.find((one) => one.id === id)!;
+    assert.equal(rule.explanations.length, 1, id);
+    const [{ terms, fixes }] = rule.explanations;
+    assert.equal(terms[0], example.result.term, id);
+    assert.notEqual(right(example), example.wrong, id);
+    for (const fix of fixes) {
+      const [syntax, ...others] = syntaxesOf(fix.targets);
+      assert.equal(others.length, 0, id);
+      assert.ok(fix.text.includes(example.places[syntax!].element), `${id} ${syntax}`);
+    }
+  }
+  const results = Object.values(EXAMPLES).map((example) => money(right(example)));
+  assert.deepEqual(results, [
+    ...["1,050.00", "100.00", "50.00", "1,000.00", "178.00", "1,190.00", "990.00", "190.00"],
+  ]);
+  const { places, wrong } = EXAMPLES["BR-CO-16"]!;
+  assert.equal(
+    xml(places.UBL, wrong),
+    '<cbc:PayableAmount currencyID="EUR">1190.00</cbc:PayableAmount>',
+  );
+  assert.equal(xml(places.CII, wrong), "<ram:DuePayableAmount>1190.00</ram:DuePayableAmount>");
 });

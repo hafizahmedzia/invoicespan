@@ -3,13 +3,17 @@ import Page from "../layouts/Page.astro";
 ---
 
 <Page title="Page not found | InvoiceSpan" description="This page does not exist.">
-  <h1>There is no page here</h1>
-  <p class="lead">The rule may not have an explanation yet, or the address has a typing mistake.</p>
-  <p>
-    <a class="button" href="/">
-      Search all rules
-    </a>
-  </p>
+  <Fragment slot="hero">
+    <h1>There is no page here</h1>
+    <p class="lead">
+      The rule may not have an explanation yet, or the address has a typing mistake.
+    </p>
+    <p>
+      <a class="button" href="/">
+        Search all rules
+      </a>
+    </p>
+  </Fragment>
 </Page>
 
 <script>

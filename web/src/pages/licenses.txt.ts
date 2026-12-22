@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 // The fonts are copied into the site, and their license asks for its text to go with them.
-const FONTS = ["atkinson-hyperlegible-next", "atkinson-hyperlegible-mono"];
+const FONTS = ["bricolage-grotesque", "jetbrains-mono"];
 
 export function GET() {
   const texts = FONTS.map((name) => {

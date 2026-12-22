@@ -131,7 +131,13 @@ it("sends no address to other sites, and has the license of each font", () => {
   const licenses = readFileSync("dist/licenses.txt", "utf8");
   assert.equal(licenses.match(/SIL OPEN FONT LICENSE Version 1\.1/g)?.length, 2);
   for (const font of globSync("dist/**/*.woff2")) {
-    assert.ok(licenses.includes(font.match(/atkinson-hyperlegible-(?:next|mono)/)![0]), font);
+    assert.ok(licenses.includes(font.match(/bricolage-grotesque|jetbrains-mono/)![0]), font);
+  }
+});
+
+it("shows no empty panel", () => {
+  for (const { path, html } of pages) {
+    assert.doesNotMatch(html, /<div class="(?:column|band|sheet)">\s*<\/div>/, path);
   }
 });
 

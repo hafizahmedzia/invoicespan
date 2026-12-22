@@ -1,0 +1,34 @@
+---
+import { reviewedOn, targetNames, targetsOf, type Explanation } from "../lib/rules.ts";
+import { longDate } from "../lib/text.ts";
+
+interface Props {
+  explanation: Explanation;
+}
+
+const { explanation } = Astro.props;
+const targets = targetsOf([explanation]);
+const reviewed = reviewedOn(explanation);
+const ruleSets = [...new Set(targets.map((target) => target.stylesheet))];
+---
+
+<dl class="facts">
+  <div>
+    <dt>Applies to</dt>
+    <dd>
+      {targetNames(targets).map((name) => (
+        <span class="target">{name}</span>
+      ))}
+    </dd>
+  </div>
+  <div>
+    <dt>Rule set</dt>
+    <dd>{ruleSets.join(", ")}</dd>
+  </div>
+  <div>
+    <dt>Last reviewed</dt>
+    <dd>
+      <time datetime={reviewed}>{longDate(reviewed)}</time>
+    </dd>
+  </div>
+</dl>

@@ -1,0 +1,27 @@
+---
+import type { Explanation } from "../lib/rules.ts";
+import { names } from "../lib/text.ts";
+
+interface Props {
+  explanation: Explanation;
+}
+
+const { title, terms } = Astro.props.explanation;
+---
+
+<div class="fields">
+  <p class="label">{terms.length === 1 ? "Field" : "Fields"}</p>
+  {terms.length > 0 ? (
+    <ul>
+      {terms.map((term) => (
+        <li>
+          <a class:list={["field", { named: names(title, term) }]} href={`/?q=${term}`}>
+            {term}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p>This rule is not tied to a single field.</p>
+  )}
+</div>

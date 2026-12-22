@@ -3,7 +3,7 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 # ADR-009: Wazahat Pages Ka Stack (Astro, Saada CSS)
 
 - **Date:** 2026-12-22
-- **Status:** Accepted (owner, 2026-12-22): stack, rang, font aur layout.
+- **Status:** Accepted (owner, 2026-12-22): stack, rang, font aur layout. Rang, font aur layout usi din badle: [neeche](#tabdeeli-2026-12-22-design-marigold).
 - **Mutalliq:** [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) (Phase 2 sirf wazahat pages), [phase-02-roadmap](../roadmap/phase-02-roadmap.md).
 
 ## Context
@@ -36,3 +36,12 @@ Console ka default web stack Astro ke saath React, Tailwind CSS aur shadcn/ui ha
 ## Badalna Ho To
 
 CSS se Tailwind par jana: taqreeban ek file (`web/src/styles/site.css`) ka kaam. URL ki shakal public hone ke baad badalni mushkil hai (purane links ke redirects chahiye honge).
+
+## Tabdeeli (2026-12-22): Design Marigold
+
+- **Faisla (owner, 2026-12-22):** chaar namoonon mein se "Marigold". Decision 2 ka "Textmarker" aur "Atkinson Hyperlegible" ab laagu nahin: rang gehra peela, siyahi aur kaghaz; font Bricolage Grotesque aur code ke liye JetBrains Mono (dono OFL-1.1, site ke apne host se). Baqi faisle (saada CSS, tokens ka ek malik, system ka dark mode, URL) wahi.
+- **Kyun:** pehla design owner ko bohot saada laga.
+- **Qeemat:** Bricolage mein `0`/`O` aur `1`/`l`/`I` ka farq Atkinson jitna saaf nahin. Rule IDs bare size mein hain, search `0` aur `O` jaisi ghalti khud theek nahin karti, aur XML JetBrains Mono mein hai jahan farq saaf hai.
+- **Naya:** `BR-CO-10` se `BR-CO-17` par farzi raqam ki misaal (`web/src/lib/examples.ts`). Sahi jawab code khud ginta hai aur test use wazahat ke elements se milata hai. Baqi pages par misaal nahin, taa-ke koi ghalat misaal na bane.
+- **Dark:** namoona sirf light tha; dark rang usi se nikale, contrast har page par axe se jaancha jata hai.
+- **Badalna ho to:** `design.tokens.json`, `web/src/styles/site.css` aur font ke do packages.

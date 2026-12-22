@@ -15,25 +15,29 @@ const coverage = new Intl.ListFormat("en").format(
   description={`Plain-English explanations of ${rules.length} e-invoice validation rules for ${coverage}: why the invoice failed and which XML element to fix.`}
   path="/"
 >
-  <h1>Find the rule your invoice failed</h1>
-  <p class="lead">
-    Why a validator rejected the invoice, and which XML element to fix. Covers {coverage}.
-  </p>
+  <Fragment slot="hero">
+    <h1>Why did my invoice fail?</h1>
+    <p class="lead">
+      Find the rule that your validator names. See why it failed, and which XML element to fix.
+      Covers {coverage}.
+    </p>
 
-  <form class="search" role="search">
-    <label for="q">Rule ID, field or word</label>
-    <div>
-      <input
-        id="q"
-        type="text"
-        placeholder="BR-CO-16"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-      />
-      <button type="reset">Clear</button>
-    </div>
-  </form>
+    <form class="search" role="search">
+      <label for="q">Rule ID, field or word</label>
+      <div>
+        <input
+          id="q"
+          type="text"
+          placeholder="BR-CO-16"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="reset">Clear</button>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+  </Fragment>
 
   <p class="count" role="status">
     {rules.length} rules
@@ -53,7 +57,7 @@ const coverage = new Intl.ListFormat("en").format(
 
   const form = document.querySelector<HTMLFormElement>(".search")!;
   const input = form.querySelector("input")!;
-  const clear = form.querySelector("button")!;
+  const clear = form.querySelector<HTMLButtonElement>("[type=reset]")!;
   const count = document.querySelector<HTMLElement>(".count")!;
   const empty = document.querySelector<HTMLElement>(".empty")!;
   const rows = [...document.querySelectorAll<HTMLElement>(".rules li")].map((row) => ({
@@ -93,5 +97,6 @@ const coverage = new Intl.ListFormat("en").format(
     event.preventDefault();
     const [first, ...others] = show();
     if (first && others.length === 0) first.row.querySelector("a")?.click();
+    else count.scrollIntoView();
   });
 </script>

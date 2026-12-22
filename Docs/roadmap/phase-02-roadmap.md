@@ -47,7 +47,7 @@ Sab exact version par, aur har ek kam az kam 7 din purani release (nayi release 
 | `smol-toml` | 1.9.1 | BSD-3-Clause | TOML parhta hai |
 | `typescript` | 6.0.3 | Apache-2.0 | Type check; 7.x abhi `@astrojs/check` ke saath nahin chalta |
 | `@astrojs/check` | 0.9.12 | MIT | Astro files ka type check |
-| `@fontsource-variable/atkinson-hyperlegible-next`, `-mono` | 5.3.1 | OFL-1.1 | Font ki files; site ke apne host se jati hain |
+| `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/jetbrains-mono` | 5.3.2, 5.3.1 | OFL-1.1 | Font ki files; site ke apne host se jati hain |
 | `@types/node` | 26.6.12 | MIT | Type check ko Node ke functions batata hai |
 | `prettier`, `prettier-plugin-astro` | 3.10.3, 1.1.2 | MIT | Code ki shakal |
 | `@playwright/test` | 1.66.0 | Apache-2.0 | Asal browser mein checks |
@@ -106,11 +106,12 @@ Mode `phase`, Claude, 2026-12-22. Console ka qaida hai ke banane wala khud jaanc
 
 | # | Sawal | Tajweez | Haalat |
 | --- | --- | --- | --- |
-| W-1 | Rang (5 options canvas par) | 4 · Textmarker | `Approved` (owner, 2026-12-22) |
+| W-1 | Rang (5 options canvas par) | 4 · Textmarker | `Approved` (owner, 2026-12-22); usi din W-6 ne badla |
 | W-2 | Upar ki dependencies | Sab manzoor | `Approved` (owner, 2026-12-22) |
 | W-3 | React, Tailwind, shadcn/ui aur ESLint ke baghair, saada CSS | Haan | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md) |
-| W-4 | Font aur layout (5 fonts canvas par) | 1 · Atkinson Hyperlegible; layout board wala | `Approved` (owner, 2026-12-22) |
+| W-4 | Font aur layout (5 fonts canvas par) | 1 · Atkinson Hyperlegible; layout board wala | `Approved` (owner, 2026-12-22); usi din W-6 ne badla |
 | W-5 | Public deploy, subdomain, analytics | W0-01 aur Codex ki jaanch ke baad | `Pending` |
+| W-6 | Naya design (4 namoone) | Marigold: rang, font, layout | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-design-marigold) |
 
 ## Done (W0-01)
 

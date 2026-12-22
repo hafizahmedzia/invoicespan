@@ -72,6 +72,8 @@ test("the keyboard reaches everything, visibly and in order", async ({ page }) =
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Clear" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Search" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "BR-CO-16" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/rules/br-co-16/");

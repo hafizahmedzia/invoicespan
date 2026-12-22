@@ -5,6 +5,7 @@
 }
 
 html {
+  --focus: var(--color-primary);
   background: var(--color-background);
   color: var(--color-on-surface);
   font: var(--weight-regular) 100% / 1.55 var(--font-sans);
@@ -29,8 +30,8 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 main:focus {
@@ -51,24 +52,37 @@ pre {
   margin: 0;
 }
 
+ul {
+  padding: 0;
+  list-style: none;
+}
+
 h1,
 .id {
   font-size: var(--size-display);
   font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
   text-wrap: balance;
 }
 
-h2,
-h3 {
+h2 {
+  font-size: var(--size-headline);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+h3,
+h4 {
   font-size: var(--size-title);
   font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
 a {
-  color: var(--color-primary);
+  color: inherit;
   text-underline-offset: 0.2em;
 }
 
@@ -78,13 +92,18 @@ a:hover {
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.94em;
-  font-weight: var(--weight-medium);
+  font-size: 0.92em;
+  font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
 
+p {
+  max-width: var(--layout-text);
+}
+
 .lead {
-  color: var(--color-on-surface-variant);
+  max-width: 34em;
+  font-size: var(--size-lead);
 }
 
 .label,
@@ -94,13 +113,22 @@ code {
   font-size: var(--size-label);
 }
 
-/* A rule that the publisher ships without a test. */
-.advice {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 3px solid var(--color-outline-variant);
+/* Only for somebody who listens: colour and a line through say the same. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-/* Frame */
+/* A rule that the publisher ships without a test. */
+.advice {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid currentColor;
+}
+
+/* Frame: marigold on top, then the dark panel with the fix, then a sheet of paper. */
 
 .skip {
   position: absolute;
@@ -109,7 +137,7 @@ code {
   padding: var(--space-3) var(--space-4);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-control);
 }
 
 .skip:not(:focus) {
@@ -117,8 +145,10 @@ code {
   pointer-events: none;
 }
 
-.bar {
-  border-bottom: 1px solid var(--color-outline-variant);
+.bar,
+.hero {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 .bar > div {
@@ -127,14 +157,13 @@ code {
   align-items: center;
   justify-content: space-between;
   column-gap: var(--space-6);
+  padding-block: var(--space-3);
 }
 
 .bar a {
   display: inline-flex;
   align-items: center;
   min-height: var(--layout-target);
-  color: var(--color-on-surface-variant);
-  font-size: var(--size-label);
   text-decoration: none;
 }
 
@@ -143,9 +172,9 @@ code {
 }
 
 .bar .wordmark {
-  color: var(--color-on-surface);
-  font-size: var(--size-body);
+  font-size: var(--size-title);
   font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
 }
 
 .bar nav {
@@ -155,22 +184,45 @@ code {
 }
 
 .bar [aria-current] {
-  color: var(--color-on-surface);
   font-weight: var(--weight-medium);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.4em;
 }
 
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-  padding-block: var(--space-12);
+.hero {
+  padding-block: var(--space-8) calc(var(--space-12) + var(--radius-sheet));
 }
 
-main > .lead {
-  margin-top: calc(-1 * var(--space-4));
+.hero > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.band,
+.sheet {
+  position: relative;
+  margin-top: calc(-1 * var(--radius-sheet));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+
+.band {
+  --focus: var(--color-inverse-primary);
+  padding-block: var(--space-12) calc(var(--space-12) + var(--radius-sheet));
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+}
+
+.sheet {
+  padding-block: var(--space-12);
+  background: var(--color-background);
+}
+
+.sheet > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
 }
 
 section {
@@ -179,60 +231,141 @@ section {
   gap: var(--space-2);
 }
 
-footer {
-  padding-block: 0 var(--space-12);
+footer p {
+  max-width: calc(var(--layout-column) + 2 * var(--layout-gutter));
 }
 
-footer p {
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-outline-variant);
+footer {
+  padding-block: var(--space-6) var(--space-12);
   color: var(--color-on-surface-variant);
   font-size: var(--size-label);
 }
 
-footer a {
-  color: inherit;
-}
-
 /* One rule */
 
-article,
-.variant {
+.rule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-12);
+  align-items: start;
+}
+
+.rule > :first-child {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
+  gap: var(--space-6);
+}
+
+.rule h1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  font-size: inherit;
+  letter-spacing: normal;
+}
+
+.id {
+  font-size: var(--size-id);
+}
+
+.problem {
+  font-size: var(--size-headline);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  text-wrap: pretty;
+}
+
+.hero .rule h2 {
+  font-size: var(--size-title);
 }
 
 .variant {
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-outline-variant);
-}
-
-.wordings ul {
-  padding: 0;
-  list-style: none;
+  gap: var(--space-6);
+  padding-top: var(--space-8);
+  border-top: 2px solid var(--color-on-surface);
+  scroll-margin-top: var(--space-4);
 }
 
 .wordings a {
   display: flex;
   align-items: center;
   min-height: var(--layout-target);
+  font-weight: var(--weight-medium);
 }
 
-article h1 {
+/* The invoice, or what the rule looks at. */
+.paper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  font-size: inherit;
-  letter-spacing: normal;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-surface-bright);
+  color: var(--color-on-surface);
+  border: 2px solid var(--color-primary);
 }
 
-.problem {
-  font-size: var(--size-headline);
-  font-weight: var(--weight-medium);
-  letter-spacing: normal;
-  line-height: 1.28;
-  text-wrap: pretty;
+.hero .paper {
+  margin-inline-end: var(--space-3);
+  box-shadow: var(--space-3) var(--space-3) 0 var(--color-primary);
+}
+
+.paper h2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* An amount moves under its label when there is no room beside it. */
+.sum > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.sum dt {
+  min-width: 0;
+  color: inherit;
+}
+
+.sum dt a {
+  display: block;
+  width: fit-content;
+  color: var(--color-on-surface-variant);
+  font-size: var(--size-label);
+  font-weight: var(--weight-regular);
+}
+
+.sum dd {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.sum .result {
+  border-top: 3px solid var(--color-on-surface);
+  font-size: var(--size-title);
+  font-weight: var(--weight-bold);
+}
+
+.result del {
+  display: block;
+  color: var(--color-error);
+  text-decoration-thickness: 2px;
+}
+
+.result ins {
+  display: inline-block;
+  margin-top: var(--space-1);
+  padding-inline: var(--space-2);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
 }
 
 .fields {
@@ -241,23 +374,19 @@ article h1 {
   gap: var(--space-2);
 }
 
-/* Joined boxes, like the numbered boxes on a paper form. */
-.strip {
+.fields ul {
   display: flex;
   flex-wrap: wrap;
-  padding: 0 1px 1px 0;
-  list-style: none;
+  gap: var(--space-2);
 }
 
 .field {
   display: flex;
   align-items: center;
   min-height: var(--layout-target);
-  margin: 0 -1px -1px 0;
   padding-inline: var(--space-4);
-  border: 1px solid var(--color-outline-variant);
-  color: var(--color-on-surface);
-  font: var(--weight-medium) 1rem / 1.2 var(--font-mono);
+  border: 2px solid var(--color-primary);
+  font: var(--weight-medium) 1.0625rem / 1.2 var(--font-mono);
   text-decoration: none;
 }
 
@@ -265,32 +394,71 @@ article h1 {
   text-decoration: underline;
 }
 
-.field:focus-visible {
-  position: relative;
-}
-
 .field.named {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .fix {
+  gap: var(--space-6);
+}
+
+.fix > h2,
+.fix > h3 {
+  color: var(--color-inverse-primary);
+}
+
+.formats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-8) var(--space-12);
+}
+
+.formats > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.variant .fix {
+  --focus: var(--color-inverse-primary);
   padding: var(--space-6);
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-  border-radius: var(--radius-box);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+  border-radius: var(--radius-sheet);
 }
 
-/* The format, UBL or CII, that a fix is for. */
-.fix > div > :first-child {
-  font-size: var(--size-label);
-  font-weight: var(--weight-bold);
-}
-
-.fix > div + div {
+/* Each line of the file is a block, so the spaces of the template do not count. */
+.fix pre {
   margin-top: var(--space-2);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-outline-variant);
+  white-space: normal;
+}
+
+.fix code > * {
+  display: block;
+}
+
+.fix del,
+.fix ins {
+  padding-inline-start: 1.5em;
+  text-decoration: none;
+}
+
+.fix del {
+  color: var(--color-inverse-error);
+}
+
+.fix del::before {
+  content: "- ";
+}
+
+.fix ins {
+  color: var(--color-inverse-primary);
+}
+
+.fix ins::before {
+  content: "+ ";
 }
 
 .facts > div {
@@ -304,7 +472,14 @@ article h1 {
 
 .facts dt {
   flex: 0 1 8rem;
+}
+
+.paper .facts dt {
   color: var(--color-on-surface-variant);
+}
+
+.rule > :first-child .facts > div {
+  border-color: currentColor;
 }
 
 /* Moves under its label when there is no room beside it. */
@@ -318,19 +493,14 @@ article h1 {
 
 /* Rule lists */
 
-.rules {
-  padding: 0;
-  list-style: none;
-}
-
 .rules li {
   position: relative;
   display: grid;
-  grid-template-columns: 12.5rem minmax(0, 1fr) 7.5rem;
-  gap: var(--space-1) var(--space-4);
-  padding-block: var(--space-3);
-  border-top: 1px solid var(--color-outline-variant);
-  font-size: var(--size-label);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-1) var(--space-6);
+  align-items: baseline;
+  padding-block: var(--space-4);
+  border-bottom: 2px solid var(--color-on-surface);
 }
 
 .rules li:hover {
@@ -338,7 +508,15 @@ article h1 {
 }
 
 .rules a {
+  font-size: var(--size-headline);
   font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.rules a:hover {
+  text-decoration: underline;
 }
 
 .rules .title {
@@ -346,6 +524,7 @@ article h1 {
 }
 
 .terms {
+  grid-column: 2;
   color: var(--color-on-surface-variant);
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -364,6 +543,7 @@ article h1 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+  max-width: 48rem;
 }
 
 .search label {
@@ -372,19 +552,31 @@ article h1 {
 
 .search > div {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-bright);
+  color: var(--color-on-surface);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-control);
 }
 
 input {
-  flex: 1;
+  flex: 1 1 7rem;
   min-width: 0;
   min-height: var(--layout-target);
   padding-inline: var(--space-4);
-  background: var(--color-background);
+  background: none;
   color: inherit;
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-box);
+  border: 0;
+  border-radius: var(--radius-control);
   font: inherit;
+  font-size: var(--size-lead);
+}
+
+input:focus-visible {
+  outline-offset: 0;
 }
 
 input::placeholder {
@@ -397,18 +589,27 @@ button,
   display: inline-flex;
   align-items: center;
   min-height: var(--layout-target);
-  padding-inline: var(--space-4);
+  padding-inline: var(--space-6);
   background: var(--color-primary);
   color: var(--color-on-primary);
   border: 0;
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-control);
   font: var(--weight-medium) 1rem / 1.2 var(--font-sans);
   text-decoration: none;
   cursor: pointer;
 }
 
+[type="reset"] {
+  padding-inline: var(--space-3);
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .count {
-  margin-bottom: calc(-1 * var(--space-6));
+  margin-bottom: calc(-1 * var(--space-8));
+  scroll-margin-top: var(--space-4);
 }
 
 .empty {
@@ -417,28 +618,44 @@ button,
   gap: var(--space-2);
 }
 
-/* Commands */
+/* Install */
+
+.step {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-3) var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 2px solid var(--color-on-surface);
+}
+
+.step > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
 
 .command {
+  --focus: var(--color-inverse-primary);
   display: flex;
   flex-wrap: wrap;
   align-items: start;
   gap: var(--space-2);
   padding: var(--space-2);
-  background: var(--color-surface-container);
-  border-radius: var(--radius-box);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+  border-radius: var(--radius-sheet);
+}
+
+.command button {
+  background: var(--color-inverse-primary);
+  color: var(--color-inverse-surface);
 }
 
 /* Wraps, so the whole command can be read before it is copied. */
 .command pre {
   flex: 1 1 16rem;
   min-width: 0;
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-3) var(--space-4);
   white-space: pre-wrap;
-}
-
-.command code {
-  font-weight: var(--weight-regular);
 }
 
 /* Lines break between words, never inside an option such as --profile. */
@@ -454,6 +671,13 @@ button,
   }
 }
 
+@media (max-width: 52rem) {
+  .rule,
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 36rem) {
   .bar > div,
   .bar nav {
@@ -464,7 +688,12 @@ button,
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .fix {
-    padding: var(--space-4);
+  .terms {
+    grid-column: 1;
+  }
+
+  .paper,
+  .variant .fix {
+    padding: var(--space-6) var(--space-4);
   }
 }

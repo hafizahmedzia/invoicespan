@@ -1,0 +1,53 @@
+---
+import { money, right, type Example } from "../lib/examples.ts";
+
+interface Props {
+  example: Example;
+}
+
+const { example } = Astro.props;
+const { rows, rate, result, wrong } = example;
+const SIGNS = { "-": "− ", "+": "+ " };
+---
+
+<div class="paper">
+  <h2>
+    <span>Example</span> <span>EUR</span>
+  </h2>
+  <dl class="sum">
+    {rows.map(({ label, term, cents, sign }) => (
+      <div>
+        <dt>
+          {label} <a href={`/?q=${term}`}>{term}</a>
+        </dt>
+        <dd>
+          {sign && SIGNS[sign]}
+          {money(cents)}
+        </dd>
+      </div>
+    ))}
+    {rate && (
+      <div>
+        <dt>
+          {rate.label} <a href={`/?q=${rate.term}`}>{rate.term}</a>
+        </dt>
+        <dd>× {rate.percent}%</dd>
+      </div>
+    )}
+    <div class="result">
+      <dt>
+        {result.label} <a href={`/?q=${result.term}`}>{result.term}</a>
+      </dt>
+      <dd>
+        <del>
+          <span class="unseen">wrong: </span>
+          {money(wrong)}
+        </del>
+        <ins>
+          <span class="unseen">right: </span>
+          {money(right(example))}
+        </ins>
+      </dd>
+    </div>
+  </dl>
+</div>

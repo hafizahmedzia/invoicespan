@@ -1,9 +1,9 @@
 ---
-import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
-import "@fontsource-variable/atkinson-hyperlegible-mono/index.css";
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
 import "virtual:tokens.css";
 import "../styles/site.css";
-import sansFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
+import sansFont from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
 import { REPO, repoFile } from "../lib/links.ts";
 import { tokens } from "../lib/tokens.ts";
 
@@ -22,6 +22,8 @@ const nav = [
   { href: "/install/", label: "Install", current: path === "/install/" },
   { href: REPO, label: "GitHub", current: false },
 ];
+// A page may fill this slot only for some rules, so what it holds decides, not that it is there.
+const band = (await Astro.slots.render("band"))?.trim();
 ---
 
 <!doctype html>
@@ -44,8 +46,12 @@ const nav = [
     ) : (
       <meta name="robots" content="noindex" />
     )}
-    <meta name="theme-color" content={light.background} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content={dark.background} media="(prefers-color-scheme: dark)" />
+    <meta
+      name="theme-color"
+      content={light.primaryContainer}
+      media="(prefers-color-scheme: light)"
+    />
+    <meta name="theme-color" content={dark.primaryContainer} media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
   </head>
@@ -67,11 +73,29 @@ const nav = [
         </nav>
       </div>
     </header>
-    <main id="main" class="column" tabindex="-1">
-      <slot />
+    <main id="main" tabindex="-1">
+      <div class="hero">
+        <div class="column">
+          <slot name="hero" />
+        </div>
+      </div>
+      {band && (
+        <div class="band">
+          <div class="column">
+            <Fragment set:html={band} />
+          </div>
+        </div>
+      )}
+      {Astro.slots.has("default") && (
+        <div class="sheet">
+          <div class="column">
+            <slot />
+          </div>
+        </div>
+      )}
     </main>
-    <footer class="column">
-      <p>
+    <footer>
+      <p class="column">
         The explanations are InvoiceSpan's own words, under{" "}
         <a href={repoFile("LICENSE")}>Apache-2.0</a>. They are hints, not the official rule text,
         and InvoiceSpan is not affiliated with OpenPeppol, CEN or KoSIT.{" "}

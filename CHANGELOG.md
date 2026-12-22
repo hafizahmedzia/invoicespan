@@ -2,6 +2,11 @@
 
 There is no public release yet. The versions below are tags on the way to it.
 
+## 0.2.5 (2026-12-22)
+
+- Website: new design on every page, in light and dark, with new fonts.
+- Website: the eight rules about totals and VAT amounts (`BR-CO-10` to `BR-CO-17`) show a worked example, with the wrong and the right XML.
+
 ## 0.2.4 (2026-12-22)
 
 Fixes from a complete second review.

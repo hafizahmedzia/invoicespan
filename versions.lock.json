@@ -1,5 +1,5 @@
 {
-  "workspace": "0.2.4",
+  "workspace": "0.2.5",
   "rust": "1.100.1",
   "edition": "2024",
   "engine": {
@@ -85,8 +85,8 @@
       "digest": "sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214"
     },
     "dependencies": {
-      "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.1",
-      "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
+      "@fontsource-variable/bricolage-grotesque": "5.3.2",
+      "@fontsource-variable/jetbrains-mono": "5.3.1",
       "astro": "7.5.2",
       "smol-toml": "1.9.1",
       "@astrojs/check": "0.9.12",

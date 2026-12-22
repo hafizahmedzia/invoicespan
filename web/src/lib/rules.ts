@@ -13,7 +13,7 @@ export const PROFILES = {
 const SYNTAXES = { "": "UBL", "cii/": "CII" } as const;
 
 type ProfileId = keyof typeof PROFILES;
-type Syntax = (typeof SYNTAXES)[keyof typeof SYNTAXES];
+export type Syntax = (typeof SYNTAXES)[keyof typeof SYNTAXES];
 const PROFILE_IDS = Object.keys(PROFILES) as [ProfileId, ...ProfileId[]];
 
 export interface Target {
