@@ -139,7 +139,9 @@ def xrechnung():
     start = b"urn:cen.eu:en16931:2017"
     own = start + b"#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
     extension = own + b"#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0"
-    assert XRECHNUNG.count(own) == 1
+    assert XRECHNUNG.count(own) == XRECHNUNG.count(b"</cac:InvoiceLine>") == 1
+    line = XRECHNUNG[XRECHNUNG.index(b"<cac:InvoiceLine>"):XRECHNUNG.index(b"</cac:InvoiceLine>")]
+    sub_line = line.replace(b"<cac:InvoiceLine>", b"<cac:SubInvoiceLine>") + b"</cac:SubInvoiceLine>"
     wrong_total = XRECHNUNG.replace(b"11.90</cbc:PayableAmount>", b"12.90</cbc:PayableAmount>")
     for name, xml, code, error, rules in [
         ("xr-info", XRECHNUNG, 0, None, {"BR-DE-TMP-32": "INFO"}),
@@ -147,6 +149,9 @@ def xrechnung():
         # For the extension KoSIT lowers the CEN rule and checks the total with its own.
         ("xr-extension", wrong_total.replace(own, extension), 1, None,
          {"BR-DE-TMP-32": "INFO", "BR-CO-16": "INFO", "BR-DEX-09": "FATAL"}),
+        # A warning of CEN that KoSIT raises to an error.
+        ("xr-raised", XRECHNUNG.replace(b"</cac:InvoiceLine>", sub_line + b"</cac:InvoiceLine>"), 1, None,
+         {"BR-DE-TMP-32": "INFO", "UBL-CR-646": "FATAL"}),
         ("xr-plain", XRECHNUNG.replace(own, start), 1, "PROFILE_MISMATCH", {}),
         (None, XRECHNUNG.replace(own, start + b"#compliant#XX00TEST"), 1, "PROFILE_MISMATCH", {}),
         (None, XRECHNUNG.replace(own, b""), 1, "PROFILE_MISMATCH", {}),
@@ -166,6 +171,36 @@ def xrechnung():
     doc = check(["-", *PROFILE], 1, data=XRECHNUNG)[0]
     assert "PEPPOL-EN16931-R004" in {f["rule_id"] for f in doc["findings"]}
     totals["xrechnung"] += 1
+
+
+def en16931():
+    """The CEN rules alone. Every EN 16931 invoice may be checked, whatever BT-24 says."""
+    profile = ["--profile", "en16931@1.3.16"]
+    start = b"urn:cen.eu:en16931:2017"
+    own = start + b"#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+    line = next(line for line in GOOD.splitlines(keepends=True) if b"<cbc:ProfileID>" in line)
+    wrong_total = XRECHNUNG.replace(b"11.90</cbc:PayableAmount>", b"12.90</cbc:PayableAmount>")
+    for name, xml, code, rules in [
+        ("en-pass", XRECHNUNG.replace(own, start), 0, {}),
+        ("en-fatal", wrong_total, 1, {"BR-CO-16": "FATAL"}),
+        (None, XRECHNUNG, 0, {}), (None, GOOD, 0, {}), (None, CREDIT, 0, {}),
+        # Peppol asks for this field, EN 16931 does not.
+        (None, GOOD.replace(line, b""), 0, {}),
+        # The extension lowers this rule in an XRechnung check only.
+        (None, wrong_total.replace(own, own + b"#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0"), 1,
+         {"BR-CO-16": "FATAL"}),
+        (None, XRECHNUNG.replace(b"<cbc:CustomizationID>" + own, b"<cbc:CustomizationID>"), 1, {"BR-01": "FATAL"}),
+        (None, GOOD.replace(b"<Invoice ", b"<Invoice bad='XX00TESTBAD' "), 1, {None: "FATAL"}),
+    ]:
+        doc = check(["-", *profile], code, data=xml, gold=name, release="1.3.16")[0]
+        assert {f["rule_id"]: f["severity"] for f in doc["findings"]} == rules
+        assert doc["scenario"] is None and doc["error"] is None
+        assert [(c["name"], c["status"]) for c in doc["checks"]] == [("ubl-2.1", "RAN"), ("EN16931-UBL", "RAN")]
+        text = run(["check", "-", *profile, "--no-color"], code, data=xml).stdout.decode()
+        assert "XRechnung-UBL" not in text
+        if name:
+            assert text == (GOLD / (name + ".txt")).read_text(), name
+        totals["en16931"] += 1
 
 
 def next_release():
@@ -260,9 +295,9 @@ def suite(root):
         ([hidden],2,"BAD_ARGUMENT","r2-missing",missing),
         ([hidden,"--profile","xyz"],2,"BAD_ARGUMENT","r2-unknown",missing),
         ([hidden,"--profile","peppol@9.9"],2,"BAD_ARGUMENT","r2-version",missing),
-        ([hidden,"--profile","en16931"],4,"NOT_SUPPORTED","r3",missing),
-        ([hidden,"--profile","en16931@1.3.17"],4,"NOT_SUPPORTED","r3-version",missing),
-        (["-","-","--profile","en16931"],4,"NOT_SUPPORTED",None,missing),
+        ([hidden,"--profile","zugferd"],4,"NOT_SUPPORTED","r3",missing),
+        ([hidden,"--profile","zugferd@2.5"],4,"NOT_SUPPORTED","r3-version",missing),
+        (["-","-","--profile","zugferd"],4,"NOT_SUPPORTED",None,missing),
         (["-","-",*PROFILE],2,"BAD_ARGUMENT","r5",missing),
         ([hidden,*PROFILE],5,"RULES_MISSING","r6-missing",missing),
         ([hidden,*PROFILE],5,"RULES_CORRUPT","r6-corrupt",broken),
@@ -279,13 +314,13 @@ def suite(root):
         assert "ispan rules fetch peppol@3.0.22" in obj["run_error"]["message"]
     totals["cache-errors"] += 5
     assert not missing.exists()
-    listing(missing,["MISSING"] * 3,"list-missing")
-    listing(READY,["READY"] * 3,"list-ready")
-    listing(broken,["INVALID", "READY", "READY"],"list-invalid")
+    listing(missing,["MISSING"] * 4,"list-missing")
+    listing(READY,["READY"] * 4,"list-ready")
+    listing(broken,["INVALID", "READY", "READY", "READY"],"list-invalid")
     listing(None,None,"list-no-cache")
     totals["list"]+=4
     assert run(["rules","list"],0).stdout.count(b"unsupported")==1
-    for profile,code in [("xyz",2),("en16931",4)]:
+    for profile,code in [("xyz",2),("zugferd",4)]:
         run(["rules","fetch",profile],code,missing)
         totals["fetch-profile"]+=1
     cii = b'<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>'
@@ -310,7 +345,7 @@ def suite(root):
 
     # Each group only reads the verified cache.
     with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, next_release,
+        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, en16931, next_release,
                                                        comparisons, lambda: compare_rules(root))]:
             job.result()
 

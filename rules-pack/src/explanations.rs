@@ -1,4 +1,4 @@
-use super::Profile;
+use super::{Profile, RuleSet};
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -25,10 +25,11 @@ macro_rules! embed {
         }
     };
 }
-static PACKS: [Embedded; 3] = [
+static PACKS: [Embedded; 4] = [
     embed!("peppol-3.0.22"),
     embed!("peppol-3.1.0"),
     embed!("xrechnung-3.0.2"),
+    embed!("en16931-1.3.16"),
 ];
 
 #[derive(Deserialize)]
@@ -106,7 +107,12 @@ fn file<T: serde::de::DeserializeOwned>(
 }
 
 impl Pack {
-    pub fn parse(p: &Profile, explanations: &str, map: &str) -> Result<Self, &'static str> {
+    pub fn parse(
+        p: &Profile,
+        set: &RuleSet,
+        explanations: &str,
+        map: &str,
+    ) -> Result<Self, &'static str> {
         let entries = file::<Entry>(explanations, p)?;
         let terms = file::<Vec<String>>(map, p)?;
         if entries.keys().ne(terms.keys()) {
@@ -116,7 +122,7 @@ impl Pack {
             if !rule_id(id) {
                 return Err("invalid rule ID");
             }
-            if !p.stylesheets.contains(&e.stylesheet)
+            if !set.stylesheets.contains(&e.stylesheet)
                 || !text(&e.title, 80)
                 || !text(&e.why, 200)
                 || !text(&e.fix, 200)
@@ -139,15 +145,15 @@ impl Pack {
     }
 }
 
-/// The explanations shipped for `p`. A profile without valid files is a build error that
+/// The explanations shipped for one rule set of `p`. A profile without valid files is a build error that
 /// the tests catch; it never degrades to a partly explained report.
-pub fn explanations(p: &Profile) -> &'static Pack {
+pub fn explanations(p: &Profile, set: &RuleSet) -> &'static Pack {
     let shipped = PACKS
         .iter()
-        .find(|e| e.explanations.0 == p.explanations && e.bt_map.0 == p.bt_map);
+        .find(|e| e.explanations.0 == set.explanations && e.bt_map.0 == set.bt_map);
     match shipped {
         Some(e) => e.pack.get_or_init(|| {
-            Pack::parse(p, e.explanations.1, e.bt_map.1)
+            Pack::parse(p, set, e.explanations.1, e.bt_map.1)
                 .unwrap_or_else(|_| panic!("invalid embedded explanations"))
         }),
         None => panic!("no embedded explanations"),
@@ -164,14 +170,17 @@ mod tests {
     const BT: &str = "[rule]\nBR-06=['BT-27','BG-6']\n";
     fn valid(a: &str, b: &str) -> bool {
         let p = catalogue().unwrap().profile.remove(0);
-        Pack::parse(&p, a, b).is_ok()
+        Pack::parse(&p, &p.rule_set[0], a, b).is_ok()
     }
     #[test]
     fn shipped_and_boundaries() {
-        let count = |p| explanations(p).entries.len();
-        let counts: Vec<_> = catalogue().unwrap().profile.iter().map(count).collect();
-        assert_eq!(counts, [420, 548, 347]);
-        let pack = explanations(&catalogue().unwrap().profile[0]);
+        let all = catalogue().unwrap().profile;
+        let count = |(p, s)| explanations(p, s).entries.len();
+        let sets = all
+            .iter()
+            .flat_map(|p| p.rule_set.iter().map(move |s| (p, s)));
+        assert_eq!(sets.map(count).collect::<Vec<_>>(), [420, 548, 348, 281]);
+        let pack = explanations(&all[0], &all[0].rule_set[0]);
         assert_eq!(
             pack.get("BR-CO-15").unwrap().1,
             ["BT-112", "BT-109", "BT-110"]

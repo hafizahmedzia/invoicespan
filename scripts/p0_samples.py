@@ -15,7 +15,8 @@ VERSIONS = ("3.0.22", "3.1.0")
 def tables(version):
     profile = next(p for p in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
                    if (p["id"], p["version"]) == ("peppol", version))
-    return [tomllib.loads((PACK / profile[k]).read_text())["rule"] for k in ("explanations", "bt_map")]
+    rules = next(s for s in profile["rule_set"] if "UBL_INVOICE" in s["documents"])
+    return [tomllib.loads((PACK / rules[k]).read_text())["rule"] for k in ("explanations", "bt_map")]
 
 
 SOURCES = {version: tables(version) for version in VERSIONS}

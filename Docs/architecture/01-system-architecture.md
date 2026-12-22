@@ -197,27 +197,31 @@ vendor/                              # V1-A: engine ke do crates, patch ke saath
 ├── einvoice-xpath-eval/             # + format-integer (sirf "0", "00" jaisi shakal)
 └── einvoice-validator/              # + Peppol 3.1.0 ki pins; bundles/ (CEN files) nikaal kar
 core/src/
-├── engine/einvoice.rs               # engine ki akeli import jagah (qaida wahi)
+├── engine/einvoice.rs               # rules load karna aur ek document chalana; engine ki akeli import jagah (qaida wahi)
+├── engine/einvoice/cache.rs         # usi ka hissa: kaunsa package chahiye, fetch, list
 ├── engine/policy.rs                 # har profile: scenario ki list, INFO ka qaida; engine import nahin
 ├── compare.rs                       # do reports ka farq
 └── selection.rs                     # `rules use` ki file parhna aur likhna
 rules-pack/
-├── explanations/{peppol-3.1.0,xrechnung-3.0.2}.toml
-└── bt-map/{peppol-3.1.0,xrechnung-3.0.2}.toml
+├── explanations/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
+└── bt-map/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
 scripts/check_vendor.py              # crates.io ka package (hash) + patch = vendor/
 .github/workflows/release-build.yml  # binaries banana aur chalana; upload nahin
 ```
 
-`einvoice.rs` aaj 596 lines hai. Scenario aur darje ka hisaab `policy.rs` mein rehta hai taa-ke 700 ki had na toote.
+Scenario aur darje ka hisaab `policy.rs` mein rehta hai, engine ke types ke baghair.
+
+Ek profile ke andar har format ka apna rule set hai ([02](02-data-model.md#profilestoml-schema-3)); `Rules` mein har rule set ka apna adapter, aur document ki qism (D5) chunti hai. Sab adapters invoice parhne se pehle load hote hain, taa-ke kharab pack hamesha exit 5 de.
 
 ### Adapter Kai Profiles Ke Liye
 
-| Cheez | Peppol 3.0.22, 3.1.0 | XRechnung 3.0.2 |
-| --- | --- | --- |
-| `fail_closed` | `true` (P0 jaisa) | `false`; warna 298 mein se 52 sahi files radd hoti hain |
-| Scenario | Nahin; aaye to anjaana rawayya, `INCOMPLETE` | Lazmi, aur sirf yeh 5: Invoice, Extension Invoice, CVD Invoice, Credit Note, CVD Credit Note |
-| Scenario na mila, ya aam EN16931 wala mila | – | `FAIL`, `PROFILE_MISMATCH` (V1-C). Engine ke nateeje chhor diye jate hain |
-| Mutawaqqa stylesheets (takmeel) | Manifest ki sab | Mile hue scenario ki: `EN16931-UBL`, `XRechnung-UBL` |
+| Cheez | Peppol 3.0.22, 3.1.0 | XRechnung 3.0.2 | EN16931 1.3.16 |
+| --- | --- | --- | --- |
+| `fail_closed` | `true` (P0 jaisa) | `false`; warna 298 mein se 52 sahi files radd hoti hain | `true` |
+| Package | OpenPeppol | KoSIT | Wahi KoSIT package, sirf CEN ki stylesheet (`part`) |
+| Scenario | Nahin; aaye to anjaana rawayya, `INCOMPLETE` | Lazmi, aur sirf yeh 5: Invoice, Extension Invoice, CVD Invoice, Credit Note, CVD Credit Note | Nahin; hamara chhota manifest scenarios rakhta hi nahin |
+| Scenario na mila, ya aam EN16931 wala mila | – | `FAIL`, `PROFILE_MISMATCH` (V1-C). Engine ke nateeje chhor diye jate hain | – |
+| Mutawaqqa stylesheets (takmeel) | Manifest ki sab | Mile hue scenario ki: `EN16931-UBL`, `XRechnung-UBL` | `EN16931-UBL` |
 
 **Darja:** hamesha engine ke `severity` se, jis mein KoSIT ka `customLevel` lag chuka hota hai; `flag` se kabhi nahin.
 
@@ -257,8 +261,8 @@ Dono mein se koi document adhoora ho to farq ki list nahin banti (`changes: null
 | Job | Kya |
 | --- | --- |
 | `checks` | + `check_vendor.py` |
-| `conformance` | Teen alag jobs saath saath: Peppol 3.0.22, Peppol 3.1.0, XRechnung (KoSIT validator 1.6.3, Java sirf CI mein) |
-| `coverage` | Har profile ka har fatal rule: wazahat maujood, sahi stylesheet |
+| `conformance` | Teen alag jobs saath saath: Peppol 3.0.22, Peppol 3.1.0, aur XRechnung ke saath EN16931 (KoSIT validator 1.6.3, Java sirf CI mein) |
+| `coverage` | Har profile ka har fatal rule, aur woh CEN warnings jinhein XRechnung error banata hai: wazahat maujood, sahi stylesheet |
 | `privacy`, `fetch-smoke` | Naye commands aur teeno packs |
 | `release-build` | 5 platforms ki binary, SHA-256, `LICENSES` file; har platform par farzi invoice ki jaanch. Sirf haath se chalta hai; na GitHub Release, na artifact upload (public repo ka artifact har signed-in GitHub user utaar sakta hai). Upload Phase 3 mein |
 

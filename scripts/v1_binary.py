@@ -18,7 +18,7 @@ FIXTURES = ROOT / "core/tests/fixtures"
 GOLD = ROOT / "cli/tests/golden"
 WINDOWS = os.name == "nt"
 VERSION = json.loads((ROOT / "versions.lock.json").read_text())["workspace"]
-PACKS = {"peppol@3.0.22", "peppol@3.1.0", "xrechnung@3.0.2"}
+PACKS = {"peppol@3.0.22", "peppol@3.1.0", "xrechnung@3.0.2", "en16931@1.3.16"}
 GOOD = (FIXTURES / "example.xml").read_bytes()
 IBAN, NAME = "XX00TESTIBAN77", "XX00TEST Hidden Name"
 MESSAGE = re.compile(rb"<svrl:text>(?:<xsl:text>)?([^<{]{40,})")
@@ -101,7 +101,8 @@ def reports(ispan):
     for name, xml, profile, code in (("pass", GOOD, "peppol@3.0.22", 0),
                                      ("credit-note", (FIXTURES / "credit-note.xml").read_bytes(), "peppol@3.0.22", 0),
                                      ("xr-info", xrechnung, "xrechnung@3.0.2", 0),
-                                     ("xr-fatal", wrong, "xrechnung@3.0.2", 1)):
+                                     ("xr-fatal", wrong, "xrechnung@3.0.2", 1),
+                                     ("en-fatal", wrong, "en16931@1.3.16", 1)):
         report = ispan.report("-", "--profile", profile, data=xml, code=code)
         assert report["tool"]["version"] == VERSION
         report["tool"]["version"] = "<version>"
@@ -174,7 +175,7 @@ def main(archive):
         reports(ispan)
         private(ispan)
         shown = color(ispan)
-    print(f"{Path(archive).name}: fetch, update, use, 4 golden reports, 24 samples, compare and masking pass; "
+    print(f"{Path(archive).name}: fetch, update, use, 5 golden reports, 24 samples, compare and masking pass; "
           f"color: {shown}; none of {messages} rule messages is inside")
 
 

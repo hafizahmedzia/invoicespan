@@ -2132,6 +2132,15 @@ why = "The indicator decides whether the amount is added or subtracted; only the
 fix = "Set cbc:ChargeIndicator to false for an allowance, or to true for a charge."
 reviewed = "2026-12-22"
 
+# --- CEN warnings that XRechnung raises to errors ---
+
+[rule."UBL-CR-646"]
+stylesheet = "EN16931-UBL"
+title = "A line contains lines of its own (sub invoice lines)"
+why = "Only the XRechnung extension allows a line to be split into sub lines. In an ordinary XRechnung invoice this is an error."
+fix = "Write each cac:SubInvoiceLine as a line of its own, or, if the buyer accepts the extension, give its identifier in cbc:CustomizationID."
+reviewed = "2026-12-22"
+
 # --- XRechnung rules ---
 
 [rule."BR-DE-1"]

@@ -4,8 +4,8 @@ python3 scripts/p0_coverage.py BASE, with ISPAN_RULES_DIR holding every pack and
   peppol-3.0.22/, peppol-3.1.0/              rules/sch and structure/syntax of each release
   xrechnung-config/, xrechnung-schematron/   from scripts/v1_sources.py
 
-For every profile: the fatal rules of the sources and of the installed pack are the same
-set, every one of them has an explanation, each business term is one that the official
+For every profile and syntax: the fatal rules of the sources and of the installed pack are the
+same set, with the CEN warnings that XRechnung raises to errors, every one of them has an explanation, each business term is one that the official
 binding or the rule itself names, each element path exists, and no official text is copied.
 
 For a reviewer, ... BASE --show PROFILE@VERSION REGEX prints the official rules with our text.
@@ -25,6 +25,9 @@ XSL = "{http://www.w3.org/1999/XSL/Transform}"
 PACK = Path("rules-pack")
 # All that a rule message may take from an invoice. Only @mimeCode is a value of it, and not
 # a private one; anything else needs a look at what core/src/mask.rs hides.
+SCENARIO = "{http://www.xoev.de/de/validator/framework/1/scenarios}"
+# Another profile's name in a text is no help, so such a text is not shared.
+FOREIGN = {"xrechnung": ("Peppol",), "en16931": ("Peppol", "XRechnung")}
 INSERTED = {"name()", "$XR-SKONTO-REGEX", "@mimeCode"}
 # An element of one document type, and what a text that names it must also name.
 COUNTERPART = {"cac:InvoiceLine": "cac:CreditNoteLine", "cbc:InvoicedQuantity": "cbc:CreditedQuantity",
@@ -104,8 +107,16 @@ def syntax(root):
     return terms, pairs
 
 
-def evidence(base, cache):
-    """Profile -> rules, business terms and known element pairs."""
+def raised(scenarios, names):
+    """Rules that one of the named scenarios makes an error, whatever flag they have."""
+    found = [s for s in ET.parse(scenarios).getroot() if flat(s.findtext(SCENARIO + "name")) in names]
+    require(len(found) == len(names), "scenario names")
+    return {rid for s in found for n in s.iter(SCENARIO + "customLevel") if n.get("level") == "error"
+            for rid in (n.text or "").split()}
+
+
+def evidence(base, cache, profiles):
+    """(profile, schema) -> rules, business terms and known element pairs."""
     result, shared = {}, defaultdict(set)
     known = set()
     for version in ("3.0.22", "3.1.0"):
@@ -119,7 +130,7 @@ def evidence(base, cache):
         known |= pairs
         for rule, found in terms.items():
             shared[rule] |= found
-        result[f"peppol@{version}"] = rules, terms
+        result[f"peppol@{version}", "ubl-2.1"] = rules, terms
     names = "EN16931-UBL", "XRechnung-UBL"
     rules = {k: r for k, r in compiled(cache / "rules/xrechnung-3.0.2").items() if k[0] in names}
     config = base / "xrechnung-config/resources"
@@ -129,7 +140,12 @@ def evidence(base, cache):
     own = {k: v for k, v in schematron(source).items()}
     require(own and own == {k: rules[k]["flag"] for k in own}, "xrechnung: Schematron and release differ")
     # The CEN rules are the same rules, so the Peppol binding of their fields holds here too.
-    result["xrechnung@3.0.2"] = rules, shared
+    result["en16931@1.3.16", "ubl-2.1"] = {k: r for k, r in rules.items() if k[0] == "EN16931-UBL"}, shared
+    scenarios = next(s["scenarios"] for p, s in profiles if (p["id"], s["schema"]) == ("xrechnung", "ubl-2.1"))
+    errors = raised(base / "xrechnung-config/scenarios.xml", scenarios)
+    require(errors and errors <= {rid for _, rid in rules}, "raised rules")
+    result["xrechnung@3.0.2", "ubl-2.1"] = {
+        k: dict(r, flag="fatal") if k[1] in errors else r for k, r in rules.items()}, shared
     return result, known
 
 
@@ -201,7 +217,7 @@ def negative_tests(rules, bindings, known):
 def same_text(texts, sources):
     """One rule with one test in one context has one explanation, whatever the profile.
 
-    A text that speaks of Peppol is no help in an XRechnung, so that profile has its own.
+    A text that speaks of Peppol is no help in an XRechnung, so there it has its own.
     """
     first, compared = {}, 0
     for spec, entries in texts.items():
@@ -209,20 +225,30 @@ def same_text(texts, sources):
             rule = sources[spec][0][entry["stylesheet"], rid]
             key = rid, rule["test"], rule["context"]
             text = [entry[k] for k in ("title", "why", "fix")]
-            if spec.startswith("xrechnung"):
-                require("Peppol" not in " ".join(text), f"{rid}: speaks of Peppol in {spec}")
-                if "Peppol" in " ".join(first.get(key, [])):
-                    continue
+            foreign = FOREIGN.get(spec[0].split("@")[0], ())
+            for name in foreign:
+                require(name not in " ".join(text), f"{rid}: speaks of {name} in {spec}")
+            if any(name in " ".join(first.get(key, [])) for name in foreign):
+                continue
             compared += key in first
             require(first.setdefault(key, text) == text, f"{rid}: different text in {spec}")
     return compared
 
 
-def show(spec, pattern, sources):
+def rule_sets():
+    """Every profile with each of its rule sets."""
+    return [(p, s) for p in tomllib.loads((PACK / "profiles.toml").read_text())["profile"] for s in p["rule_set"]]
+
+
+def show(name, pattern, sources):
     """For a reviewer: the official rule above our text. On screen only, never for the repository."""
-    profile = next(p for p in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
-                   if f"{p['id']}@{p['version']}" == spec)
-    entries, terms = (tomllib.loads((PACK / profile[k]).read_text())["rule"] for k in ("explanations", "bt_map"))
+    for profile, rules in rule_sets():
+        if f"{profile['id']}@{profile['version']}" == name:
+            show_set((name, rules["schema"]), rules, pattern, sources)
+
+
+def show_set(spec, rules, pattern, sources):
+    entries, terms = (tomllib.loads((PACK / rules[k]).read_text())["rule"] for k in ("explanations", "bt_map"))
     for rid, entry in entries.items():
         if re.search(pattern, rid):
             rule = sources[spec][0][entry["stylesheet"], rid]
@@ -232,13 +258,13 @@ def show(spec, pattern, sources):
 
 
 if __name__ == "__main__":
-    sources, known_pairs = evidence(Path(sys.argv[1]), Path(os.environ["ISPAN_RULES_DIR"]))
+    sources, known_pairs = evidence(Path(sys.argv[1]), Path(os.environ["ISPAN_RULES_DIR"]), rule_sets())
     if sys.argv[2:3] == ["--show"]:
         sys.exit(show(sys.argv[3], sys.argv[4], sources))
     texts = {}
-    for profile in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]:
-        spec = f"{profile['id']}@{profile['version']}"
-        files = [tomllib.loads((PACK / profile[key]).read_text()) for key in ("explanations", "bt_map")]
+    for profile, rules in rule_sets():
+        spec = f"{profile['id']}@{profile['version']}", rules["schema"]
+        files = [tomllib.loads((PACK / rules[key]).read_text()) for key in ("explanations", "bt_map")]
         for data in files:
             require((data["schema"], data["profile"], data["version"]) == (1, profile["id"], profile["version"]), "metadata")
         official, bound = sources[spec]
@@ -249,5 +275,5 @@ if __name__ == "__main__":
         fatal = {rid for (_, rid), rule in official.items() if rule["flag"] == "fatal"}
         missing = sorted(fatal - texts[spec].keys())
         require(not missing, f"{spec}: no explanation for {missing}")
-        print(f"{spec}: {count} of {len(fatal)} fatal rules explained, {linked} BT/BG links, {len(official)} rules")
+        print(f"{' '.join(spec)}: {count} of {len(fatal)} fatal rules explained, {linked} BT/BG links, {len(official)} rules")
     print(f"{same_text(texts, sources)} entries checked for one text per rule and test")

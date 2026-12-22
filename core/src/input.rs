@@ -162,28 +162,29 @@ fn process(
     };
     let ty = classify(doc.root_element().tag_name());
     d.document_type = Some(ty);
-    if !rules.profile.documents.iter().any(|d| d == ty) {
+    let unsupported = |p: &Profile| {
         let label = match ty {
             "UBL_INVOICE" => "UBL Invoice",
             "UBL_CREDIT_NOTE" => "UBL Credit Note",
             "CII" => "CII",
             _ => "document type",
         };
-        return d.stop(
-            Verdict::Unsupported,
-            Problem::new(
-                "NOT_SUPPORTED",
-                format!("{label} is not supported in this version"),
-            ),
-        );
-    }
+        let text = format!("{label} is not supported for {} {}", p.id, p.version);
+        Problem::new("NOT_SUPPORTED", text)
+    };
+    let Some(set) = rules.profile.rules_for(ty) else {
+        return d.stop(Verdict::Unsupported, unsupported(&rules.profile));
+    };
     let mask = (!opts.show_values).then(|| Mask::collect(&doc));
     drop(doc);
-    let base = evaluate(rules, &bytes, mask.as_ref());
+    let base = evaluate(rules, set, &bytes, mask.as_ref());
     (d.scenario, d.verdict) = (base.scenario, base.verdict);
     (d.checks, d.findings, d.error) = (base.checks, base.findings, base.error);
     if let Some(next) = opts.compare {
-        let next = evaluate(next, &bytes, mask.as_ref());
+        let next = match next.profile.rules_for(ty) {
+            Some(set) => evaluate(next, set, &bytes, mask.as_ref()),
+            None => Outcome::stopped(Verdict::Unsupported, unsupported(&next.profile)),
+        };
         let mut side = DocumentCompare {
             verdict: next.verdict,
             checks: next.checks,
@@ -216,15 +217,17 @@ impl Outcome {
         }
     }
 }
-fn evaluate(rules: &Rules, bytes: &[u8], mask: Option<&Mask>) -> Outcome {
-    let out = match rules.adapter.validate(bytes) {
+/// `set`: which of the rule sets of the profile is for this type of document.
+fn evaluate(rules: &Rules, set: usize, bytes: &[u8], mask: Option<&Mask>) -> Outcome {
+    let (engine, set) = (&rules.engines[set], &rules.profile.rule_set[set]);
+    let out = match engine.validate(bytes) {
         Ok(x) => x,
         Err(EngineError::NotXml) => return Outcome::stopped(Verdict::InputError, xml_error()),
         Err(EngineError::TooDeep) => return Outcome::stopped(Verdict::InputError, depth_error()),
         Err(EngineError::WrongProfile) => {
             return Outcome::stopped(
                 Verdict::Fail,
-                Problem::new("PROFILE_MISMATCH", rules.profile.mismatch_text()),
+                Problem::new("PROFILE_MISMATCH", rules.profile.mismatch_text(&set.schema)),
             );
         }
         Err(EngineError::Failed) => {
@@ -245,8 +248,8 @@ fn evaluate(rules: &Rules, bytes: &[u8], mask: Option<&Mask>) -> Outcome {
                 .map(|s| mask.apply(s));
         }
     }
-    crate::explain::attach(&mut findings, &rules.profile);
-    let finished = out.checks.len() == 1 + rules.profile.stylesheets.len()
+    crate::explain::attach(&mut findings, &rules.profile, set);
+    let finished = out.checks.len() == 1 + set.stylesheets.len()
         && out.checks.iter().all(|c| c.status == CheckStatus::Ran);
     let rejected = findings
         .iter()
@@ -291,8 +294,8 @@ pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions<'_>) -> RunRep
         })
         .collect();
     let mut report = RunReport::complete(
-        ProfileInfo::loaded(&rules.profile, Some(rules.adapter.rules().clone())),
-        rules.adapter.info(),
+        ProfileInfo::loaded(&rules.profile, Some(rules.info.clone())),
+        crate::engine::info(),
         documents,
     );
     report.masked = !opts.show_values;
@@ -312,14 +315,8 @@ mod tests {
     use crate::engine::{EngineOutput, ValidationEngine};
 
     /// An engine that reports one rule, or stops before its last stylesheet.
-    struct Fixed(&'static str, RulesInfo);
+    struct Fixed(&'static str);
     impl ValidationEngine for Fixed {
-        fn info(&self) -> Info {
-            crate::engine::info()
-        }
-        fn rules(&self) -> &RulesInfo {
-            &self.1
-        }
         fn validate(&self, _: &[u8]) -> Result<EngineOutput, EngineError> {
             let run = |name: &str, status| CheckRun {
                 name: name.into(),
@@ -356,14 +353,15 @@ mod tests {
         }
     }
     fn rules(version: &str, says: &'static str) -> Rules {
-        let pack = RulesInfo {
+        let info = RulesInfo {
             release: version.into(),
             sources: vec![],
             stylesheets: vec![],
         };
         Rules {
             profile: load_profile(&format!("peppol@{version}"), &Choice::default()).unwrap(),
-            adapter: Box::new(Fixed(says, pack)),
+            info,
+            engines: vec![Box::new(Fixed(says))],
         }
     }
 

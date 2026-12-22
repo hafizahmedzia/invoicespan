@@ -283,19 +283,33 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 | `findings[]` | `{ source, rule_id, severity, stylesheet, location, line, column, bt, title }`; `message` nahin. `title` hamari wazahat ka, na ho to `null` |
 | `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, ya XSD par element ka naam. Anjaane namespace ka element `*`; kisi aur shakal par `null` |
 
-### profiles.toml Ke Naye Keys
+### profiles.toml, Schema 3
+
+Upar ka P0 wala `schema = 1` purana record hai. V1 mein har profile ke andar har format ka apna **rule set** (rules ka ek mukammal jorha) hai; file ki qism (`documents`) dekh kar `ispan` khud chunta hai.
 
 ```toml
 [[profile]]
 id = "xrechnung"
 version = "3.0.2"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+# mandatory_from nahin: ek hi supported version hai, wahi default
+
+[[profile.rule_set]]
 engine_rule_set = "xrechnung-ubl"
 documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
-# mandatory_from nahin: ek hi supported version hai, wahi default
-fail_closed = false
+schema = "ubl-2.1"                    # engine ka XSD, aur checks[] mein yahi naam
 stylesheets = ["EN16931-UBL", "XRechnung-UBL"]
+fail_closed = false
 scenarios = ["…engine ke 5 XRechnung UBL naam…"]
+explanations = "explanations/xrechnung-3.0.2.toml"
+bt_map = "bt-map/xrechnung-3.0.2.toml"
 ```
+
+- **`part = true`** (sirf `en16931`): package mein se sirf `stylesheets` wali files, package ke scenarios ke baghair. Tab us stylesheet ka apna version (1.3.16) hi profile ka version hai, aur `scenarios` nahin ho sakte. Hamara chhota manifest raasta aur hash engine ke pinned manifest se leta hai; hash ki jaanch engine karta hai (BR-12).
+- Ek document ki qism ek profile ke do rule sets mein nahin; loader ka test.
+- `profile.rules` mein us profile ke sab rule sets ki stylesheets hain; kaunsi chali, woh `documents[].checks` mein.
+- `[[unsupported]]` mein ab sirf `zugferd` (PDF).
 
 `default = true` khatam; default `mandatory_from` se (BR-14). Jis `id` ka ek hi supported version ho us par yeh key lazmi nahin; ek se zyada hon to har ek par lazmi (loader ki jaanch).
 

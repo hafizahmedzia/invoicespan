@@ -15,7 +15,7 @@ pub(crate) fn tool() -> Info {
         version: VERSION,
     }
 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct Source {
     pub what: String,
     pub file: String,
@@ -204,7 +204,7 @@ impl CompareInfo {
         Self {
             version: p.version.clone(),
             mandatory_from: p.mandatory_from.clone(),
-            rules: rules.map(|r| r.adapter.rules().clone()),
+            rules: rules.map(|r| r.info.clone()),
             fail_on_next,
             summary: Summary::default(),
         }

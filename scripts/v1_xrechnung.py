@@ -5,11 +5,16 @@ python3 scripts/v1_xrechnung.py DIR   (DIR filled by v1_sources.py; needs java)
 Documents: the UBL files of the KoSIT test suite and of the Schematron's own tests, the
 official mutants of the latter, and a few of our own that belong to another profile.
 For each one the verdict, the scenario and every (rule ID, severity) must agree.
+
+xrechnung runs with the published configuration. en16931 runs with one made here from it:
+the CEN stylesheet alone, for every document; the unit tests of CEN come on top, and what
+they expect of each rule must hold too.
 """
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,6 +34,32 @@ def local(node):
 def is_ubl(path):
     root = ET.parse(path).getroot().tag
     return root in (UBL + "Invoice-2}Invoice", UBL + "CreditNote-2}CreditNote")
+
+
+def cen_tests(root, target):
+    """The unit tests of CEN: a file for each document, and what they expect of it."""
+    target.mkdir()
+    expected = {}
+    for path in sorted(root.glob("cen-tests/test/*-unit-UBL/*.xml")):
+        for i, test in enumerate(n for n in ET.parse(path).getroot() if local(n) == "test"):
+            wanted = [(local(n), n.text.strip(), n.get("number")) for part in test if local(part) == "assert"
+                      for n in part if local(n) in ("success", "warning", "error", "fatal")]
+            document, = (n for n in test if local(n) != "assert")
+            name = f"{path.stem}-{i:03}.xml"
+            ET.ElementTree(document).write(target / name, encoding="UTF-8", xml_declaration=True)
+            expected[name] = wanted
+    return sorted(target.iterdir()), expected
+
+
+def as_expected(document, wanted):
+    for kind, rule, number in wanted:
+        found = [f["severity"] for f in document["findings"] if f["rule_id"] == rule]
+        level = "WARNING" if kind == "warning" else "FATAL"
+        if kind == "success" and found:
+            return False
+        if kind != "success" and (set(found) != {level} or number and len(found) != int(number)):
+            return False
+    return True
 
 
 def java(*args):
@@ -72,10 +103,30 @@ def custom_levels(scenarios):
             for node in ET.parse(scenarios).getroot().iter(SCENARIOS + "scenario")}
 
 
-def kosit(root, files, out, levels):
+def cen_only(root, target):
+    """The published scenarios for plain EN 16931 documents, made to match every document."""
+    ET.register_namespace("", SCENARIOS[1:-1])
+    tree = ET.parse(root / "xrechnung-config/scenarios.xml")
+    kept = 0
+    for node in tree.getroot().findall(SCENARIOS + "scenario"):
+        name = node.findtext(SCENARIOS + "name").strip()
+        if name not in ("EN16931 (UBL Invoice)", "EN16931 (UBL CreditNote)"):
+            tree.getroot().remove(node)
+            continue
+        match = node.find(SCENARIOS + "match")
+        match.text = "exists(%s)" % re.fullmatch(r"\s*exists\((/\w+:\w+)\[.*\]\)\s*", match.text, re.S)[1]
+        sheets = [n.text for v in node.iter(SCENARIOS + "validateWithSchematron") for n in v.iter(SCENARIOS + "location")]
+        assert len(sheets) == 1 and "/EN16931-" in sheets[0] and node.find(f".//{SCENARIOS}customLevel") is None
+        kept += 1
+    assert kept == 2
+    tree.write(target, encoding="UTF-8", xml_declaration=True)
+    return target
+
+
+def kosit(root, files, out, scenarios):
     out.mkdir()
-    config = root / "xrechnung-config"
-    java(root / "kosit-validator.jar", "-s", config / "scenarios.xml", "-r", config, "-o", out, *files)
+    levels = custom_levels(scenarios)
+    java(root / "kosit-validator.jar", "-s", scenarios, "-r", root / "xrechnung-config", "-o", out, *files)
     result = {}
     for path in files:
         report = out / f"{path.stem}-report.xml"
@@ -98,24 +149,26 @@ def kosit(root, files, out, levels):
     return result
 
 
-def ispan(files):
-    raw = subprocess.run([ISPAN, "check", *files, "--profile", "xrechnung", "--format", "json"],
+def ispan(files, profile):
+    raw = subprocess.run([ISPAN, "check", *files, "--profile", profile, "--format", "json"],
                          capture_output=True)
     assert not raw.stderr and raw.returncode in (0, 1, 2, 3), raw.returncode
     return {p.name: d for p, d in zip(files, json.loads(raw.stdout)["documents"], strict=True)}
 
 
-def verdict(theirs):
+def verdict(theirs, profile):
     """What ispan must say, given KoSIT's report."""
     if theirs is None:
         return "INPUT_ERROR", "NOT_XML"
-    if theirs["scenario"] is None or "XRechnung" not in theirs["scenario"]:
+    if profile == "en16931":
+        assert theirs["scenario"]
+    elif theirs["scenario"] is None or "XRechnung" not in theirs["scenario"]:
         return "FAIL", "PROFILE_MISMATCH"
     return ("PASS" if theirs["accept"] else "FAIL"), None
 
 
-def compare(ours, theirs):
-    expected, code = verdict(theirs)
+def compare(ours, theirs, profile):
+    expected, code = verdict(theirs, profile)
     actual = ours["verdict"], (ours["error"] or {}).get("code")
     if theirs and theirs["schema"] and actual == ("INCOMPLETE", "INCOMPLETE"):
         # KoSIT runs no rule on a document its schema rejects; ours stopped part-way.
@@ -125,7 +178,7 @@ def compare(ours, theirs):
     if code:
         assert not ours["checks"] and not ours["findings"] and ours["scenario"] is None
         return code.lower()
-    if ours["scenario"] != theirs["scenario"]:
+    if ours["scenario"] != (None if profile == "en16931" else theirs["scenario"]):
         return "WRONG SCENARIO"
     if any(f["source"] == "SCHEMA" for f in ours["findings"]) != theirs["schema"]:
         return "WRONG SCHEMA RESULT"
@@ -139,13 +192,10 @@ def compare(ours, theirs):
     return "same, passes with INFO" if theirs["accept"] and "INFO" in levels else f"same, {expected.lower()}"
 
 
-def main(root, work):
-    own_tests = [p for kind in ("ubl-inv", "ubl-cn")
-                 for p in sorted(root.glob(f"xrechnung-schematron/**/test/instances/{kind}/**/*.xml"))]
-    suite = sorted(p for p in root.glob("xrechnung-testsuite/**/instances/**/*.xml") if is_ubl(p))
-    groups = {"test suite": suite, "Schematron tests": own_tests,
-              "official mutants": mutants(root, own_tests, work / "mutants"), "other profiles": own(work / "own")}
+def run(root, work, profile, groups, scenarios, wanted):
+    """Every document of `groups` through both tools. The outcomes of each group."""
     # Both tools name a document by its file name, so give each a unique one.
+    work.mkdir()
     (work / "in").mkdir()
     files, group_of = [], {}
     for group, paths in groups.items():
@@ -154,34 +204,49 @@ def main(root, work):
             target.write_bytes(path.read_bytes())
             files.append(target)
             group_of[target.name] = group, path.name
-    levels = custom_levels(root / "xrechnung-config/scenarios.xml")
     parts = [files[i::WORKERS * 2] for i in range(WORKERS * 2)]
     ours, theirs = {}, {}
     with ThreadPoolExecutor(WORKERS) as pool:
-        for part in pool.map(ispan, parts):
+        for part in pool.map(lambda files: ispan(files, profile), parts):
             ours.update(part)
-        for part in pool.map(lambda i: kosit(root, parts[i], work / f"out{i}", levels), range(len(parts))):
+        for part in pool.map(lambda i: kosit(root, parts[i], work / f"out{i}", scenarios), range(len(parts))):
             theirs.update(part)
     totals = {group: Counter() for group in groups}
     wrong = []
     for name, (group, source) in group_of.items():
-        outcome = compare(ours[name], theirs[name])
+        outcome = compare(ours[name], theirs[name], profile)
+        if not as_expected(ours[name], wanted.get(source, [])):
+            outcome = "WRONG FOR THE UNIT TEST"
         totals[group][outcome] += 1
         if "WRONG" in outcome:
             wrong.append((group, source, outcome))
     for group, counts in totals.items():
-        print(f"{group}: {sum(counts.values())} {dict(counts)}")
+        print(f"{profile}, {group}: {sum(counts.values())} {dict(counts)}")
     for line in wrong[:20]:
         print("  ", *line)
     assert not wrong, f"{len(wrong)} differences"
     counts = {group: len(paths) for group, paths in groups.items()}
-    assert counts == EXPECTED, counts
+    assert counts == {group: EXPECTED[group] for group in groups}, counts
+    return totals
+
+
+def main(root, work):
+    own_tests = [p for kind in ("ubl-inv", "ubl-cn")
+                 for p in sorted(root.glob(f"xrechnung-schematron/**/test/instances/{kind}/**/*.xml"))]
+    suite = sorted(p for p in root.glob("xrechnung-testsuite/**/instances/**/*.xml") if is_ubl(p))
+    groups = {"test suite": suite, "Schematron tests": own_tests,
+              "official mutants": mutants(root, own_tests, work / "mutants"), "other profiles": own(work / "own")}
+    totals = run(root, work / "xrechnung", "xrechnung", groups, root / "xrechnung-config/scenarios.xml", {})
     assert totals["other profiles"] == {"profile_mismatch": 5}
     # Without the INFO level these valid documents would be rejected.
     assert sum(c["same, passes with INFO"] for c in totals.values()) > 0
+    groups["CEN unit tests"], wanted = cen_tests(root, work / "cen")
+    run(root, work / "en16931", "en16931", groups, cen_only(root, work / "cen-only.xml"), wanted)
+    print(sum(map(len, wanted.values())), "expectations of the CEN unit tests met")
 
 
-EXPECTED = {"test suite": 45, "Schematron tests": 226, "official mutants": 1119, "other profiles": 5}
+EXPECTED = {"test suite": 45, "Schematron tests": 226, "official mutants": 1119, "other profiles": 5,
+            "CEN unit tests": 923}
 
 if __name__ == "__main__":
     if not __debug__:

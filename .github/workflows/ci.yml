@@ -177,7 +177,7 @@ jobs:
           export ISPAN_RULES_DIR="$base/cache"
           python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
           python3 -B scripts/v1_sources.py "$base" xrechnung-config xrechnung-testsuite \
-            xrechnung-schematron kosit-validator xml-mutate
+            xrechnung-schematron cen-tests kosit-validator xml-mutate
           java -version
           python3 -B scripts/v1_xrechnung.py "$base"
 

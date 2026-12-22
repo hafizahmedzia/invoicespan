@@ -125,7 +125,7 @@ mod tests {
         for (spec, code) in [
             ("", "BAD_ARGUMENT"),
             ("peppol@9.9", "BAD_ARGUMENT"),
-            ("en16931", "NOT_SUPPORTED"),
+            ("zugferd", "NOT_SUPPORTED"),
         ] {
             assert_eq!(use_rules(spec, DAY, Some(&dir)).unwrap_err().code, code);
         }

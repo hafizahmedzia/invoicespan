@@ -1,5 +1,4 @@
 //! What a profile makes of an engine report. Knows no engine type.
-use crate::Profile;
 
 /// The engine's own three levels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,9 +29,9 @@ pub(super) enum Selection {
     Unknown,
 }
 
-/// `scenario`: the one that matched; `rejected`: the engine found none.
-pub(super) fn selection(profile: &Profile, scenario: Option<&str>, rejected: bool) -> Selection {
-    let expected = &profile.scenarios;
+/// `expected`: the scenarios of the profile; `scenario`: the one that matched; `rejected`: the
+/// engine found none.
+pub(super) fn selection(expected: &[String], scenario: Option<&str>, rejected: bool) -> Selection {
     match scenario {
         None if expected.is_empty() && !rejected => Selection::Applies,
         _ if expected.is_empty() => Selection::Unknown,
@@ -46,7 +45,6 @@ pub(super) fn selection(profile: &Profile, scenario: Option<&str>, rejected: boo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::*;
 
     #[test]
     fn unknown_levels_are_fatal() {
@@ -65,11 +63,11 @@ mod tests {
 
     #[test]
     fn only_the_profiles_own_scenarios_apply() {
-        let mut p = load_profile("peppol", &Choice::on("2026-12-22")).unwrap();
+        let p = [];
         assert_eq!(selection(&p, None, false), Selection::Applies);
         assert_eq!(selection(&p, None, true), Selection::Unknown);
         assert_eq!(selection(&p, Some("X"), false), Selection::Unknown);
-        p.data.scenarios = vec!["X".into()];
+        let p = ["X".to_owned()];
         assert_eq!(selection(&p, Some("X"), false), Selection::Applies);
         assert_eq!(selection(&p, Some("Y"), false), Selection::WrongProfile);
         assert_eq!(selection(&p, None, true), Selection::WrongProfile);

@@ -18,7 +18,8 @@ import time
 ISPAN = Path("target/debug/ispan").resolve()
 SOURCES = Path(os.environ.get("ISPAN_SMOKE_SOURCES", "none"))
 GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
-PACKS = ("peppol@3.0.22", "peppol@3.1.0", "xrechnung@3.0.2")
+# The last two come from one package.
+PACKS = ("peppol@3.0.22", "peppol@3.1.0", "xrechnung@3.0.2", "en16931@1.3.16")
 CHOICE = "ispan-selection.toml"
 STEP = 0.04  # seconds between two moments at which an update is killed
 
@@ -64,7 +65,7 @@ def update(root):
     """With network: every version in one command, then nothing left to do."""
     cache = root / "all"
     out = run(cache, "rules", "update").stdout.decode().splitlines()
-    assert out == [p.replace("@", " ") + " ready" for p in PACKS]
+    assert out == [p.replace("@", " ") + (" ready" if p != PACKS[-1] else " already ready") for p in PACKS]
     before = files(cache / "rules")
     out = run(cache, "rules", "update").stdout.decode().splitlines()
     assert out == [p.replace("@", " ") + " already ready" for p in PACKS]
@@ -74,9 +75,9 @@ def update(root):
 
 def one_profile(root):
     one = seeded(root / "one")
-    run(one, "rules", "update", "xrechnung")
-    assert states(one) == dict(zip(PACKS, ("MISSING", "MISSING", "READY")))
-    for name, code in (("peppol@3.1.0", 2), ("other", 2), ("en16931", 4)):
+    run(one, "rules", "update", "en16931")
+    assert states(one) == dict(zip(PACKS, ("MISSING", "MISSING", "READY", "READY")))
+    for name, code in (("peppol@3.1.0", 2), ("other", 2), ("zugferd", 4)):
         run(root / "none", "rules", "update", name, code=code)
     assert not (root / "none").exists()
     return 4
@@ -92,9 +93,9 @@ def one_fails(cache, root):
     before = files(pack(copy, "3.0.22"))
     result = run(copy, "rules", "update", code=5)
     assert result.stdout.decode().splitlines() == ["peppol 3.0.22 already ready", "peppol 3.1.0 failed",
-                                                   "xrechnung 3.0.2 ready"]
+                                                   "xrechnung 3.0.2 ready", "en16931 1.3.16 already ready"]
     assert b"peppol 3.1.0: error: " in result.stderr and result.stderr.count(b"cause: network") == 1
-    assert states(copy) == dict(zip(PACKS, ("READY", "MISSING", "READY")))
+    assert states(copy) == dict(zip(PACKS, ("READY", "MISSING", "READY", "READY")))
     assert files(pack(copy, "3.0.22")) == before
     assert check(copy, "--profile", "peppol@3.0.22") == ("3.0.22", "ARGUMENT", None)
     return 1
@@ -149,7 +150,7 @@ def use(cache):
             assert listing(cache, 5)["run_error"]["code"] == "RULES_SELECTION"
         run(cache, "rules", "use", "peppol")
         assert check(cache, "--profile", "peppol") == default
-    for name, code in (("peppol@9.9", 2), ("other", 2), ("", 2), ("en16931", 4)):
+    for name, code in (("peppol@9.9", 2), ("other", 2), ("", 2), ("zugferd", 4)):
         run(cache, "rules", "use", name, code=code)
     # Two at once: the file is always whole, and one of them wins.
     with ThreadPoolExecutor(4) as pool:

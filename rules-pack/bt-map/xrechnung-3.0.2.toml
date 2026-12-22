@@ -326,6 +326,9 @@ version = "3.0.2"
 "PEPPOL-EN16931-R040" = ["BT-92", "BT-99", "BT-136", "BT-141"]
 "PEPPOL-EN16931-R043" = []
 
+# --- CEN warnings that XRechnung raises to errors ---
+"UBL-CR-646" = []
+
 # --- XRechnung rules ---
 "BR-DE-1" = ["BG-16"]
 "BR-DE-2" = ["BG-6"]

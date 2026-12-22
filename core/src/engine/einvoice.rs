@@ -1,12 +1,16 @@
 use super::policy::{Level, Selection, selection, severity};
 use super::*;
-use einvoice_validator::{
-    self as ev, CacheStatus, FetchedRuleSet, RuleSetCache, Syntax, ValidateOptions,
-};
-pub(super) struct Adapter {
-    profile: Profile,
+use einvoice_validator::{self as ev, CacheStatus, FetchedRuleSet, RuleSetCache, ValidateOptions};
+use invoicespan_rules::RuleSet;
+mod cache;
+pub(crate) use cache::{cache_dir, is_ready};
+pub use cache::{fetch_rules, list_rules};
+
+/// The engine with one rule set of a profile.
+struct Adapter {
+    set: RuleSet,
     validator: ev::Validator,
-    pack: RulesInfo,
+    sheets: Vec<Sheet>,
 }
 pub(crate) fn info() -> Info {
     Info {
@@ -14,259 +18,81 @@ pub(crate) fn info() -> Info {
         version: ev::VERSION,
     }
 }
-fn cache(dir: Option<&Path>) -> Result<RuleSetCache, Problem> {
-    if let Some(d) = dir {
-        return Ok(RuleSetCache::at(d));
-    }
-    RuleSetCache::new().map_err(|_| {
-        Problem::new(
-            "RULES_MISSING",
-            "rules cache folder could not be determined; set ISPAN_RULES_DIR",
-        )
-    })
-}
-fn pin(p: &Profile) -> Result<&'static FetchedRuleSet, Problem> {
-    let set = ev::fetched_rule_set(&p.engine_rule_set, Some(Syntax::Ubl))
-        .map_err(|_| missing(p))?
-        .ok_or_else(|| missing(p))?;
-    if set.version() != p.version || p.engine_version != ev::VERSION || p.engine != info().name {
-        return Err(mismatch());
-    }
-    Ok(set)
-}
-fn details(p: &Profile, set: &FetchedRuleSet) -> Result<RulesInfo, Problem> {
-    let m = ev::RuleSet::parse(set.manifest()).map_err(|_| corrupt(p))?;
-    if set.sources().is_empty()
-        || !m
-            .stylesheets()
-            .iter()
-            .map(|s| s.name())
-            .eq(p.stylesheets.iter().map(String::as_str))
-        || m.schema() != Some(&ev::SchemaId::Ubl21)
-        || !scenarios_agree(p, &m)
-    {
-        return Err(corrupt(p));
-    }
-    Ok(RulesInfo {
-        release: set.version().into(),
-        sources: set
-            .sources()
-            .iter()
-            .map(|s| Source {
-                what: s.what().into(),
-                file: s.file().into(),
-                algorithm: s.algorithm().into(),
-                digest: s.digest().into(),
-            })
-            .collect(),
-        stylesheets: m
-            .stylesheets()
-            .iter()
-            .map(|s| Sheet {
-                name: s.name().into(),
-                version: s.version().into(),
-                sha256: s.sha256().into(),
-            })
-            .collect(),
-    })
-}
-
-/// Every scenario the profile accepts exists in the rule set and runs all its stylesheets.
-fn scenarios_agree(p: &Profile, m: &ev::RuleSet) -> bool {
-    m.selects_by_scenario() != p.scenarios.is_empty()
-        && p.scenarios.iter().all(|name| {
-            m.scenarios().iter().any(|s| {
-                s.name() == name
-                    && s.stylesheets()
-                        .is_some_and(|sheets| sheets == p.stylesheets.as_slice())
-            })
-        })
-}
 
 pub fn load_rules(profile: &Profile, dir: Option<&Path>) -> Result<Rules, RunError> {
-    let c = cache(dir)?;
-    let set = pin(profile)?;
-    match c.status(set) {
+    let c = cache::cache(dir)?;
+    let pins = cache::pins(profile)?;
+    match cache::status(&c, &pins) {
         CacheStatus::Missing => return Err(missing(profile)),
         CacheStatus::Cached => {}
         _ => return Err(corrupt(profile)),
     }
-    let validator = c.load_rule_set(set).map_err(|_| corrupt(profile))?;
-    let pack = details(profile, set)?;
+    let info = cache::details(profile, &pins)?;
+    let engines = profile
+        .rule_set
+        .iter()
+        .zip(pins)
+        .map(|(s, pin)| load(profile, s, &c, pin).map(|a| Box::new(a) as Box<dyn ValidationEngine>))
+        .collect::<Result<_, _>>()?;
+    Ok(Rules {
+        profile: profile.clone(),
+        info,
+        engines,
+    })
+}
+fn load(
+    p: &Profile,
+    s: &RuleSet,
+    c: &RuleSetCache,
+    pin: &FetchedRuleSet,
+) -> Result<Adapter, Problem> {
+    let whole = ev::RuleSet::parse(pin.manifest()).map_err(|_| corrupt(p))?;
+    let sheets = cache::sheets(p, s, &whole)?;
+    let validator = if s.part {
+        load_part(p, s, &whole, &c.bundle_dir(pin))
+    } else {
+        c.load_rule_set(pin).ok()
+    };
+    let validator = validator.ok_or_else(|| corrupt(p))?;
     let actual = validator.rule_set();
-    if actual.name() != profile.engine_rule_set
-        || actual.version() != profile.version
-        || actual.schema() != Some(&ev::SchemaId::Ubl21)
-        || actual.stylesheets().len() != pack.stylesheets.len()
+    if actual.name() != s.engine_rule_set
+        || actual.version() != p.version
+        || actual.schema().map(ev::SchemaId::as_str) != Some(s.schema.as_str())
+        || actual.selects_by_scenario() == s.scenarios.is_empty()
         || !actual
             .stylesheets()
             .iter()
-            .zip(&pack.stylesheets)
-            .all(|(s, p)| s.name() == p.name && s.version() == p.version && s.sha256() == p.sha256)
+            .map(|e| (e.name(), e.version(), e.sha256()))
+            .eq(sheets.iter().map(|e| (&*e.name, &*e.version, &*e.sha256)))
     {
-        return Err(corrupt(profile));
+        return Err(corrupt(p));
     }
-    Ok(Rules {
-        profile: profile.clone(),
-        adapter: Box::new(Adapter {
-            profile: profile.clone(),
-            validator,
-            pack,
-        }),
+    Ok(Adapter {
+        set: s.clone(),
+        validator,
+        sheets,
     })
 }
-// The 0.4.0 fetcher flattens HTTP, digests and some disk errors into Fetch.
-// Never pass a substring from the diagnostic (possibly a user path) to the CLI.
-fn classify_fetch(error: ev::Error, from: Option<&Path>) -> FetchCause {
-    match error {
-        ev::Error::Checksum { .. } => FetchCause::Hash,
-        ev::Error::Io { path, .. } if from.is_some_and(|dir| path.parent() == Some(dir)) => {
-            FetchCause::Source
-        }
-        ev::Error::Io { .. } => FetchCause::Cache,
-        ev::Error::Fetch { message } => {
-            if message.ends_with("(pinned): refused") {
-                return FetchCause::Hash;
-            }
-            if message.starts_with("cannot write the download of ") || message.contains(".part: ") {
-                return FetchCause::Cache;
-            }
-            if let Some(url) = message.strip_prefix("https://") {
-                let host = [
-                    "github.com",
-                    "codeload.github.com",
-                    "repo1.maven.org",
-                    "projekte.kosit.org",
-                ]
-                .into_iter()
-                .find(|h| Some(*h) == url.split('/').next());
-                let status = message
-                    .split_once(": HTTP ")
-                    .and_then(|(_, s)| s.split_whitespace().next())
-                    .and_then(|n| n.parse::<u16>().ok())
-                    .filter(|n| (100..600).contains(n));
-                return FetchCause::Network { host, status };
-            }
-            FetchCause::Source
-        }
-        _ => FetchCause::Source,
+/// Only the stylesheets the profile names, by a manifest of our own. Paths and hashes are
+/// those of the pinned one, and the engine checks each file against its hash.
+fn load_part(p: &Profile, s: &RuleSet, whole: &ev::RuleSet, dir: &Path) -> Option<ev::Validator> {
+    let mut manifest = format!(
+        "format = 1\nname = \"{0}\"\ntitle = \"{0}\"\nversion = \"{1}\"\nschema = \"{2}\"\n",
+        s.engine_rule_set, p.version, s.schema
+    );
+    let mut files = vec![];
+    for name in &s.stylesheets {
+        let e = whole.stylesheets().iter().find(|e| e.name() == name)?;
+        manifest += &format!(
+            "\n[[stylesheet]]\nname = \"{name}\"\npath = \"{}\"\nsha256 = \"{}\"\nversion = \"{}\"\n",
+            e.path(),
+            e.sha256(),
+            e.version()
+        );
+        files.push((e.path(), std::fs::read(dir.join(e.path())).ok()?));
     }
-}
-
-pub fn fetch_rules(
-    profile: &Profile,
-    dir: Option<&Path>,
-    from: Option<&Path>,
-) -> Result<RulesInfo, RunError> {
-    let failed = |cause| {
-        let mut problem = Problem::new("FETCH_FAILED", "could not install verified rules");
-        problem.fetch_cause = Some(cause);
-        problem
-    };
-    let c = cache(dir).map_err(|_| failed(FetchCause::Cache))?;
-    let set = pin(profile)?;
-    if c.status(set) != CacheStatus::Cached {
-        let mut opts = ev::FetchOptions::new();
-        if let Some(path) = from {
-            opts = opts.from_dir(path)
-        }
-        c.fetch(&profile.engine_rule_set, &opts)
-            .map_err(|e| failed(classify_fetch(e, from)))?;
-        if c.status(set) != CacheStatus::Cached {
-            return Err(failed(FetchCause::Cache));
-        }
-    }
-    details(profile, set)
-}
-/// Where the packs and the choice of `ispan rules use` live.
-pub(crate) fn cache_dir(dir: Option<&Path>) -> Result<std::path::PathBuf, Problem> {
-    Ok(cache(dir)?.root().to_path_buf())
-}
-pub(crate) fn is_ready(p: &Profile, dir: Option<&Path>) -> bool {
-    cache(dir).is_ok_and(|c| pin(p).is_ok_and(|set| c.status(set) == CacheStatus::Cached))
-}
-pub fn list_rules(dir: Option<&Path>, today: &str) -> RulesList {
-    let mut choice = Choice::on(today);
-    match crate::selection::read(dir) {
-        Ok(selected) => choice.selected = selected,
-        Err(e) => return list(Err(e), &choice),
-    }
-    list(cache(dir), &choice)
-}
-fn list(cache: Result<RuleSetCache, Problem>, choice: &Choice) -> RulesList {
-    let mut result = RulesList {
-        schema_version: SCHEMA_VERSION,
-        tool: tool(),
-        cache_dir: None,
-        selection: vec![],
-        profiles: vec![],
-        run_error: None,
-    };
-    let (c, cat) = match cache.and_then(|c| Ok((c, catalogue()?))) {
-        Ok(x) => x,
-        Err(e) => {
-            result.run_error = Some(e);
-            return result;
-        }
-    };
-    result.cache_dir = Some(c.root().to_string_lossy().into_owned());
-    result.selection = choice
-        .selected
-        .iter()
-        .map(|(id, version)| Selected {
-            id: id.clone(),
-            version: version.clone(),
-        })
-        .collect();
-    for data in cat.profile.clone() {
-        let selected = load_profile(&data.id, choice).is_ok_and(|s| s.version == data.version);
-        let p = Profile {
-            data,
-            selected_by: "ARGUMENT",
-        };
-        let set = pin(&p).ok();
-        let status = set.map(|s| c.status(s));
-        let rules = set
-            .filter(|_| matches!(status, Some(CacheStatus::Cached)))
-            .and_then(|s| details(&p, s).ok());
-        let (status, reason) = if rules.is_some() {
-            ("READY", None)
-        } else if matches!(status, Some(CacheStatus::Missing)) {
-            (
-                "MISSING",
-                Some(format!("not fetched; run: ispan rules fetch {}", p.spec())),
-            )
-        } else {
-            (
-                "INVALID",
-                Some(format!(
-                    "rules cache is damaged; run: ispan rules fetch {}",
-                    p.spec()
-                )),
-            )
-        };
-        result.profiles.push(Row {
-            id: p.data.id,
-            version: p.data.version,
-            status,
-            selected,
-            mandatory_from: p.data.mandatory_from,
-            rules,
-            reason,
-        });
-    }
-    result
-        .profiles
-        .extend(cat.unsupported.into_iter().map(|p| Row {
-            id: p.id,
-            version: p.version,
-            status: "UNSUPPORTED",
-            selected: false,
-            mandatory_from: None,
-            reason: Some(p.reason),
-            rules: None,
-        }));
-    result
+    let files: Vec<_> = files.iter().map(|(p, bytes)| (*p, &bytes[..])).collect();
+    ev::Validator::from_bundle(&manifest, &files).ok()
 }
 fn map_error(err: ev::Error) -> EngineError {
     match err {
@@ -278,16 +104,9 @@ fn map_error(err: ev::Error) -> EngineError {
         _ => EngineError::Failed,
     }
 }
-const SCHEMA: &str = "ubl-2.1";
 impl ValidationEngine for Adapter {
-    fn info(&self) -> Info {
-        info()
-    }
-    fn rules(&self) -> &RulesInfo {
-        &self.pack
-    }
     fn validate(&self, xml: &[u8]) -> Result<EngineOutput, EngineError> {
-        let options = ValidateOptions::new().fail_closed(self.profile.fail_closed);
+        let options = ValidateOptions::new().fail_closed(self.set.fail_closed);
         let report = self
             .validator
             .validate_with(xml, &options)
@@ -299,7 +118,7 @@ impl Adapter {
     fn adapt(&self, report: ev::Report) -> Result<EngineOutput, EngineError> {
         let manifest = self.validator.rule_set();
         let applies = match selection(
-            &self.profile,
+            &self.set.scenarios,
             report.scenario.as_deref(),
             report.no_scenario.is_some(),
         ) {
@@ -311,10 +130,9 @@ impl Adapter {
             .scenarios()
             .iter()
             .find(|s| Some(s.name()) == report.scenario.as_deref());
-        let checked = manifest.schema() == Some(&ev::SchemaId::Ubl21)
-            && manifest.unchecked_schema().is_none();
+        let checked = manifest.schema().is_some() && manifest.unchecked_schema().is_none();
         let mut checks = vec![CheckRun {
-            name: SCHEMA.into(),
+            name: self.set.schema.clone(),
             kind: "SCHEMA",
             sha256: None,
             status: if checked {
@@ -329,7 +147,7 @@ impl Adapter {
             findings.push(Finding {
                 source: "SCHEMA",
                 severity: "FATAL",
-                stylesheet: SCHEMA.into(),
+                stylesheet: self.set.schema.clone(),
                 rule_id: None,
                 location: (!name.is_empty()).then(|| name.clone()),
                 line: Some(error.line),
@@ -339,7 +157,7 @@ impl Adapter {
                 explanation: None,
             });
         }
-        for expected in &self.pack.stylesheets {
+        for expected in &self.sheets {
             let actual = report
                 .stylesheets
                 .iter()
@@ -401,49 +219,6 @@ impl Adapter {
 mod tests {
     use super::*;
     use serde_json::Value;
-    #[test]
-    fn fetch_diagnostics_are_not_echoed() {
-        for (message, expected) in [
-            (
-                "https://github.com/XX00TEST: HTTP 503 (5 attempts)",
-                "network (HTTP 503 from github.com)",
-            ),
-            (
-                "https://codeload.github.com/XX00TEST (from https://github.com/a): HTTP 403",
-                "network (HTTP 403 from codeload.github.com)",
-            ),
-            ("https://XX00TEST.example/private: TLS: XX00TEST", "network"),
-            (
-                "https://repo1.maven.org/X: cannot connect to XX00TEST",
-                "network (repo1.maven.org)",
-            ),
-            (
-                "https://github.com/a has SHA-256 x, expected y (pinned): refused",
-                "hash",
-            ),
-            (
-                "cannot write the download of https://github.com/a: XX00TEST",
-                "cache",
-            ),
-            ("XX00TEST: bad archive", "source"),
-        ] {
-            let cause = classify_fetch(
-                ev::Error::Fetch {
-                    message: message.into(),
-                },
-                None,
-            );
-            assert_eq!(cause.to_string(), expected);
-        }
-        let err = ev::Error::Io {
-            path: "XX00TEST/archive".into(),
-            source: std::io::ErrorKind::PermissionDenied.into(),
-        };
-        assert_eq!(
-            classify_fetch(err, Some(Path::new("XX00TEST"))),
-            FetchCause::Source
-        );
-    }
     fn peppol() -> Profile {
         load_profile("peppol@3.0.22", &Choice::on("2026-12-22")).unwrap()
     }
@@ -459,16 +234,10 @@ mod tests {
         pack: RulesInfo,
     }
     impl ValidationEngine for Stub {
-        fn info(&self) -> Info {
-            info()
-        }
-        fn rules(&self) -> &RulesInfo {
-            &self.pack
-        }
         fn validate(&self, _: &[u8]) -> Result<EngineOutput, EngineError> {
             let message = "XX00TEST_PRIVATE".to_owned();
             let mut checks = vec![CheckRun {
-                name: SCHEMA.into(),
+                name: "ubl-2.1".into(),
                 kind: "SCHEMA",
                 sha256: None,
                 status: CheckStatus::Ran,
@@ -524,10 +293,12 @@ mod tests {
     }
     fn report(fault: Fault) -> RunReport {
         let profile = peppol();
-        let pack = details(&profile, pin(&profile).unwrap()).unwrap();
+        let info = cache::details(&profile, &cache::pins(&profile).unwrap()).unwrap();
+        let pack = info.clone();
         let rules = Rules {
             profile,
-            adapter: Box::new(Stub { fault, pack }),
+            info,
+            engines: vec![Box::new(Stub { fault, pack })],
         };
         let input=Input::BufferedStdin(br#"<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"><EndpointID>XX00TEST_PRIVATE</EndpointID><PartyName><Name>Long  Name</Name></PartyName><Address><Line>A</Line><CityName>AB</CityName></Address></Invoice>"#.to_vec());
         check(&rules, &[input], &CheckOptions::default())
@@ -578,8 +349,7 @@ mod tests {
     #[test]
     fn catalogue_and_version_guard() {
         let p = peppol();
-        let set = pin(&p).unwrap();
-        assert_eq!(set.version(), p.version);
+        assert_eq!(cache::pins(&p).unwrap()[0].version(), p.version);
         assert_eq!(ev::VERSION, p.engine_version);
         for field in ["engine", "release"] {
             let mut changed = p.clone();
@@ -646,12 +416,10 @@ mod tests {
             .find(|n| n.tag_name().name() == "Invoice")
             .unwrap();
         let p = peppol();
-        let r = pin(&p).unwrap();
         let cache = RuleSetCache::at(std::env::var_os("ISPAN_RULES_DIR").unwrap());
-        let adapter = Adapter {
-            validator: cache.load_rule_set(r).unwrap(),
-            pack: details(&p, r).unwrap(),
-            profile: p.clone(),
+        let pin = cache::pins(&p).unwrap()[0];
+        let Ok(adapter) = load(&p, &p.rule_set[0], &cache, pin) else {
+            panic!("not loaded")
         };
         let mut raw = adapter
             .validator

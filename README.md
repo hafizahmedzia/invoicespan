@@ -6,10 +6,11 @@ InvoiceSpan checks electronic invoices on your own computer and explains in Engl
 | --- | --- | --- |
 | `peppol` (Peppol BIS Billing) | 3.0.22, and 3.1.0, which is mandatory from 2027-02-22 | UBL invoice and credit note |
 | `xrechnung` | 3.0.2 with the KoSIT configuration of 2026-08-31, including the extension and clean vehicle (CVD) documents | UBL invoice and credit note |
+| `en16931` (the European standard on its own) | the CEN rules 1.3.16, from the same KoSIT package | UBL invoice and credit note |
 
 `ispan` runs the UBL schema and the official rule sets. Every fatal rule has an explanation: what is wrong, why it matters, how to fix it, and the business terms (BT) or groups (BG) it is about. Schema errors name the element and the line. Warnings keep the original message, which is German for XRechnung. A check that did not finish never passes. Your XML is never changed.
 
-CII, ZUGFeRD and Factur-X PDF files, and EN 16931 on its own are not supported yet.
+CII, ZUGFeRD and Factur-X PDF files are not supported yet.
 
 ## Install from source
 
@@ -37,7 +38,7 @@ ispan check examples/invoices/pass-cross-border.xml --profile peppol --format js
 ispan check examples/invoices/fail-BR-CO-16.xml --profile peppol
 ```
 
-- **Profile:** always say which rules to use. `ispan` does not guess them from the invoice. A document that does not declare XRechnung 3.0 fails under `--profile xrechnung`, also when it is a correct EN 16931 invoice.
+- **Profile:** always say which rules to use. `ispan` does not guess them from the invoice. A document that does not declare XRechnung 3.0 fails under `--profile xrechnung`, also when it is a correct EN 16931 invoice. The other way round, `--profile en16931` takes any of these invoices, but a pass there says nothing about the extra rules of Peppol or XRechnung.
 - **Input:** files, folders (the XML files directly inside, in filename order), or one `-` for standard input. The limit is 20 MiB per document. Use UTF-8 without a DOCTYPE.
 - **Output:** text for people, or one JSON object with `--format json`. Text is colored on a terminal, except on Windows; `--no-color` or `NO_COLOR` turns that off.
 

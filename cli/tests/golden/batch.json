@@ -115,7 +115,7 @@
       "findings": [],
       "error": {
         "code": "NOT_SUPPORTED",
-        "message": "CII is not supported in this version"
+        "message": "CII is not supported for peppol 3.0.22"
       },
       "compare": null
     }

@@ -19,15 +19,18 @@ impl Profile {
         format!("{}@{}", self.id, self.version)
     }
     /// Names the field to look at, never its value.
-    pub(crate) fn mismatch_text(&self) -> String {
+    pub(crate) fn mismatch_text(&self, schema: &str) -> String {
         let name = if self.id == "xrechnung" {
             "an XRechnung 3.0"
         } else {
             "a matching"
         };
-        format!(
-            "not {name} document: check the specification identifier, cbc:CustomizationID (BT-24)"
-        )
+        let field = if schema == "cii-d16b" {
+            "ram:GuidelineSpecifiedDocumentContextParameter/ram:ID"
+        } else {
+            "cbc:CustomizationID"
+        };
+        format!("not {name} document: check the specification identifier, {field} (BT-24)")
     }
 }
 

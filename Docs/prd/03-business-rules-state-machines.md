@@ -1,4 +1,4 @@
-Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. V1 ke qaide BR-14 se BR-20.
+Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. V1 ke qaide BR-14 se BR-22.
 
 # Qaiday Aur Statuses
 
@@ -33,6 +33,8 @@ Asal: [product design](00-product-design.md) section 7 aur [ADR-003](../decision
 | BR-18 | `--compare`: exit code sirf base version ke verdict se. `--fail-on-next` ho to dono mein se bura. Doosra version adhoora ho to saaf dikhe, "koi farq nahin" kabhi na lage. |
 | BR-19 | `rules update` nakam ho to jo pack `ready` tha woh waisa hi chalta rahe. `check` ab bhi kabhi network nahin chhoota. |
 | BR-20 | `rules use` ki file kharab ho ya us ka version supported na ho to run ruk jata hai (exit 5); chupke se doosra version nahin. |
+| BR-21 | `--profile en16931` sirf CEN ke rules chalata hai, BT-24 mein kuch bhi likha ho, aur darje CEN ke apne. "EN16931 PASS" ka matlab "XRechnung PASS" ya "Peppol PASS" nahin; report hamesha profile ka naam likhti hai ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)). |
+| BR-22 | `--support-report` mein sirf ginay hue fields: rule ka paigham, file ka naam aur invoice ki koi value nahin. |
 
 BR-12 par asar: Peppol 3.1.0 ki pin engine ki hamari patch copy mein hai (ADR-008 V1-A); hash ki jaanch ka tareeqa wahi.
 

@@ -40,6 +40,10 @@
       "url": "https://projekte.kosit.org/xrechnung/xrechnung-schematron/-/archive/v2.6.0/xrechnung-schematron-v2.6.0.zip",
       "sha256": "fe0a6aa5f1e6f6d1036993937db78724f982f8189621abf59eb7b25e484f8c8c"
     },
+    "cen-tests": {
+      "url": "https://codeload.github.com/ConnectingEurope/eInvoicing-EN16931/tar.gz/refs/tags/validation-1.3.16",
+      "sha256": "4871e22acbdabf876c68533f2e5f641b267b0bfe307da92032bcd5a16c76666e"
+    },
     "kosit-validator": {
       "url": "https://github.com/itplr-kosit/validator/releases/download/v1.6.3/validator-1.6.3-standalone.jar",
       "sha256": "799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9"

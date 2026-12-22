@@ -181,7 +181,9 @@ ispan rules use <ID[@VERSION]>
 | `rules use peppol@3.0.22` | Chunao likhta hai. Pack fetch na hua ho to bhi likhta hai, aur `rules fetch` ka ishara deta hai | 0; anjaana 2; unsupported 4; likh na sake 5 |
 | `rules use peppol` | Chunao hatata hai; wapas tareekh wala default | 0 |
 
-`rules fetch peppol` wohi version laata hai jo `check` us waqt chunega.
+`rules fetch peppol` wohi version laata hai jo `check` us waqt chunega. `xrechnung` aur `en16931` KoSIT ke ek hi package se hain: ek laao to doosra bhi `ready`.
+
+Profiles ki qismein V1 mein: supported `peppol` (3.0.22, 3.1.0), `xrechnung` (3.0.2), `en16931` (1.3.16); maloom magar unsupported `zugferd` (exit 4); baqi anjaane (exit 2).
 
 ## V1: Naye Marhale
 

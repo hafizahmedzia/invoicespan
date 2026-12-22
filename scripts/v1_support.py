@@ -117,6 +117,7 @@ def documents():
         ([*both, "--fail-on-next"], 1, kvk, None),
         (xrechnung, 1, XRECHNUNG.replace(b"11.90</cbc:PayableAmount>", b"12.90</cbc:PayableAmount>"), None),
         (xrechnung, 1, GOOD, None),
+        (["--profile", "en16931@1.3.16"], 1, fatal, None),
     ]:
         report, output = support(["-", *args], code, xml, gold)
         private(report, output, xml)

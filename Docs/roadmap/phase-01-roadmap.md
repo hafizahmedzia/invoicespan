@@ -22,7 +22,7 @@ Document Status: Approved (owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli
 
 Har unit apne tests ke saath, aur har unit par poore Quality Gates aur ab tak ke saare conformance.
 
-**Haalat (2026-12-22):** V1-01 se V1-10 ban gaye (`claude/cli-v1`, push nahin, GitHub CI abhi nahin chala). Codex ki jaanch aur V1-09 ka Windows aur macOS Intel wala saboot baqi, is liye Phase 1 abhi band nahin.
+**Haalat (2026-12-22):** V1-01 se V1-12 ban gaye (`claude/cli-v1`, push nahin, GitHub CI abhi nahin chala). Codex ki jaanch aur V1-09 ka Windows aur macOS Intel wala saboot baqi, is liye Phase 1 abhi band nahin.
 
 | Unit | Kya | Pura kab |
 | --- | --- | --- |
@@ -35,11 +35,11 @@ Har unit apne tests ke saath, aur har unit par poore Quality Gates aur ab tak ke
 | V1-07 Rules update aur use | `rules update`, `rules use`, chune hue version ki file | Net band, kharab file, beech mein rukna: pichla tayyar pack chalta rahe |
 | V1-08a Wazahat: Peppol 3.0.22 | Baqi 398 rules aur BT map; loader kai files ke liye; coverage script har profile par | 420 / 420 |
 | V1-08b Wazahat: Peppol 3.1.0 | 149 naye + 16 jin ki shart badli | 548 / 548 |
-| V1-08c Wazahat: XRechnung | 66 | 347 / 347 |
+| V1-08c Wazahat: XRechnung | 66 | 347 / 347. V1-12 mein ek aur mila: `UBL-CR-646`, CEN ki warning jise XRechnung error banata hai; ab 348 / 348 |
 | V1-09 Binaries | `release-build.yml`: Linux x64/arm64, macOS Intel/Apple, Windows x64; SHA-256, licenses ki file. Upload nahin: public repo ke Actions artifact har GitHub user utaar sakta hai | Har platform par: `rules fetch`, `check`, `rules use`, rang, masked report. Shaya nahin |
 | V1-10 Aakhri jaanch | Privacy test har nayi raah par, README, misaal, docs, report, Codex ki review brief | [Mukammal kab](#mukammal-kab). V1-13 ke baad dobara |
 | V1-11 Support report | `--support-report`, text aur JSON; golden, field ki sakht list, invoice ki har value ki talaash, privacy test | Report mein invoice ki koi value nahin; har jagah asal XML mein wahi element dhoonde |
-| V1-12 EN16931 akela | KoSIT ki download se sirf CEN ki file; UBL Invoice aur Credit Note; wazahat aur BT map | Saxon se muqabla, farq 0; 281 / 281 wazahat |
+| V1-12 EN16931 akela | KoSIT ki download se sirf CEN ki file; UBL Invoice aur Credit Note; wazahat aur BT map | KoSIT validator se muqabla, sirf CEN ke rules ke saath, farq 0; CEN ke 923 unit tests; 281 / 281 wazahat |
 | V1-13 CII | Pehle engine test (XRechnung CII aur EN16931 CII, KoSIT aur Saxon se); phir rules ka chunao file ki qism se, CII ki masking, apni wazahat aur BT map | Paanchon paimane; ghalat PASS, ghalat reject, ghalat darja 0; har fatal rule ki wazahat. Warna `UNSUPPORTED` aur wajah report mein |
 
 - **Tarteeb:** 01 → 02 → 03, 04, 05 → 06 → 07; 08a 02 ke baad kabhi bhi, 08b 05 ke baad, 08c 04 ke baad; 09 → 10. Phir 11 → 12 → 13, aur 09 aur 10 ki jaanch dobara.
@@ -54,6 +54,7 @@ Har unit apne tests ke saath, aur har unit par poore Quality Gates aur ab tak ke
 | Peppol 3.0.22 | Official unit: 581 Invoice, 93 Credit Note | Official tawaqqo |
 | Peppol 3.1.0 | Official unit: 617 Invoice, 94 Credit Note | Official tawaqqo |
 | XRechnung 3.0.2 | KoSIT testsuite 2026-08-31 aur official mutants | KoSIT validator 1.6.3 ka faisla aur darja (Java sirf CI mein, user ko nahin) |
+| EN16931 1.3.16 | Upar ki sab XRechnung files, aur CEN ke apne unit tests 1.3.16 (923) | Wahi KoSIT validator, KoSIT ki configuration se banaya hua chhota scenario jo sirf CEN ki stylesheet chalata hai; unit tests par CEN ki tawaqqo |
 
 Fail jab: ghalat PASS, ghalat reject, ghalat darja ya be-wajah adhoora 0 se zyada, ya chalne wale cases ki ginti upar se alag. "Rule beech mein ruka" sirf tab jaiz jab reference bhi wahin ruke.
 
