@@ -1,27 +1,29 @@
-Document Status: Draft (2026-12-22; owner ki manzoori baqi)
+Document Status: Approved (owner, 2026-12-22). Publish se theek pehle owner ki aakhri haan.
 
 # Release Ki Tayyari: CLI
 
-Sirf kaghaz par. Push, merge, tag, `production` aur GitHub Release mein se kuch nahin hua; har ek par owner ki alag haan chahiye. Jaanch ka paimana: Console `rules/production-checklist.md` (last reviewed 2026-10-02).
+Pehli release `0.3.0` ka plan aur record. Jaanch ka paimana: Console `rules/production-checklist.md` (last reviewed 2026-10-02).
 
 ## Owner Se Chahiye
+
+Sab `Approved` (owner, 2026-12-22: "sab manzoor"). Publish ka button agent dabata hai, magar sirf owner ki aakhri haan ke baad.
 
 | # | Faisla | Tajweez |
 | --- | --- | --- |
 | 1 | `production` mein jaane wali files ki list ([neeche](#production-mein-kya-jayega)) | Manzoor karein |
 | 2 | Pehli public release ka number | `0.3.0` ([kyun](#version)) |
 | 3 | Tag kis commit par | `development` ke us commit par jo jaancha gaya ([kyun](#tag-kahan)) |
-| 4 | `.github/workflows/` `production` mein | Nahin: `ci` aur `web` `development` par chalte hain, `release-build` tag par ([ADR-011](../decisions/ADR-011-do-branches.md)). Default branch `production` hai, is liye haath se ya tareekh se chalane ke liye file wahan chahiye hogi |
+| 4 | `.github/workflows/` `production` mein | Nahin: `ci` aur `web` `development` par chalte hain, `release-build` tag par ([ADR-011](../decisions/ADR-011-do-branches.md)). Haath se ya tareekh se chalane ke liye file default branch (`production`) par chahiye hogi |
 | 5 | `.github/ISSUE_TEMPLATE/` (2 files) `production` mein: form jo asal invoice lagane se rokta hai. GitHub yeh sirf default branch se uthata hai | Haan. Form ban gaya; `.github/` ka baqi hissa phir bhi nahin jayega |
 | 6 | Mac aur Windows ki code signing (paid) | Abhi nahin; [muft raasta](#signing) README mein |
-| 7 | Tayyar archives draft release tak kaise pahunchein ([qadam 11](#qadam-ba-qadam)) | Tag ke build se ek din ke Actions artifacts, phir wohi files haath se draft mein |
-| 8 | GitHub par private security report chalu karna (muft; abhi band) | Haan, push ke sath: `SECURITY.md` aur issue form isi ka link dete hain |
-| 9 | "Immutable releases" (shaya release phir badal nahin sakti; abhi band) | Pehli release tak band, taa-ke [wapsi](#wapsi-rollback) ho sake; baad mein chalu |
+| 7 | Tayyar archives draft release tak kaise pahunchein ([qadam 11](#qadam-ba-qadam)) | Tag ke build se ek din ke Actions artifacts, phir wohi files draft mein |
+| 8 | GitHub par private security report chalu karna (muft) | Haan. Chalu ho gaya (2026-12-22): `SECURITY.md` aur issue form isi ka link dete hain |
+| 9 | "Immutable releases" (shaya release phir badal nahin sakti) | Pehli release tak band, taa-ke [wapsi](#wapsi-rollback) ho sake; baad mein chalu |
 | 10 | `Docs/` ka public hissa kahan rahe | `development` par hi; `briefs/`, `reports/`, `repo-map/` baad mein private. Baqi docs ab un ka link nahin dete |
 
 ## Production Mein Kya Jayega
 
-`production` abhi khaali hai (sirf pehla commit). 262 files (`0.2.7` par gini; release par dobara). 2026-12-22 ko `0.1.0` ki files ka alag folder bana kar container mein build, 42 tests, clippy aur `cargo install` chalaye: sab pass, aur README ka koi link nahin toota.
+`production` abhi khaali hai (sirf pehla commit). 262 files (`0.3.0` par gini). 2026-12-22 ko `0.1.0` ki files ka alag folder bana kar container mein build, 42 tests, clippy aur `cargo install` chalaye: sab pass, aur README ka koi link nahin toota.
 
 | Kya | Files | Kyun |
 | --- | --- | --- |
@@ -77,7 +79,7 @@ Version barhane par teen files badalti hain: `Cargo.toml`, `versions.lock.json`,
 
 ### Tag Kahan
 
-- **Faisla (tajweez):** tag `development` ke jaanche hue commit par; `production` ka commit usi ki saaf copy, bina naye tag ke.
+- **Faisla (owner, 2026-12-22):** tag `development` ke jaanche hue commit par; `production` ka commit usi ki saaf copy, bina naye tag ke.
 - **Kyun:** jo cheez CI aur paanch platforms par jaanchi gayi, tag bilkul usi par ho.
 - **Doosra option:** tag `production` ke commit par. Tab GitHub ka "Source code" zip bhi `Docs/` ke baghair hoga, magar tag us commit par hoga jis par CI nahin chali.
 - **Badalna ho to:** agli release se badal sakta hai; purane tags nahin hilte.
@@ -89,21 +91,21 @@ Har "Owner" wala qadam alag haan hai. Koi qadam fail ho to wahin rukna.
 **A. Merge (`0.1.0`)**
 1. Ho gaya: CLI (`0.1.0`) aur pages (`0.2.0`) `development` mein merge; owner ne jaanch se pehle merge chuna ([ADR-011](../decisions/ADR-011-do-branches.md)).
 2. Ho gaya: doosri nazar ki poori jaanch, aur us ki kamiyan `0.2.4` mein theek (yeh release wale faisle baqi).
-3. **Owner:** push. Us se pehle `gitleaks git . --redact`.
-4. CI ki chhe jobs GitHub par, pehli dafa.
+3. Ho gaya: push, har dafa `gitleaks git . --redact` ke baad.
+4. Ho gaya: CI ki chhe jobs aur `web` GitHub par pass (`0.2.4` se `0.2.7`).
 5. README ka install command tag se, saaf container mein; phir `examples/github-actions.yml` ka hissa. CI isay checkout se chalati hai, tag se nahin.
-6. `release-build` tag ke push par khud chalta hai (`0.2.2` se): paanch platforms, kuch upload nahin. Windows aur macOS Intel pehli dafa yahin chalenge.
+6. Ho gaya: `release-build` paanch platforms par pass (`0.2.7`), Windows aur macOS Intel samet.
 
 **B. Aakhri jaanch `development` par** (`staging` branch nahin; tareeqe par owner ki haan `Pending`)
 
-7. `development` ka ek commit chuno jis par CI aur `release-build` pass hon; aage sirf wahi.
-8. Haath se, ek asal Windows aur ek Mac par: `rules update`, ek pass, ek fail, `--compare`, `--support-report`, net band kar ke check, `rules update` ke beech mein net band.
-9. Gap Finder `release` aur [checklist](#production-checklist) dobara, taaza saboot ke saath.
+7. `0.3.0` ka tag hi woh commit hai jis par CI aur `release-build` pass hon; aage sirf wahi.
+8. Haath se. **Mac: ho gaya** (2026-12-22, Apple Silicon, macOS 27.3, `0.2.7` ka code): `rules update`, pass, fail, `--compare`, `--support-report`, net band kar ke check, net ke baghair download, aur beech mein rok kar dobara download. **Windows: nahin hua**, owner ke paas Windows computer nahin; sirf GitHub ki Windows machine par script se. Release note mein yahi likha jata hai.
+9. [Checklist](#production-checklist) dobara: ho gaya (`0.3.0`). Gap Finder ka `release` mode doosre model se: nahin hua; us ki jagah Codex ki do poori jaanchein (31 aur 11 nukte) aur un ka hal.
 
 **C. Release (`0.3.0`)**
 
-10. README: "there is no public release yet" hatana; binaries, SHA-256 milane aur Mac/Windows ki hidayat jorna; tag `0.3.0` README aur misaal mein. Issue ka form ban chuka (`0.2.4`).
-11. Archives draft tak (faisla 7). Abhi `release-build.yml` kuch save nahin karta, is liye yeh qadam owner ke chunne ke baad hi banega:
+10. Ho gaya (`0.3.0`): README mein download, SHA-256 aur Mac/Windows ki hidayat; tag README aur misaal mein.
+11. Archives draft tak: raasta **A** (faisla 7), `0.3.0` se `release-build.yml` mein. Doosre options record ke liye:
 
     | Raasta | Kaise | Kami |
     | --- | --- | --- |
@@ -113,11 +115,11 @@ Har "Owner" wala qadam alag haan hai. Koi qadam fail ho to wahin rukna.
 
     Ek hi binary se archive har dafa byte-byte wahi banta hai (`v1_package.py` khud do dafa bana kar milata hai). Binary khud har build par wahi banegi, iska daawa nahin: is liye jaanche hue archives hi rakhne hain, dobara banane nahin.
 
-12. **Owner:** `0.3.0` ka commit, tag, push. CI hari hone tak intezar.
+12. `0.3.0` ka commit, tag, push. CI hari hone tak intezar.
 13. `gh release create 0.3.0 --draft --verify-tag`, phir usi tag ke build ke archives us mein. Draft un sab ko nazar aata hai jinhein repo mein push ki ijazat hai; aam logon ko nahin.
 14. Draft se paanchon archives utaar kar SHA-256 milana aur `scripts/v1_binary.py` se jaanchna.
-15. **Owner:** `production` branch ka commit (upar ka tareeqa, files ki list manzoor-shuda list se milti ho) aur push.
-16. **Owner khud:** GitHub par "Publish release". Yahi production deploy hai; agent yeh nahin karta.
+15. **Owner ki aakhri haan**, phir `production` branch ka commit (upar ka tareeqa, alag copy mein, files ki list manzoor-shuda list se milti ho) aur push.
+16. Usi haan par agent "Publish release" dabata hai aur website [deploy](phase-02-roadmap.md#deploy-w0-02) karta hai (owner, 2026-12-22, sirf is release ke liye; agli release par dobara poochna).
 17. Fauran baad: naye user ki tarah public link se utaar kar chalana; Console `projects/invoicespan.md` ka khulasa.
 
 ## Wapsi (Rollback)
@@ -140,7 +142,7 @@ Jo binary kisi ke computer par pahunch gayi woh wapas nahin aati, aur `ispan` kh
 
 ## Signing
 
-Binaries par Apple ya Microsoft ke dastakhat nahin. Browser se utaari file par Mac aur Windows tanbeeh dikha sakte hain; asal shakal qadam 8 par dekhni hai.
+Binaries par Apple ya Microsoft ke dastakhat nahin. Browser se utaari file par Mac aur Windows tanbeeh dikha sakte hain; Mac par dekha (2026-12-22): browser wali nishani ke saath program nahin chala, nishani hatane par chala. Windows par nahin dekha.
 
 - **Muft:** SHA-256 milana aur ek dafa ijazat dena, README mein tareeqa; ya source se install.
 - **Paid (baad mein, demand par):** Apple Developer Program aur Windows ka certificate, dono saalana kharch; qeemat us waqt dekhni hogi.
@@ -151,10 +153,10 @@ Level: `Source checked`, 2026-12-22, CLI ki branch par (ab `development`). Relea
 
 | Item | Status | Saboot ya wajah |
 | --- | --- | --- |
-| V1 ke features poore, owner ne manzoor kiye | Not run | Code V1-01 se V1-13 bana; doosri nazar ki jaanch ke 31 nukte `0.2.4` mein; owner ki manzoori baqi |
+| V1 ke features poore, owner ne manzoor kiye | Pass | V1-01 se V1-13; doosri nazar ki do jaanchein, un ke nukte `0.2.4` aur `0.2.7` mein; owner ne release manzoor ki (2026-12-22) |
 | Gap Finder `release` | Not run | Qadam 9 |
-| Privacy policy, terms | Not applicable | Account nahin, koi data jama nahin hota; README ka Privacy hissa. Pages ki site ka alag |
-| Support ka raasta | Not run | Form aur `SECURITY.md` ban gaye (`0.2.4`); GitHub par asar tab jab form `production` mein ho aur private report chalu ho (faisle 5, 8) |
+| Privacy policy, terms | Pass | Account nahin, koi data jama nahin; README ka Privacy hissa aur site ka `/privacy/` |
+| Support ka raasta | Pass | Issue form, `SECURITY.md`; private report chalu. Form `production` ke push ke baad nazar aayega |
 | Engineering Rules lock | Pass | Console 0.2.11, ADR-004 D-08 |
 | Secrets | Pass | `gitleaks`, har commit se pehle; push se pehle poori history par |
 | Dependency audit | Pass | `cargo deny check` (advisories, licenses, sources) |
@@ -163,13 +165,13 @@ Level: `Source checked`, 2026-12-22, CLI ki branch par (ab `development`). Relea
 | Database, backup, migration | Not applicable | Kuch save nahin hota; rules ka cache dobara ban jata hai |
 | Production mein test data nahin | Pass | Sirf farzi misaalein, README mein likhi hui |
 | Critical rules ke tests | Pass | Official cases aur KoSIT validator se muqabla, ghalat PASS 0, ghalat reject 0 ([report](../architecture/validation-evidence.md)) |
-| Break-It, reviewer ke tareeqon samet | Not run | Dono ke chale (2026-12-22); release se pehle dobara |
-| `development` ke chune hue commit par haath se | Not run | Qadam 8 |
-| Autodeploy band | Pass | Koi workflow release ya upload nahin karta |
+| Break-It, reviewer ke tareeqon samet | Pass | Dono ke chale (2026-12-22); `0.2.7` ke baad program ka code nahin badla |
+| Haath se | Pass (sirf Mac) | Qadam 8; Windows par haath se nahin hua, owner ne aise hi manzoor kiya |
+| Autodeploy band | Pass | Koi workflow release nahin banata aur na bana sakta (`contents: read`); website haath se |
 | Rollback likha aur aazmaya | Not run | Likha hai; mashq qadam 13 par |
 | Release ka tag | Not run | Qadam 12 |
 | Uptime, logs, health, runbooks | Not applicable | Server nahin. Is ki jagah: har hafte `fetch-smoke` chale, taa-ke kisi publisher ki file hatne ka pata user se pehle chale (tajweez) |
-| Domain, DNS, SSL | Not applicable | Sirf pages ka |
+| Domain, DNS, SSL | Not run | `invoicespan.ahmedzia.cc` deploy ke waqt; domain ki expiry 2027-04-11 |
 | Docs asal haalat batate hain | Pass | Is branch par; root `AGENTS.md` ki chand lines merge par ([report](../architecture/validation-evidence.md)) |
 | Console `projects/invoicespan.md` | Not run | Qadam 17 |
 | Permission ke negative tests, audit log | Not applicable | Users ya roles nahin |

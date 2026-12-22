@@ -1,7 +1,7 @@
 ---
 import Command from "../components/Command.astro";
 import Page from "../layouts/Page.astro";
-import { repoFile } from "../lib/links.ts";
+import { RELEASE, repoFile } from "../lib/links.ts";
 import { readmeCommand } from "../lib/readme.ts";
 import { readRepoFile } from "../lib/repo.ts";
 import { allRules, targetsOf } from "../lib/rules.ts";
@@ -26,9 +26,17 @@ const profiles = [...new Set(targets.map(({ profile }) => profile))];
   </Fragment>
 
   <section class="step">
-    <h2>1. Install from source</h2>
+    <h2>1. Install ispan</h2>
     <div>
-      <p>You need Rust {rust}, Cargo and Git. Get the source, which has sample invoices too:</p>
+      <p>
+        <a href={RELEASE}>Download ispan</a> for Linux, macOS or Windows. The{" "}
+        <a href={repoFile("README.md")}>README</a> says how to check the download, and what to do
+        when macOS or Windows warns about it.
+      </p>
+      <p>
+        Or build it from source. You need Rust {rust}, Cargo and Git. The source has sample invoices
+        too:
+      </p>
       <Command command={readmeCommand(readme, "git clone")} />
       <p>Go to its folder, and install ispan from there:</p>
       <Command command={readmeCommand(readme, "cd ")} />
@@ -51,8 +59,9 @@ const profiles = [...new Set(targets.map(({ profile }) => profile))];
     <h2>3. Check an invoice</h2>
     <div>
       <p>
-        Stay in that folder to use its <a href={repoFile("examples/invoices")}>sample invoices</a>,
-        or give the path of your own XML file.
+        Give the path of your own XML file. To try the{" "}
+        <a href={repoFile("examples/invoices")}>sample invoices</a>, stay in the folder of the
+        source.
       </p>
       <Command command={readmeCommand(readme, "ispan check")} />
       {profiles.length > 1 && (

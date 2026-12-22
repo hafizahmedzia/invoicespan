@@ -1,0 +1,19 @@
+# Cloudflare Pages sends these headers. tests/dist.test.ts and tests/site.spec.ts check the pages against them.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# The names of these files change with their content.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Search engines should list only the public address.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

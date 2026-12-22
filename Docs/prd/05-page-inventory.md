@@ -24,3 +24,4 @@ Static site, invoice upload nahin ([ADR-009](../decisions/ADR-009-web-ka-stack.m
 | PG-22 | Install guide, README ki commands se | `/install/` |
 | PG-23 | Page nahin mila | `404` |
 | PG-24 | Fonts ke licenses | `/licenses.txt` |
+| PG-25 | Privacy: site aur `ispan` data ke saath kya karte hain, rabta | `/privacy/` |

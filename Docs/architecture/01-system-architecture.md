@@ -172,7 +172,7 @@ Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `prod
 
 `Approved` (owner, 2026-12-17); P0 ka hissa nahin.
 
-- **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`, `Candidate`). Koi backend, Tunnel, database ya log nahin.
+- **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`). Koi backend, Tunnel, database ya log nahin.
 - **W0:** pages sirf `rules-pack/explanations/` aur `bt-map/` se build hon; invoice ya engine nahin.
 
 ## Aage: Phase 4 Browser Checker (W1, Deferred)

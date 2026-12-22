@@ -36,9 +36,9 @@ Phases ki yeh tarteeb owner ne 2026-12-17 ko di ([ADR-007](../decisions/ADR-007-
 
 `Approved` (owner, 2026-12-17).
 
-**Haalat (2026-12-22):** W0-01 (site, pages, checks) `development` mein merge (`0.2.0`); jaanch ho chuki. W0-02 (public deploy) owner ki alag haan par. Tafseel: [phase-02-roadmap](phase-02-roadmap.md).
+**Haalat (2026-12-22):** W0-01 mukammal; W0-02 (public deploy) owner ne manzoor kiya. Tafseel: [phase-02-roadmap](phase-02-roadmap.md#deploy-w0-02).
 
-- **Host:** `invoicespan.ahmedzia.cc` (owner ka khayal, `Candidate`), Cloudflare Pages, muft. Server, Tunnel ya database nahin.
+- **Host:** `invoicespan.ahmedzia.cc` (owner, 2026-12-22), Cloudflare Pages, muft. Server, Tunnel ya database nahin.
 - **W0 Wazahat pages (2 units):** har wazahat wale rule ID ka ek static page (field, wajah, fix ka ishara), sirf hamara Apache-2.0 matn `rules-pack/explanations/` se; CLI install ki guide ka link. Koi invoice upload nahin, koi engine nahin, koi OpenPeppol file nahin. Kab: P0-06 ke baad, demand ke jawab ke intezar mein bhi. Build manzoor; public deploy (Pages aur subdomain) owner ki alag haan ke baad.
 
 ## Mo'akhar Kaam (Phase 4 Aur 5)

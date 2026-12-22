@@ -114,6 +114,7 @@ it("links to files of the repository that exist in the version it installs", () 
   for (const link of links) {
     if (link === "" || /^\/issues\/new\?template=problem\.yml(&amp;title=[\w%.-]+)?$/.test(link))
       continue;
+    if (link === `/releases/tag/${tag}`) continue;
     const [, version, path] = link.match(/^\/(?:blob|tree)\/([^/]+)\/(.+)$/) ?? [];
     assert.ok(path && version === tag, `${link} is not a file of version ${tag}`);
     assert.ok(existsSync(join("..", path)), `${path} is not in the repository`);
@@ -151,6 +152,21 @@ it("loads nothing from other sites", () => {
   }
   for (const file of globSync("**/*.css", { cwd: "dist" })) {
     assert.doesNotMatch(readFileSync(join("dist", file), "utf8"), /url\(["']?(?:https?:)?\/\//);
+  }
+});
+
+it("has nothing that the security headers of the host would block", () => {
+  const headers = readFileSync("dist/_headers", "utf8");
+  const policy = headers.match(/^ {2}Content-Security-Policy: (.+)$/m)![1]!;
+  assert.match(policy, /default-src 'none'/);
+  assert.doesNotMatch(policy, /unsafe|\*|https?:/);
+  for (const { path, html } of pages) {
+    assert.doesNotMatch(
+      html,
+      /<style|\sstyle="|\son[a-z]+="|(?:src|href)="(?:data|javascript):/,
+      path,
+    );
+    for (const [script] of html.matchAll(/<script\b[^>]*>/g)) assert.match(script, /\ssrc="/, path);
   }
 });
 

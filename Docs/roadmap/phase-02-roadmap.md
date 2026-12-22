@@ -1,11 +1,11 @@
-Document Status: Draft (Claude, 2026-12-22). W0 ka scope `Approved` hai (owner, 2026-12-17). Rang, font, layout, packages aur stack bhi `Approved` (owner, 2026-12-22); W0-01 ban chuka, jaanch ho chuki; W0-02 `Pending`. [Master roadmap](master-roadmap.md#phase-2-wazahat-pages-w0) ke taabe.
+Document Status: In Use (2026-12-22). W0 ka scope `Approved` (owner, 2026-12-17); rang, font, layout, packages, stack, subdomain aur public deploy bhi `Approved` (owner, 2026-12-22). [Master roadmap](master-roadmap.md#phase-2-wazahat-pages-w0) ke taabe.
 
 # Phase 2: Wazahat Pages (W0)
 
 **Maqsad:** developer ko report ya search se rule ID mile (maslan `BR-CO-16`), woh page khole aur foran samajh jaye: masla kya hai, kyun hai, kaunsa XML element theek karna hai.
 **User value:** bina install aur bina invoice diye madad; page se CLI tak ka raasta.
 **Bahar:** invoice upload, engine, tracking, server, database, login, OpenPeppol ya CEN ka matn, German zaban, browser checker (Phase 4).
-**Branch:** `development` (merge 2026-12-22, `0.2.0`); jaanch Codex ki baqi.
+**Branch:** `development` (merge 2026-12-22, `0.2.0`); Codex ki jaanch aur dobara jaanch ho chuki (`0.2.7`).
 **Kaun:** is dafa code Claude, jaanch Codex (owner, 2026-12-22).
 
 ## Dhancha
@@ -67,6 +67,16 @@ Sab container mein, aur nayi `.github/workflows/web.yml` mein: `prettier --check
 | W0-01 | Site aur pages: loader, index aur search, rule page, install, 404, SEO, design tokens, checks, `web.yml` | Har wazahat wale rule ID ka page aur ginti TOML se mile; upar ke sab checks pass; browser mein desktop, 320 px, dark aur keyboard khud dekha; Break-It neeche | Owner: packages, stack, rang, font |
 | W0-02 | Deploy: Cloudflare Pages, subdomain, security headers, `robots.txt` aur canonical ka asal host; analytics sirf alag haan par | Owner ki alag haan; HTTPS par sab pages; headers; wapsi ka tareeqa likha | W0-01, Codex ki jaanch, neeche G-01 se G-04 |
 
+### Deploy (W0-02)
+
+- **Faisla:** Cloudflare Pages, project `invoicespan`, **Direct Upload**: jaanche hue tag se container mein bani `web/dist` ka zip dashboard mein haath se.
+- **Kyun:** koi push site ko khud nahin badal sakta, aur Cloudflare ko GitHub ki ijazat ya kisi API token ki zaroorat nahin.
+- **Doosre options:** Git se jorna (har push par khud deploy, GitHub ki ijazat chahiye); `wrangler` (API token chahiye).
+- **Badalna ho to:** Direct Upload wala project baad mein Git se nahin jurta; naya project bana kar domain us par lana hoga.
+- **Har dafa:** tag par `npm run check` pass → `dist` ka zip → Pages → "Create deployment" → `Production` → neeche ki live jaanch.
+- **Live jaanch:** HTTPS aur `http` se redirect, headers (`web/public/_headers`), home, ek rule page, bade harf wala rule ka pata, `/privacy/`, 404, `robots.txt`, `sitemap.xml`; koi cookie aur koi Cloudflare analytics script nahin.
+- **Wapsi:** Pages → Deployments → pichli deployment → "Rollback". Pehli deployment kharab ho to project se domain hatana.
+
 ### Break-It (W0-01)
 
 | Case | Nateeja |
@@ -91,12 +101,12 @@ Mode `phase`, Claude, 2026-12-22. Console ka qaida hai ke banane wala khud jaanc
 
 | ID | Qism | Gap | Darja | Kahan band hoga |
 | --- | --- | --- | --- | --- |
-| G-01 | Undecided | README kehta hai ke bahari pilot ke liye OpenPeppol ki ijazat `Pending` hai, aur install guide logon ko `ispan rules fetch` chalane ka kehti hai. Public site par yeh daawat zyada khuli hai | Important | Owner, W0-02 se pehle: install page public ho ya jawab tak ruke |
-| G-02 | Missing | Site German developers ke liye hai. Germany mein aksar websites par Impressum (malik ka naam aur pata) aur privacy page lazmi hota hai; Cloudflare visitor ka IP dekhta hai. Hamari docs mein zikr nahin. `Shak`: gair-karobari project par laagu hona qanooni sawal hai | Important | Owner, W0-02 se pehle |
-| G-03 | Undecided | `invoicespan.ahmedzia.cc` abhi `Candidate` hai, magar canonical aur sitemap ko pakka host chahiye | Important | Host ek hi jagah config mein; owner W0-02 par |
-| G-04 | Undecided | Deploy kis branch se ho tay nahin: `production` khaali hai aur us mein docs nahin ja sakte | Important | W0-02 |
+| G-01 | Undecided | OpenPeppol ka jawab nahin aaya, aur install page logon ko rules download karne ka kehti hai | Important | Band: owner ne release aur site dono manzoor kiye (2026-12-22, [ADR-010](../decisions/ADR-010-cli-v1-poora.md)). README saaf likhta hai ke jawab nahin aaya aur rules publisher ki shartein par hain |
+| G-02 | Missing | Site German developers ke liye bhi hai. Germany mein aksar websites par Impressum (malik ka naam aur pata) aur privacy page lazmi hota hai; Cloudflare visitor ka IP dekhta hai | Important | Privacy page ban gaya (`/privacy/`), malik ka naam aur `ahmedzia.cc` ke raaste rabta us par. Ghar ka pata nahin likha. Impressum lazmi hai ya nahin: qanooni sawal, `Pending`; site gair-karobari aur bina ishtihar hai |
+| G-03 | Undecided | Canonical aur sitemap ko pakka host chahiye | Important | Band: `invoicespan.ahmedzia.cc` (owner, 2026-12-22) |
+| G-04 | Undecided | Deploy kis branch se ho | Important | Band: kisi branch se khud nahin; jaanche hue tag ki bani hui site haath se ([Deploy](#deploy-w0-02)) |
 | G-05 | Hidden Dependency | CLI session TOML ka format, profile ke naam ya README ki commands badle to pages tootenge | Important | W0-01: build ki sakht jaanch, `web.yml` ka trigger, aur notes folder mein paigham |
-| G-06 | Undecided | `npm audit`: 4 moderate (`css-what`, `svgo` ke zariye Astro mein). Sirf build mein, sirf hamari files par; Astro 7 mein abhi hal nahin | Important | W0-01: CI `high` par fail ho; W0-02 se pehle dobara dekho |
+| G-06 | Undecided | `npm audit`: 4 moderate (`css-what`, `svgo` ke zariye Astro mein) | Important | Band: `overrides` ke baad 0 (2026-12-22) |
 | G-07 | Mismatch | Console ka default React, Tailwind aur shadcn/ui hai; is site ko zaroorat nahin | Minor | Band: W-3 aur [ADR-009](../decisions/ADR-009-web-ka-stack.md) |
 | G-08 | Missing | Pages par `BT-115` ka number hai, us ka standard naam nahin. Naam CEN ke standard se aata hai, is liye khud nahin jora | Minor | Codex ki jaanch; chahiye to `rules-pack` mein alag faisla |
 | G-09 | Missing | Matn mein ghalti dikhe to user kahan bataye | Minor | W0-01: har page par GitHub issue ka link |
@@ -110,7 +120,7 @@ Mode `phase`, Claude, 2026-12-22. Console ka qaida hai ke banane wala khud jaanc
 | W-2 | Upar ki dependencies | Sab manzoor | `Approved` (owner, 2026-12-22) |
 | W-3 | React, Tailwind, shadcn/ui aur ESLint ke baghair, saada CSS | Haan | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md) |
 | W-4 | Font aur layout (5 fonts canvas par) | 1 · Atkinson Hyperlegible; layout board wala | `Approved` (owner, 2026-12-22); usi din W-6 ne badla |
-| W-5 | Public deploy, subdomain, analytics | W0-01 aur Codex ki jaanch ke baad | `Pending` |
+| W-5 | Public deploy aur subdomain; analytics | `invoicespan.ahmedzia.cc` par; analytics nahin | `Approved` (owner, 2026-12-22) |
 | W-6 | Naya design (4 namoone) | Marigold: rang, font, layout | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-design-marigold) |
 | W-7 | Marigold ke rang (3 combinations asal pages par) | Peela aur gehra neela; owner ne Rang 1 (peela aur saaf kaala) chuna | `Approved` (owner, 2026-12-22), [ADR-009](../decisions/ADR-009-web-ka-stack.md#tabdeeli-2026-12-22-marigold-ke-rang) |
 

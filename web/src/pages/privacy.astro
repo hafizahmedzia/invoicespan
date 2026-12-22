@@ -1,0 +1,63 @@
+---
+import Page from "../layouts/Page.astro";
+import { NEW_ISSUE } from "../lib/links.ts";
+---
+
+<Page
+  title="Privacy | InvoiceSpan"
+  description="What happens to your data on this website and in the ispan program: no cookies, no tracking, no invoice upload."
+  path="/privacy/"
+>
+  <Fragment slot="hero">
+    <h1>Privacy</h1>
+    <p class="lead">This website has no cookies, no tracking, no accounts and no invoice upload.</p>
+  </Fragment>
+
+  <section class="step">
+    <h2>When you visit</h2>
+    <div>
+      <p>
+        The website is hosted by Cloudflare. To deliver a page and to block attacks, Cloudflare
+        processes your IP address, the address of the page and what your browser says about itself.
+        See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.
+      </p>
+      <p>
+        We see only totals from Cloudflare, such as the number of requests for each country, and
+        keep no logs of our own. The pages load nothing from other websites, and links to other
+        websites do not tell them which page you came from.
+      </p>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>When you search</h2>
+    <div>
+      <p>
+        The search runs in your browser. Your words are not sent to us. Only the ID of a rule or
+        field in our list, such as BR-CO-16, can become part of the page address.
+      </p>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>When you use ispan</h2>
+    <div>
+      <p>
+        ispan checks invoices on your own computer and never uploads them. It uses the network only
+        when you download the rules. Their publishers then see your IP address, as with any
+        download.
+      </p>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>Who to ask</h2>
+    <div>
+      <p>
+        InvoiceSpan is a project of Hafiz Ahmed Zia. To write in private, use the contact form on{" "}
+        <a href="https://ahmedzia.cc">ahmedzia.cc</a>. A <a href={NEW_ISSUE}>GitHub issue</a> is
+        public, so leave personal data out of it.
+      </p>
+    </div>
+  </section>
+</Page>

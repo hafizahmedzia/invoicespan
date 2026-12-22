@@ -1,6 +1,8 @@
 # InvoiceSpan
 
-InvoiceSpan checks electronic invoices on your own computer and explains in English why one fails. It is a command-line tool, `ispan`. It is not a certification service, and there is no public release yet.
+InvoiceSpan checks electronic invoices on your own computer and explains in English why one fails. It is a command-line tool, `ispan`. It is not a certification service.
+
+The explanations are also on a website, one page for each rule: [invoicespan.ahmedzia.cc](https://invoicespan.ahmedzia.cc).
 
 | Profile | Versions | Documents |
 | --- | --- | --- |
@@ -12,15 +14,35 @@ InvoiceSpan checks electronic invoices on your own computer and explains in Engl
 
 ZUGFeRD and Factur-X PDF files are not supported yet. The XML inside them is CII, so once you have taken it out you can check it, for example with `--profile en16931`.
 
-## Install from source
+## Install
 
-Use Rust 1.100.1 and Cargo. This gets one version of the source, with the sample invoices for the examples below, and installs it.
+### Download
+
+The [release 0.3.0](https://github.com/hafizahmedzia/invoicespan/releases/tag/0.3.0) has one archive for each system. It needs no other software.
+
+| System | Archive |
+| --- | --- |
+| Linux, x86-64 | `ispan-0.3.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, ARM64 | `ispan-0.3.0-aarch64-unknown-linux-musl.tar.gz` |
+| macOS, Apple silicon | `ispan-0.3.0-aarch64-apple-darwin.tar.gz` |
+| macOS, Intel | `ispan-0.3.0-x86_64-apple-darwin.tar.gz` |
+| Windows, x86-64 | `ispan-0.3.0-x86_64-pc-windows-msvc.zip` |
+
+Next to each archive is a file with its SHA-256. Compare the two before you unpack: `sha256sum ARCHIVE` on Linux, `shasum -a 256 ARCHIVE` on macOS, `Get-FileHash ARCHIVE` in PowerShell. Then put `ispan` in a folder of your `PATH`.
+
+The programs are not signed with a paid Apple or Microsoft certificate. macOS therefore blocks one that a browser downloaded: once the SHA-256 is right, allow it with `xattr -d com.apple.quarantine ispan`. Windows may warn before the first start.
+
+### Build from source
+
+Use Rust 1.100.1 and Cargo. This gets one version of the source and installs it.
 
 ```sh
-git clone --depth 1 --branch 0.2.7 https://github.com/hafizahmedzia/invoicespan
+git clone --depth 1 --branch 0.3.0 https://github.com/hafizahmedzia/invoicespan
 cd invoicespan
 cargo install --path cli --locked
 ```
+
+### Get the rules
 
 Then download the rules. `ispan` uses the network for nothing else.
 
@@ -32,7 +54,7 @@ It gets the pinned packages from their publishers (OpenPeppol, KoSIT, and an ISO
 
 ## Check an invoice
 
-Stay in the folder from the first step: the examples use [its synthetic invoices](examples/invoices). The first two pass. The third fails with exit code **1** and explains BR-CO-16, the amount due.
+The examples use [synthetic invoices](examples/invoices) that come with the source, so run them in its folder, or give the path of your own file. The first two pass. The third fails with exit code **1** and explains BR-CO-16, the amount due.
 
 ```sh
 ispan check examples/invoices/pass-de-to-de.xml --profile peppol

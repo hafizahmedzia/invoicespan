@@ -19,6 +19,8 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 - Rang, font aur faasle root `design.tokens.json` se; CSS mein hex ya naya size nahin.
 - Raqam ki misaalein (`BR-CO-10` se `17`) `src/lib/examples.ts` mein: farzi raqam, sahi jawab code ginta hai. Nayi misaal sirf us rule ki jo hisab ho aur jis ki ek hi wajah ho.
 - Public host sirf `astro.config.ts` ke `site` mein. `tests/dist.test.ts` usi se milata hai.
+- Security headers `public/_headers` mein; `tests/site.spec.ts` pages ko unhi headers ke saath chalata hai. Site mein cookie, analytics ya bahar ki cheez aaye to `/privacy/` ka matn bhi ghalat ho jata hai.
+- Deploy haath se, jaanche hue tag se: [phase-02-roadmap](../Docs/roadmap/phase-02-roadmap.md#deploy-w0-02).
 - Naya profile aaye to us ka dikhne wala naam `src/lib/rules.ts` ke `PROFILES` mein; us ke baghair build ruk jata hai.
 - XML format folder se: `explanations/` aur `bt-map/` mein seedhi file UBL, `cii/` mein CII. Koi aur folder, `.toml` ke siwa koi file, ya `stylesheet` ke aakhir mein doosra format ho to build ruk jata hai; `src/lib/rules.ts` ke `SYNTAXES` mein pehle jorna hoga.
 - Masla, wajah aur fields ek jaise hon to page par ek hi wajah aur har format ka apna fix, "In UBL" aur "In CII" ke label ke saath. Wajah alag ho to usi page par alag hissa, aur upar us ka link.

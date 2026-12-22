@@ -2,6 +2,13 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-22 · Claude, `0.3.0`, pehli public release ki tayyari** — Owner ne release ke dason faisle manzoor kiye ("sab manzoor"), website `invoicespan.ahmedzia.cc` par, aur kaha ke publish ka button agent dabaye magar pehle un se pooche ([phase-03](../roadmap/phase-03-release-tayyari.md)).
+- **Bana:** `release-build.yml` tag par jaanche hue archives ek din rakhta hai (raasta A); README mein download, SHA-256 aur Mac/Windows ki hidayat; website par security headers (`web/public/_headers`), `/privacy/` aur install page par download. Program ka code `0.2.7` wala hi hai.
+- **Asal Mac par haath se (OrbStack se bahar, owner ki hidayat):** download, pass, fail, `--compare`, `--support-report`, net band, beech mein roki hui download: sab theek. Windows par haath se nahin hua, computer nahin.
+- **Jaancha (OrbStack):** Rust ke fmt, clippy aur tests; web types, unit 73, bani files 11, audit 0, Chromium 49/49 (naya: pages asal security headers ke saath; font, script ya style rokne par fail hota dekha). Conformance, KoSIT, privacy, Firefox aur `cargo deny` CI par, push ke baad.
+- **GitHub settings:** private security report chalu, Dependabot alerts chalu, topics, wiki band, `production` aur `development` par force push aur delete mana, tags badalna ya mitana mana.
+- **Agla:** CI ke baad draft release, phir owner ki aakhri haan par: `production` ka push, "Publish release", website ka deploy, public link se test, Console ka khulasa.
+
 **2026-12-22 · Claude, `0.2.7`, Codex ki dobara jaanch ka hal** — Codex (`0.2.6` par, repo se bahar): 28 band, 3 adhoore, 8 naye. Ab N01 se N08, R20 aur R27 theek; R05 owner ke faisle par ([phase-03](../roadmap/phase-03-release-tayyari.md#owner-se-chahiye) faisla 7).
 - **N01 (Blocker):** `rules use` ki file mein har profile ka version jaancha jata hai (`core/src/selection.rs`), is liye kharab value agli file mein nahin jati. `rules list` kharab file par bhi rows dikhata hai.
 - **N02:** `BR-CO-15` ki ghalat raqam ab 1,010.00. Misaalein `rules-pack/examples.json` mein; `scripts/v1_fixes.py` aathon ko UBL aur CII ki poori invoice mein official rules se jaanchta hai. **N03:** line amount ke 7 jumlon mein base quantity.
@@ -211,4 +218,4 @@ Codex 0.0.24 ki paanch jobs ke baad P0-06 ka audit kare.
 
 ## Agla qadam
 
-Codex ki dono jaanchein `development` par (upar). Pages public karne aur release se pehle owner ki alag haan lein.
+Owner ki aakhri haan, phir [phase-03 ke qadam 13 se 17](../roadmap/phase-03-release-tayyari.md#qadam-ba-qadam).

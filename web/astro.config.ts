@@ -4,7 +4,7 @@ import { tokensCss } from "./src/lib/tokens.ts";
 const TOKENS = "/__tokens.css";
 
 export default defineConfig({
-  // The only place that names the public host. Pending: the owner confirms it with W0-02.
+  // The only place that names the public host.
   site: "https://invoicespan.ahmedzia.cc",
   trailingSlash: "always",
   redirects: { "/rules/": "/" },

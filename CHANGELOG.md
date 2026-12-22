@@ -1,6 +1,13 @@
 # Changelog
 
-There is no public release yet. The versions below are tags on the way to it.
+Versions before 0.3.0 were tags on the way to the first public release.
+
+## 0.3.0 (2026-12-22)
+
+The first public release. The checks and the explanations are those of 0.2.7.
+
+- Ready-made programs for Linux (x86-64, ARM64), macOS (Apple silicon, Intel) and Windows (x86-64), each with its licenses and a SHA-256.
+- The explanations are public at [invoicespan.ahmedzia.cc](https://invoicespan.ahmedzia.cc). The website sets no cookies, does not track visitors and has a [privacy page](https://invoicespan.ahmedzia.cc/privacy/).
 
 ## 0.2.7 (2026-12-22)
 

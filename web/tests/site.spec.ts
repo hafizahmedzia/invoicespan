@@ -1,4 +1,4 @@
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -189,6 +189,40 @@ test("a rule that differs between UBL and CII leads each reader to their part", 
   await choices.getByRole("link", { name: /^CII: / }).click();
   await expect(page.getByRole("heading", { name: /^CII: / })).toBeInViewport();
   await expect(page.getByText("written as YYYYMMDD")).toBeVisible();
+});
+
+test("everything works under the security headers of the host", async ({ page }) => {
+  // The preview server does not send them, so they are added to each page here.
+  const [, rules] = readFileSync("dist/_headers", "utf8").match(/^\/\*\n((?: {2}.+\n)+)/m)!;
+  const headers = Object.fromEntries(
+    rules!
+      .trim()
+      .split("\n")
+      .map((line) => {
+        const [name, ...value] = line.trim().split(": ");
+        return [name!.toLowerCase(), value.join(": ")];
+      }),
+  );
+  expect(Object.keys(headers)).toContain("content-security-policy");
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue();
+    const response = await route.fetch({ maxRedirects: 0 });
+    await route.fulfill({ response, headers: { ...response.headers(), ...headers } });
+  });
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+
+  for (const path of ["/install/", "/privacy/", "/404.html", "/rules/br-co-16/", "/"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Bricolage/);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  }
+  await page.getByLabel("Rule ID, field or word").fill("BR-CO-16");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/rules/br-co-16/");
+  // A bad header would show up here too: the browser reports what it cannot read.
+  expect(problems).toEqual([]);
 });
 
 test("install commands can be copied", async ({ page, context, browserName }) => {
