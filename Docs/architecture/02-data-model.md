@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
 
 # Data Model (P0)
 
@@ -249,3 +249,54 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 ## Memory Ki Types (core)
 
 `RunReport { schema_version, tool, engine, profile, masked, summary, documents, run_error }`, `DocumentReport { input, kind, path, document_type, verdict, checks, findings, error }`, `Check { name, kind, sha256, status }`, `Finding { source, rule_id, severity, stylesheet, location, line, column, bt, message, explanation }`. Yahi serde se JSON; text render bhi inhi se. Engine ki raw types sirf `core/src/engine/` ke andar.
+
+## V1: JSON Schema 1
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). `schema_version` `"1"`. P0 ke sab fields apni jagah, naam aur matlab wahi. Naya:
+
+| Field | Qeemat |
+| --- | --- |
+| `notices` (upar ki satah) | `[{ "code", "message" }]`, khaali ho sakti hai. V1 mein ek code: `RULES_OUTDATED` (chuna hua version aaj ke lazmi version se purana, BR-15) |
+| `profile.selected_by` | `ARGUMENT`, `RULES_USE` ya `DATE`; R2–R3 par `null` |
+| `documents[].scenario` | Mile hue XRechnung scenario ka naam; Peppol par aur scenario se pehle `null` |
+| `findings[].severity` | `FATAL`, `WARNING`, aur ab `INFO` (verdict par asar nahin) |
+| `summary.info` | `INFO` findings ki ginti |
+| `compare` (upar ki satah) | `--compare` na ho to `null`. Warna `{ "version", "mandatory_from", "rules", "fail_on_next", "summary" }`; `rules` ki shakal `profile.rules` jaisi |
+| `documents[].compare` | `--compare` na ho, ya document D1–D5 par ruka ho, to `null`. Warna `{ "verdict", "checks", "findings", "error", "changes" }` |
+| `documents[].compare.changes` | `[{ "change", "rule_id", "location", "bt", "base_severity", "next_severity" }]`; `change` = `NEW`, `GONE`, `STRICTER`, `LOOSER`. Kisi taraf jaanch adhoori ho to `null` (khaali list ka matlab "koi farq nahin") |
+
+- **`FAIL` par `error`:** P0 mein hamesha `null` tha. V1 mein ek istisna: `PROFILE_MISMATCH` par `checks: []`, `findings: []`, `error: { "code": "PROFILE_MISMATCH", … }`. Message mein BT-24 ka naam hota hai, invoice ki value nahin.
+- **Naye error codes:** document `PROFILE_MISMATCH`; run `RULES_SELECTION` (`rules use` ki file kharab ya us ka version supported nahin, exit 5).
+- `rules list` JSON: har row mein `"selected"`, `"mandatory_from"`; upar ki satah par `selection` (`[{ "id", "version" }]`).
+
+### profiles.toml Ke Naye Keys
+
+```toml
+[[profile]]
+id = "xrechnung"
+version = "3.0.2"
+engine_rule_set = "xrechnung-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+# mandatory_from nahin: ek hi supported version hai, wahi default
+fail_closed = false
+stylesheets = ["EN16931-UBL", "XRechnung-UBL"]
+scenarios = ["…engine ke 5 XRechnung UBL naam…"]
+```
+
+`default = true` khatam; default `mandatory_from` se (BR-14). Jis `id` ka ek hi supported version ho us par yeh key lazmi nahin; ek se zyada hon to har ek par lazmi (loader ki jaanch).
+
+**XRechnung ka asal version do cheezon se banta hai:** `3.0.2` aur KoSIT configuration ki tareekh (`2026-08-31`). KoSIT ek hi 3.0.x par har kuch mahine nayi configuration deta hai. Tareekh `profile.rules.sources[].file` mein hai, aur text report ki rules wali line mein bhi likhi jati hai. `schema` yahan 2 hota hai; yeh file sirf `ispan` parhta hai. Wazahat aur BT map ki files `schema = 1` par hi.
+
+### Wazahat V1
+
+- Files: `peppol-3.0.22`, `peppol-3.1.0`, `xrechnung-3.0.2`; **har file apne aap mein mukammal**. Jo rule kai versions mein ek jaisa hai us ka matn dohraya jata hai: wazahat pages yahi files parhte hain aur `extends` jaisa key format badal deta.
+- Dohrane se farq na aaye is liye `coverage`: ek hi rule ID, ek hi stylesheet qism aur ek hi shart par do files ka matn alag ho to job fail.
+- Rule ID ka qaida: chhote harf wale hisse bhi jaiz (`BR-DE-23-a`, `BR-DE-CVD-06-b`). Yeh loader ki jaanch hai, file ka format nahin.
+- `stylesheet`: us profile ke `stylesheets` mein se.
+- Credit Note: wazahat mein `cac:InvoiceLine` jaisa naam ho to Credit Note ka naam bhi (`cac:CreditNoteLine`), ya dono par durust lafz.
+- **BT map ka saboot:** Peppol 3.1.0 ke liye us ki apni syntax binding; XRechnung mein binding file nahin, is liye rule ka apna message (`BT-n`) ya us ka context.
+- **Coverage:** Peppol 3.0.22 420, 3.1.0 548, XRechnung 347 fatal rules; ginti Schematron se nikalti hai, haath se nahin likhi jati.
+
+### `rules use` Ki File
+
+`<cache folder>/ispan-selection.toml`: `schema = 1` aur `[selected]` mein `peppol = "3.0.22"`. Invoice ka kuch nahin. Pehle usi folder mein nayi file, phir rename.

@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
 
 # CLI Contract (P0)
 
@@ -160,4 +160,44 @@ impl RunReport { pub fn exit_code(&self) -> u8 }
 
 ## P0 Mein Nahin
 
-Version compare, support report, `rules update`/`use`, doosra engine: Phase 1 ([product design](../prd/00-product-design.md) section 7).
+Version compare aur `rules update`/`use`: neeche V1. Support report aur doosra engine: pehle V1 ke baad ([ADR-008](../decisions/ADR-008-cli-v1.md) V1-B).
+
+## V1: Naye Commands
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). P0 ke commands waise hi.
+
+```text
+ispan check <PATH>... --profile <ID[@VERSION]> [--compare <VERSION|next>] [--fail-on-next] …
+ispan rules update [<ID>]
+ispan rules use <ID[@VERSION]>
+```
+
+| Command | Kya karta hai | Exit |
+| --- | --- | --- |
+| `--compare 3.1.0` | Dono versions par jaanch aur farq. `next` = agla version jis ki lazmi tareekh abhi aani hai | Sirf base version se |
+| `--fail-on-next` | Sirf `--compare` ke saath; dono mein se bura code | 5 > 4 > 3 > 2 > 1 > 0 |
+| `rules update` | Is `ispan` ko maloom har supported version laata hai (`<ID>` ho to sirf us ke). Pehle se `ready` pack ko nahin chhoota. **Naye versions internet se khud nahin dhoondta:** naya version naye `ispan` ke saath aata hai, kyunke us ke hash aur jaanch pehle hamari taraf hoti hai | 0; koi ek bhi fail ho to 5, baqi phir bhi mukammal |
+| `rules use peppol@3.0.22` | Chunao likhta hai. Pack fetch na hua ho to bhi likhta hai, aur `rules fetch` ka ishara deta hai | 0; anjaana 2; unsupported 4; likh na sake 5 |
+| `rules use peppol` | Chunao hatata hai; wapas tareekh wala default | 0 |
+
+`rules fetch peppol` wohi version laata hai jo `check` us waqt chunega.
+
+## V1: Naye Marhale
+
+P0 ka silsila wahi; yeh marhale jorte hain:
+
+| # | Marhala | Rukawat | Code | Exit |
+| --- | --- | --- | --- | --- |
+| R2 | `--compare` us hi version se, purane version se, `next` jab agla na ho, ya `--fail-on-next` akela | `BAD_ARGUMENT` | run_error | 2 |
+| R2a | `rules use` ki file kharab, ya us ka version ab supported nahin | `RULES_SELECTION` | run_error | 5 |
+| R3 | `--compare` ka version maloom magar unsupported | `NOT_SUPPORTED` | run_error | 4 |
+| R6 | Compare ka pack `Missing`/`Invalid`/mismatch | P0 wale codes, message mein us version ka naam | run_error | 5 |
+| D5 | Document ki qism `profile.documents` mein nahin (CII) | `NOT_SUPPORTED` | `UNSUPPORTED` | 4 |
+| D6a | XRechnung ka scenario nahin mila, ya aam EN16931 wala mila | `PROFILE_MISMATCH` | `FAIL` | 1 |
+
+- R2a sirf tab jab `--profile` mein version na likha ho; warna file nahin parhi jati.
+- D6a engine ki report ke baad aur D7 se pehle. Engine khud ghalti de to D6 (`INCOMPLETE`), kyunke tab scenario ka pata nahin.
+
+### Library API
+
+`load_profile(spec, today, selection)`; `check` ko `CheckOptions.compare: Option<&Rules>` aur `fail_on_next`; naye `update_rules`, `use_rules`. API V1 mein bhi stable nahin (crates.io baad mein).

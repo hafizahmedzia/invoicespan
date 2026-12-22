@@ -76,6 +76,17 @@ Doosri local entry
 - 2026-12-14, owner. Ek hi public repo, teen branches. Saara kaam aur docs `development` par; docs public hain aur owner ne yeh maana. `production` mein sirf code, `README.md`, `LICENSE` aur zaroori public files; `Docs/` aur workflow files kabhi nahin. Project mukammal hone par docs alag private repo mein le jaane ka faisla tab.
 - 2026-12-14, owner. Claude apni alag branch par push karta hai; Codex use `development` mein merge karta hai.
 
+## Phase 1 · CLI V1
+
+Claude, 2026-12-22, branch `claude/cli-v1` (`development` ke `53883a1` se). Version aur tag merge par.
+
+- **Tay ho chuka (owner, 2026-12-22, chat):** CLI V1 aur wazahat pages abhi, do alag Claude sessions mein, demand test ka intezar kiye baghair. Is kaam ka code Claude likhta hai, Codex merge se pehle jaanchta hai. PRD aur architecture ke lock maaf nahin hue.
+- **Kya hua:** [engine test](../reports/claude-engine-test-v1-2026-12-22.md) (Credit Note, XRechnung 3.0.2, EN16931, Peppol 3.1.0; 35,347 files, ghalat PASS 0, ghalat reject 0). [Phase-01 roadmap](../roadmap/phase-01-roadmap.md), PRD aur architecture ka V1 hissa, [ADR-008](../decisions/ADR-008-cli-v1.md), [gap-finder](../reports/gap-finder-architecture-2026-12-22.md). Repo mein koi code nahin badla.
+- **Checks:** engine ka patch repo ki alag copy mein: fmt, clippy, tests aur `cargo deny` pass; `cargo install --git` chala. Asal branch par sirf tests aur `check_versions.py` chale; conformance job aur gitleaks abhi nahin.
+- **Lock (owner, 2026-12-22, chat: "Manzoor, lock karo"):** ADR-008 ke chaaron faisle, "Product Baseline v1 — Locked", "Architecture Baseline v1 — Locked".
+- **Commit (owner, 2026-12-22):** V1 ke har mukammal unit par `claude/cli-v1` par commit ki ijazat, dobara pooche baghair. Push, tag aur upstream PR alag haan se.
+- **Baqi:** V1-01 se V1-10.
+
 ## Kaam Baqi
 
 - P0-04a doosra round (Claude): demand test hafta 1–2 ke asal masle dekh kar wazahat wali list badalna.

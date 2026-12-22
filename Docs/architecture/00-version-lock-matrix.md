@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-06/15 ke baad). Exact versions ka akela owner root `versions.lock.json` hai; yeh file sirf qaida aur wajah.
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. Exact versions ka akela owner root `versions.lock.json` hai; yeh file sirf qaida aur wajah.
 
 # Version Lock Matrix
 
@@ -27,3 +27,14 @@ Document Status: Draft (P0, 2026-12-14; gap-finder P0G-06/15 ke baad). Exact ver
 | CI: `cargo-deny` | Latest stable | License aur advisories | `Candidate` |
 | CI: gitleaks | Latest stable | Secrets scan | `Approved` (Console) |
 | GitHub Actions | Full commit SHA par pinned | Console Engineering Rules | `Approved` (Console) |
+
+## V1
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md) V1-A). Koi nayi dependency nahin.
+
+| Cheez | Version | Kyun |
+| --- | --- | --- |
+| `einvoice-xpath-eval`, `einvoice-validator` | 0.4.0, `vendor/` se (crates.io ka hash `versions.lock.json` mein + `peppol-3.1.0.patch`) | `format-integer()` aur Peppol 3.1.0 ki pins; `scripts/check_vendor.py` |
+| Peppol BIS Billing | 3.1.0, commit `35f81df`, CEN 1.3.17 | 2027-02-22 se lazmi |
+| XRechnung | 3.0.2, KoSIT configuration 2026-08-31, CEN 1.3.16 | Engine ke pins |
+| CI: KoSIT validator | 1.6.3 (Java) | Sirf conformance ka reference; user ko nahin |

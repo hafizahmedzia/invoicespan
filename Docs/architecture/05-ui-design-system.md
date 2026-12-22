@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 aur P0S-01 ke baad).
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-16 aur dobara jaanch P0R-01/03 aur P0S-01 ke baad).
 
 # Output Design (CLI)
 
@@ -32,3 +32,24 @@ Exit code 4
 - **Chaurai:** lines wrap nahin; indent 2 aur 9 spaces.
 - **stdout aur stderr:** report stdout par; run_error par stdout khaali aur stderr par do lines: `error: rules for peppol 3.0.22 not found` aur `hint: run "ispan rules fetch peppol"`. `rules fetch` ki progress stderr par.
 - **Masking:** [03](03-security-architecture.md#masking).
+
+## V1 Ke Izafe
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). Compare (PG-03):
+
+```text
+#1  PASS now (3.0.22)  ·  FAIL from 2027-02-22 (3.1.0)
+  NEW       FATAL  PEPPOL-EN16931-R276  BT-23  /Invoice
+            …wazahat ki teen lines…
+  STRICTER  WARNING -> FATAL  DE-R-T02  BT-124  /Invoice/cac:AdditionalDocumentReference[1]
+
+1 entry now: 1 pass, 0 fail, … · from 2027-02-22: 0 pass, 1 fail, …
+Profile peppol 3.0.22 compared with 3.1.0 · …
+Exit code 0 (from 3.0.22; use --fail-on-next to fail on 3.1.0)
+```
+
+- Compare mein pehle farq (`NEW`, `STRICTER`, `LOOSER`, `GONE`), phir base version ki baqi findings.
+- `INFO` findings aakhir mein, darja `INFO`; ginti `(F fatal, W warnings, I info)`, `I info` sirf jab ho.
+- Tanbeeh (`notices`) aakhri teen lines se pehle, `note:` se shuru. Rang sirf darje par, matlab hamesha lafz mein.
+- `PROFILE_MISMATCH`: `#1  FAIL  not an XRechnung 3.0 document: check the specification identifier, cbc:CustomizationID (BT-24) (PROFILE_MISMATCH)`.
+- XRechnung ke asal messages German mein hain. Hamari wazahat English; jahan wazahat na ho wahan asal German matn aur `(no explanation yet)`.
