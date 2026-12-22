@@ -1,4 +1,4 @@
-Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. Pichla: P0 (2026-12-14), phases ki tarteeb ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)).
+Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)); V1 ka daaira owner ne usi din barhaya ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)). Badalna sirf owner ki haan se. Pichla: P0 (2026-12-14), phases ki tarteeb ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)).
 
 # InvoiceSpan — PRD
 
@@ -30,8 +30,10 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | UBL Credit Note (Peppol, XRechnung) | Nahin (exit 4) | Haan; [paimane poore](../reports/claude-engine-test-v1-2026-12-22.md) | `Approved` (shart poori) |
 | XRechnung 3.0.2 UBL | Nahin (exit 4) | Haan; paimane poore | `Approved` (shart poori) |
 | Tayyar binaries | Nahin | Banti hain; public release Phase 3 | `Approved` (ADR-008) |
-| Support report (redacted) | Nahin | Pehle V1 ke baad | `Deferred` (owner, 2026-12-22; ADR-008 V1-B) |
-| EN16931 akela, CII | Nahin (exit 4) | Pehle V1 ke baad | `Deferred` (owner, 2026-12-22; ADR-008 V1-B) |
+| Support report (redacted) | Nahin | Haan, `--support-report` | `Approved` (owner, 2026-12-22; ADR-010) |
+| EN16931 akela (CEN 1.3.16) | Nahin (exit 4) | Haan, UBL Invoice aur Credit Note | `Approved` (owner, 2026-12-22; ADR-010) |
+| CII (XRechnung, EN16931) | Nahin (exit 4) | V1 shart: engine ke paimane | `Approved` (owner, 2026-12-22; ADR-010) |
+| ZUGFeRD, Factur-X PDF | Nahin | Baad mein | `Deferred` |
 | Wazahat pages W0 (invoice nahin) | Nahin | Phase 2, P0-06 ke baad; public deploy owner ki alag haan se | `Approved` (owner, 2026-12-17) |
 | Browser checker W1: browser mein jaanch (invoice save nahin) | Nahin | Nahin; Phase 4, sirf jab demand kamyab ho ([roadmap](../roadmap/master-roadmap.md#moakhar-kaam-phase-4-aur-5)) | `Deferred` (owner, 2026-12-17, ADR-007) |
 | SARIF, German | Nahin | Baad mein | `Approved` |
@@ -51,7 +53,7 @@ German ERP/billing developers ki e-invoice (Peppol, XRechnung) reject hoti hai t
 | 3 | 2 teams naye sample par bina samjhaye | Owner, Claude ki guide | P0-05 ki "source se install" guide aur farzi samples |
 | 4 | 1 team CI pilot | Owner | P0-05 ki GitHub Actions misaal |
 
-Tester ko tool: public release nahin; Git tag se source build (`cargo install --git … --tag <P0 tag> invoicespan`) aur README ki guide. `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-05, owner 2026-12-14): hafta 1–2 P0 ke build ke saath shuru; 5 German teams se rabta aur calendar ki tareekhein owner ki. Hafta 3 ka pilot OpenPeppol license ki wazahat (F-06) ke baad.
+Tester ko tool: public release nahin; Git tag se source build (`cargo install --git … --tag <P0 tag> invoicespan`) aur README ki guide. `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-05, owner 2026-12-14): hafta 1–2 P0 ke build ke saath shuru; 5 German teams se rabta aur calendar ki tareekhein owner ki. Hafta 3 ka pilot OpenPeppol ke jawab (F-06) ka intezar nahin karta (ADR-010 B).
 - **V1:** engine ke paimane (product design section 4) har supported profile par, conformance mein har dafa; wazahat ki coverage har profile ke har fatal rule par (Peppol 3.0.22: 420, 3.1.0: 548, XRechnung 3.0.2: 347).
 - Demand test ki shart Phase 1 ke **shuru** ke liye owner ne 2026-12-22 ko hatayi (chat). Demand ka naap khud jaari hai.
 
@@ -61,5 +63,5 @@ Tester ko tool: public release nahin; Git tag se source build (`cargo install --
 
 ## 6. Khule Sawal
 
-- CII ka engine test: baad mein, CII ke saath.
-- OpenPeppol rule files ki license: jawab `Pending`; public release aur bahari pilot is par ruke hain, V1 ka build nahin.
+- CII ka engine test: V1-13 se pehle.
+- OpenPeppol rule files ki license: jawab nahin aaya. Owner ne 2026-12-22 ko tay kiya ke release us ka intezar nahin karegi ([ADR-010](../decisions/ADR-010-cli-v1-poora.md) B); rules user khud official jagah se laata hai.

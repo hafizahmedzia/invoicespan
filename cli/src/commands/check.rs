@@ -1,5 +1,8 @@
 use super::*;
-use invoicespan_core::{Disclosure, Input, Request, render_json, render_text, today};
+use invoicespan_core::{
+    Disclosure, Input, Request, SupportReport, render_json, render_support, render_support_json,
+    render_text, today,
+};
 use std::io::IsTerminal;
 #[derive(clap::Args)]
 pub struct Args {
@@ -24,6 +27,10 @@ pub struct Args {
     /// Show unmasked findings and file paths only on local terminals outside CI.
     #[arg(long)]
     show_values: bool,
+    /// Print a report you can send to somebody who helps you: rules, fields and places, and
+    /// nothing that is written in the invoice. Not together with --show-values.
+    #[arg(long, conflicts_with = "show_values")]
+    support_report: bool,
 }
 pub fn run(args: Args) -> Output {
     let inputs: Vec<_> = args
@@ -57,6 +64,14 @@ pub fn run(args: Args) -> Output {
         disclosure,
     };
     let report = invoicespan_core::run(&request, &inputs);
+    if args.support_report {
+        let support = SupportReport::new(&report);
+        let text = match args.format {
+            Format::Json => render_support_json(&support),
+            Format::Text => render_support(&support),
+        };
+        return Output::new(text, false, report.exit_code());
+    }
     // A Windows console shows color codes as text until a program switches it over, and that
     // takes unsafe code or another crate. The labels say the same without color.
     let color = !cfg!(windows)

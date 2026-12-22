@@ -269,6 +269,20 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 - **Naye error codes:** document `PROFILE_MISMATCH`; run `RULES_SELECTION` (`rules use` ki file kharab ya us ka version supported nahin, exit 5).
 - `rules list` JSON: har row mein `"selected"`, `"mandatory_from"`; upar ki satah par `selection` (`[{ "id", "version" }]`).
 
+### Support Report
+
+`--support-report --format json` ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)). Alag shakal, `check` ki report se chhoti; pehchan `"report": "SUPPORT"`. `core/src/support.rs` har field khud ginta hai: `RunReport` mein naya field aaye to yahan khud nahin aata.
+
+| Field | Qeemat |
+| --- | --- |
+| `schema_version`, `tool`, `engine`, `notices`, `summary`, `run_error` | `check` ki JSON jaise |
+| `platform` | `{ "os", "arch" }`, binary kis ke liye bani |
+| `profile` | `{ id, version, selected_by, rules }`; supported profile na mila ho to sab `null` (user ka likha hua lafz kuch bhi ho sakta hai) |
+| `compare` | `null`, ya `{ version, rules, fail_on_next, summary }` |
+| `documents[]` | `{ input, kind, document_type, scenario, verdict, checks, findings, error, compare }`; `path` nahin. `compare` = `null` ya `{ verdict, checks, findings, error }` |
+| `findings[]` | `{ source, rule_id, severity, stylesheet, location, line, column, bt, title }`; `message` nahin. `title` hamari wazahat ka, na ho to `null` |
+| `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, ya XSD par element ka naam. Anjaane namespace ka element `*`; kisi aur shakal par `null` |
+
 ### profiles.toml Ke Naye Keys
 
 ```toml

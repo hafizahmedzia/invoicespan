@@ -25,7 +25,7 @@ Then download the rules. `ispan` uses the network for nothing else.
 ispan rules update
 ```
 
-It gets the pinned packages from their publishers (OpenPeppol, KoSIT, and an ISO Schematron skeleton from Maven Central), compares each with a known SHA-256 and prepares them in a local cache. The rules are not part of `ispan` and have their own terms; permission for a public pilot with the OpenPeppol rules is pending. Set `ISPAN_RULES_DIR` to choose the cache directory.
+It gets the pinned packages from their publishers (OpenPeppol, KoSIT, and an ISO Schematron skeleton from Maven Central), compares each with a known SHA-256 and prepares them in a local cache. The rules are not part of `ispan` and stay under the terms of their publishers. We asked OpenPeppol how its rules may be used and have no answer yet, so read their terms before you rely on them. Set `ISPAN_RULES_DIR` to choose the cache directory.
 
 ## Check an invoice
 
@@ -66,6 +66,14 @@ In CI, see the [GitHub Actions example](examples/github-actions.yml). It expects
 ## Privacy
 
 Checking works offline. InvoiceSpan reads invoices into memory and does not upload, save or change them. Reports number the inputs instead of naming the files, and mask names, addresses, contact details, account numbers and tax identifiers. Amounts, dates and some codes can remain visible, so look at a report before you share it. `--show-values` turns masking off. It works only when both output streams are terminals and the `CI` variable is not set.
+
+To ask somebody for help, send a support report:
+
+```sh
+ispan check examples/invoices/fail-BR-CO-16.xml --profile peppol --support-report
+```
+
+It lists the program and rules with their checksums, the command to repeat the check, and for each finding the rule, the field and its place in the document. It leaves out the original messages, everything written in the invoice, and file names. Nothing is sent: you copy the text yourself.
 
 ## Exit codes
 

@@ -49,6 +49,7 @@ Exit code 0 (from 3.0.22; use --fail-on-next to fail on 3.1.0)
 ```
 
 - Compare mein pehle farq (`NEW`, `STRICTER`, `LOOSER`, `GONE`), phir base version ki baqi findings.
+- Support report (PG-04) ka namoona [`support.txt`](../../cli/tests/golden/support.txt): pehle kya hai aur kya nahin, phir program, rules ke hash, dobara chalane ki command, phir har document. Rang nahin. `Repeat` line mein `FILE` likha hota hai, asal naam nahin.
 - `INFO` findings aakhir mein, darja `INFO`; ginti `(F fatal, W warnings, I info)`, `I info` sirf jab ho.
 - Tanbeeh (`notices`) aakhri teen lines se pehle, `note:` se shuru. Rang sirf darje par, matlab hamesha lafz mein.
 - `PROFILE_MISMATCH`: `#1  FAIL  not an XRechnung 3.0 document: check the specification identifier, cbc:CustomizationID (BT-24) (PROFILE_MISMATCH)`.

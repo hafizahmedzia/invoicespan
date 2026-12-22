@@ -156,7 +156,8 @@ jobs:
         run: |
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
-            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /usr/bin/python3 -B scripts/p0_contracts.py
+            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /bin/sh -ec \
+            '/usr/bin/python3 -B scripts/p0_contracts.py; /usr/bin/python3 -B scripts/v1_support.py'
 
   xrechnung:
     # The official validator is the reference. Java runs here only; users never need it.

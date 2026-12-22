@@ -279,20 +279,6 @@ fn map_error(err: ev::Error) -> EngineError {
     }
 }
 const SCHEMA: &str = "ubl-2.1";
-fn element(s: &str) -> String {
-    let Some((ns, local)) = s.split_once('}') else {
-        return s.into();
-    };
-    match ns.trim_start_matches('{') {
-        "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" => {
-            format!("cbc:{local}")
-        }
-        "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" => {
-            format!("cac:{local}")
-        }
-        _ => local.to_owned(),
-    }
-}
 impl ValidationEngine for Adapter {
     fn info(&self) -> Info {
         info()
@@ -339,7 +325,7 @@ impl Adapter {
         }];
         let mut findings = Vec::new();
         for error in &report.schema_errors {
-            let name = element(&error.element);
+            let name = crate::location::element(&error.element);
             findings.push(Finding {
                 source: "SCHEMA",
                 severity: "FATAL",

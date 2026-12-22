@@ -160,14 +160,14 @@ impl RunReport { pub fn exit_code(&self) -> u8 }
 
 ## P0 Mein Nahin
 
-Version compare aur `rules update`/`use`: neeche V1. Support report aur doosra engine: pehle V1 ke baad ([ADR-008](../decisions/ADR-008-cli-v1.md) V1-B).
+Version compare, `rules update`/`use` aur support report: neeche V1. Doosra engine: baad mein.
 
 ## V1: Naye Commands
 
 `Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). P0 ke commands waise hi.
 
 ```text
-ispan check <PATH>... --profile <ID[@VERSION]> [--compare <VERSION|next>] [--fail-on-next] …
+ispan check <PATH>... --profile <ID[@VERSION]> [--compare <VERSION|next>] [--fail-on-next] [--support-report] …
 ispan rules update [<ID>]
 ispan rules use <ID[@VERSION]>
 ```
@@ -176,6 +176,7 @@ ispan rules use <ID[@VERSION]>
 | --- | --- | --- |
 | `--compare 3.1.0` | Dono versions par jaanch aur farq. `next` = agla version jis ki lazmi tareekh abhi aani hai | Sirf base version se |
 | `--fail-on-next` | Sirf `--compare` ke saath; dono mein se bura code | 5 > 4 > 3 > 2 > 1 > 0 |
+| `--support-report` | `check` ki report ki jagah support report ([02](02-data-model.md#support-report)): sirf ginay hue fields, hamesha masked. `--format` dono. Run ruk jaye to bhi stdout par, taa-ke woh bhi bheji ja sake. `--show-values` ke saath R1, exit 2 | `check` jaisa hi |
 | `rules update` | Is `ispan` ko maloom har supported version laata hai (`<ID>` ho to sirf us ke). Pehle se `ready` pack ko nahin chhoota. **Naye versions internet se khud nahin dhoondta:** naya version naye `ispan` ke saath aata hai, kyunke us ke hash aur jaanch pehle hamari taraf hoti hai | 0; koi ek bhi fail ho to 5, baqi phir bhi mukammal |
 | `rules use peppol@3.0.22` | Chunao likhta hai. Pack fetch na hua ho to bhi likhta hai, aur `rules fetch` ka ishara deta hai | 0; anjaana 2; unsupported 4; likh na sake 5 |
 | `rules use peppol` | Chunao hatata hai; wapas tareekh wala default | 0 |

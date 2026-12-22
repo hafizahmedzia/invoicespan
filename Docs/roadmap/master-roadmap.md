@@ -4,11 +4,11 @@ Document Status: Draft (2026-12-14; 2026-12-22 Phase 1 `Approved`, [ADR-008](../
 
 ## Current Position
 
-- **2026-12-22:** owner ne (chat) kaha ke CLI V1 aur W0 wazahat pages abhi, do alag Claude sessions mein banen, demand test ka intezar kiye baghair. Phase 1 ka [engine test](../reports/claude-engine-test-v1-2026-12-22.md) aur [phase-01 roadmap](phase-01-roadmap.md) tayyar; owner ne isi din "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" diye. Active phase: Phase 1. Us ka code `claude/cli-v1` par ban gaya (V1-01 se V1-10); ab Codex ki jaanch ([brief](../briefs/codex-cli-v1-review-2026-12-22.md)), phir merge, push aur GitHub CI (macOS Intel aur Windows wahin). Neeche ki lines Phase 0 ka record hain.
+- **2026-12-22:** owner ne (chat) kaha ke CLI V1 aur W0 wazahat pages abhi, do alag Claude sessions mein banen, demand test ka intezar kiye baghair. Phase 1 ka [engine test](../reports/claude-engine-test-v1-2026-12-22.md) aur [phase-01 roadmap](phase-01-roadmap.md) tayyar; owner ne isi din "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" diye. Active phase: Phase 1. Us ka code `claude/cli-v1` par ban gaya (V1-01 se V1-10); owner ne usi din V1 ka daaira barhaya ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)): V1-11 support report, V1-12 EN16931 akela, V1-13 CII. Un ke baad Codex ki jaanch ([brief](../briefs/codex-cli-v1-review-2026-12-22.md)), phir merge, push aur GitHub CI (macOS Intel aur Windows wahin). Neeche ki lines Phase 0 ka record hain.
 - **Marhala:** Product design `Approved` (2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) Stage 4–8 ke lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
 - **Active phase:** Phase 0, [phase-00-roadmap](phase-00-roadmap.md).
 - **Active brief:** [codex-p0-build-2026-12-14](../briefs/codex-p0-build-2026-12-14.md).
-- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). P0-00 gap-finder (`0.0.8`), Claude ka hal (`0.0.9`), Codex ki dobara jaanch (`0.0.10`, 7 naye findings) Claude ka hal (`0.0.11`), Codex ki P0-00d (`0.0.12`, 4 findings) aur Claude ka hal (`0.0.13`) ho chuke; Codex ki P0-00f (`0.0.14`) mein 0 findings. Owner ne saaton sawal aur "P0 Build Approved" manzoor kiye (2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)); ab Codex P0-01 se code. Bahari pilot (hafta 3) OpenPeppol license ki wazahat ke baad.
+- **Rok:** D-01–D-08 `Agreed` (owner, 2026-12-14). P0-00 gap-finder (`0.0.8`), Claude ka hal (`0.0.9`), Codex ki dobara jaanch (`0.0.10`, 7 naye findings) Claude ka hal (`0.0.11`), Codex ki P0-00d (`0.0.12`, 4 findings) aur Claude ka hal (`0.0.13`) ho chuke; Codex ki P0-00f (`0.0.14`) mein 0 findings. Owner ne saaton sawal aur "P0 Build Approved" manzoor kiye (2026-12-14, [ADR-005](../decisions/ADR-005-p0-owner-faisle.md)); ab Codex P0-01 se code. Bahari pilot (hafta 3) OpenPeppol ke jawab ka intezar ab nahin karta (ADR-010 B).
 - **Demand test:** hafta 1–2 P0 ke build ke saath shuru (`Approved`, ADR-005 F-05; [PRD](../prd/01-prd.md#demand-test-ka-calendar-p0g-12)); 5 German teams se rabta aur tareekhein owner.
 - **P0 ke baad:** Stage 4–8 (PRD final, lock, architecture lock, roadmap) aur Phase 1. Demand test ki shart 2026-12-22 ko shuru karne ke liye hati.
 
@@ -27,10 +27,10 @@ Phases ki yeh tarteeb owner ne 2026-12-17 ko di ([ADR-007](../decisions/ADR-007-
 
 ## CLI V1 Ki Tajweez
 
-`Approved` (owner, 2026-12-22). Ab yeh [phase-01 roadmap](phase-01-roadmap.md) aur [ADR-008](../decisions/ADR-008-cli-v1.md) mein tafseel se hai; support report, EN16931 akela aur CII pehle V1 ke baad.
+`Approved` (owner, 2026-12-22). Ab yeh [phase-01 roadmap](phase-01-roadmap.md) aur [ADR-008](../decisions/ADR-008-cli-v1.md) mein tafseel se hai; support report, EN16931 akela aur CII bhi V1 mein ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)).
 
 - **Pehle (lean V1):** Peppol 3.1.0 (lazmi 2027-02-22) aur `--compare` 3.0.22 se 3.1.0; Credit Note; XRechnung 3.0.2 UBL (German pehle users); har supported profile ke fatal rules ki wazahat; GitHub Releases par tayyar binaries (aaj tester ko Rust 1.100.1 aur `cargo install --git` chahiye).
-- **Baad mein:** CII/ZUGFeRD, support report, crates.io, SARIF, German.
+- **Baad mein:** ZUGFeRD aur Factur-X PDF, crates.io, SARIF, German.
 - **Shart:** demand test ki shart shuru ke liye hat gayi (owner, 2026-12-22); neeche "Jawab na aaye" ka Phase 1 wala hissa ab laagu nahin.
 
 ## Phase 2: Wazahat Pages (W0)

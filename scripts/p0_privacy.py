@@ -267,6 +267,11 @@ def v1_paths(box):
         assert xml.count(seller) == xml.count(due) == 1
         private = xml.replace(seller, b"Amount  due\nfor payment").replace(due, b"7.77</cbc:PayableAmount>")
         (box.work / PRIVATE).write_bytes(private)
+        for fmt in ("json", "text"):
+            # The support report is safe without the masker: it never holds a message.
+            raw, err = box.invoke(["check", PRIVATE, *args, "--support-report", "--format", fmt], 1, "terminal", "terminal")
+            assert not err and not any(s in raw for s in [b"XX00TEST", b"***", b"for payment", b"7.77", *contact])
+            assert b"BR-CO-16" in raw and (b"LegalMonetaryTotal[1]" in raw)
         for show, fmt in product((False, True), ("json", "text")):
             flags = ["--no-color", "--format", fmt] + (SHOW if show else [])
             raw, err = box.invoke(["check", PRIVATE, *args, *flags], 1, "terminal", "terminal")
@@ -281,6 +286,8 @@ def v1_paths(box):
                      if "Amount due for payment" in f["message"] or "***" in f["message"]]
             assert len(found) >= sides and report["masked"] is not show, args
             assert all(("Amount due for payment" in m) == show and ("***" in m) != show for m in found)
+    raw, err = box.invoke(["check", PRIVATE, *peppol, "--support-report", *SHOW], 2, "terminal", "terminal")
+    assert not raw and err and PRIVATE.encode() not in err
     # A document of another profile: the reason names the field, not what is in it.
     (box.work / PRIVATE).write_bytes(german.replace(standard, b"XX00TEST_PRIVATE_ID"))
     for fmt in ("json", "text"):
@@ -366,5 +373,5 @@ if __name__ == "__main__":
         panic(sandbox, Path(sys.argv[1]).resolve())
         colors(sandbox)
         v1_paths(sandbox)
-        assert sandbox.scans == 100
+        assert sandbox.scans == 111
         print("Privacy checks and disk comparisons passed:", sandbox.scans)

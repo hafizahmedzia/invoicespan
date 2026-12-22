@@ -1,0 +1,23 @@
+InvoiceSpan support report
+It names rules, fields and places. It has no value from the invoice and no file name.
+Read it before you send it.
+
+Program   ispan <version> on <os> <arch>, einvoice-validator 0.4.0
+Rules     peppol 3.0.22
+          peppol-bis-invoice-3-3.0.22.tar.gz SHA-256 0bec0d84c444fd5afa3a4a2d6462e162afc157560bd100052b7e589bd94ebd13
+          ph-schematron-isosch-10.3.1.jar SHA-256 f87dbacccf4a896ca315851107b2099ee210f83418cda6f65e8b1b87e3720bc0
+          CEN-EN16931-UBL 1.3.16 sha256 06a850a48703faa7e38cbcc7a8ded0f0645a941a0ee448598a02ae7197b86356
+          PEPPOL-EN16931-UBL 3.0.22 sha256 8c318aad5a3fc1fc69897422e1d2f631d8894069be5ac20e3475c7e6a2b62aeb
+Repeat    ispan check FILE --profile peppol@3.0.22
+
+#1 UBL_INVOICE
+  3.0.22: INCOMPLETE, validation did not finish (INCOMPLETE)
+    ubl-2.1 ran
+    CEN-EN16931-UBL failed
+    PEPPOL-EN16931-UBL failed
+    FATAL  SCHEMA  line 44:7  cbc:TaxableAmount
+    FATAL  SCHEMA  line 53:5  cbc:LineExtensionAmount
+    FATAL  SCHEMA  line 54:5  cbc:TaxExclusiveAmount
+    FATAL  SCHEMA  line 61:5  cbc:LineExtensionAmount
+    FATAL  SCHEMA  line 69:16  cbc:PriceAmount
+Exit code 3

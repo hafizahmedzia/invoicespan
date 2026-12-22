@@ -97,6 +97,7 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 | XRechnung ke messages | Naye rules, naya matn | Peppol, CEN aur XRechnung ki sab stylesheets dekhi gayin: message mein invoice ka hissa sirf element ka naam aur `@mimeCode`. Phir bhi har message mask se guzarta hai |
 | Extension aur CVD ki nayi jagahein | Mask set mein na hon | Privacy test Extension aur Credit Note ki farzi files par; naam, pata aur bank ki har jagah mein pehchani value |
 | `PROFILE_MISMATCH` | BT-24 ki value dikh jaye | Message hamara template, value nahin |
+| Support report | User ise bahar bhejta hai; masking sirf pehchani hui values chhupati hai | Masking par bharosa nahin: rule ka paigham aur file ka naam jate hi nahin, jagah sirf jaane pehchane element ke naam aur number, anjaana profile naam nahin. `scripts/v1_support.py` har field ginta hai aur invoice ki har value report mein dhoondta hai |
 | `ispan-selection.toml` | Runtime code pehli dafa disk par likhta hai | Ek hi function mein `#[allow(clippy::disallowed_methods)]`; sirf profile ka naam aur version, sirf cache folder mein. Privacy test dekhe ke `check` ke baad disk par kuch naya nahin |
 | `vendor/` | Kisi ne chupke se engine badal diya | `check_vendor.py` har CI run mein: asal package ka SHA-256 + chhota patch, aur kuch nahin |
 | Peppol 3.1.0 ki pins hamari | Hash ghalat likha ho | Archive ka hash do alag dafa download se; compile ka nateeja 12,050 files par asal rules (Saxon) se mila; conformance har dafa |

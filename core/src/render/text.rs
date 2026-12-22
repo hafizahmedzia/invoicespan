@@ -12,7 +12,7 @@ fn paint(label: &str, color: bool) -> String {
     };
     format!("\x1b[{code}m{label}\x1b[0m")
 }
-fn verdict(v: Verdict) -> &'static str {
+pub(super) fn verdict(v: Verdict) -> &'static str {
     match v {
         Verdict::Pass => "PASS",
         Verdict::Fail => "FAIL",
