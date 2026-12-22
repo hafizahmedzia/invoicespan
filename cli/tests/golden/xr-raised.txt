@@ -1,0 +1,10 @@
+#1 <stdin>  FAIL  (1 fatal, 0 warnings, 1 info)
+  FATAL  UBL-CR-646  /Invoice
+         A line contains lines of its own (sub invoice lines)
+         Why: Only the XRechnung extension allows a line to be split into sub lines. In an ordinary XRechnung invoice this is an error.
+         Fix: Write each cac:SubInvoiceLine as a line of its own, or, if the buyer accepts the extension, give its identifier in cbc:CustomizationID.
+  INFO  BR-DE-TMP-32  /Invoice
+         [BR-***-TMP-32] Eine Rechnung sollte zur Angabe des Liefer-/Leistungsdatums entweder BT-72 "Actual delivery date", BG-14 "Invoicing period" oder in jeder Rechnungsposition BG-26 "Invoice line period" enthalten. (no explanation yet)
+1 entries: 0 pass, 1 fail, 0 incomplete, 0 unsupported, 0 input errors. 1 of 2 findings explained.
+Profile xrechnung 3.0.2 · configuration 2026-08-31 · rules archive sha256 2530cd107c41 · einvoice-validator 0.4.0 · values and file names masked
+Exit code 1

@@ -1,0 +1,9 @@
+# ADR-004 D-05/D-06. Runtime code must not persist invoices or create temp copies.
+disallowed-methods = [
+    "std::fs::write",
+    "std::fs::File::create",
+    "std::fs::File::create_new",
+    "std::fs::OpenOptions::open",
+    "std::fs::copy",
+    "std::env::temp_dir",
+]

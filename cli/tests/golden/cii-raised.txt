@@ -1,0 +1,10 @@
+#1 <stdin>  FAIL  (1 fatal, 0 warnings, 1 info)
+  FATAL  CII-SR-465  BT-41  /rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction[1]/ram:ApplicableHeaderTradeAgreement[1]
+         Seller contact names both a person and a department (BT-41)
+         Why: The contact point is one field, so it can hold either a person or a department.
+         Fix: Keep either ram:PersonName or ram:DepartmentName in the ram:DefinedTradeContact of ram:SellerTradeParty.
+  INFO  BR-DE-TMP-32  /rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction[1]
+         [BR-***-TMP-32] Eine Rechnung sollte zur Angabe des Liefer-/Leistungsdatums entweder BT-72 "Actual delivery date", BG-14 "Invoicing period" oder in jeder Rechnungsposition BG-26 "Invoice line period" enthalten. (no explanation yet)
+1 entries: 0 pass, 1 fail, 0 incomplete, 0 unsupported, 0 input errors. 1 of 2 findings explained.
+Profile xrechnung 3.0.2 · configuration 2026-08-31 · rules archive sha256 2530cd107c41 · einvoice-validator 0.4.0 · values and file names masked
+Exit code 1

@@ -1,0 +1,269 @@
+{
+  "BR-CO-10": {
+    "rows": [
+      {
+        "label": "Line 1",
+        "term": "BT-131",
+        "cents": 60000
+      },
+      {
+        "label": "Line 2",
+        "term": "BT-131",
+        "cents": 45000,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Sum of lines",
+      "term": "BT-106"
+    },
+    "wrong": 60000,
+    "places": {
+      "UBL": {
+        "parent": "cac:LegalMonetaryTotal",
+        "element": "cbc:LineExtensionAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:LineTotalAmount",
+        "currency": false
+      }
+    }
+  },
+  "BR-CO-11": {
+    "rows": [
+      {
+        "label": "Allowance 1",
+        "term": "BT-92",
+        "cents": 6000
+      },
+      {
+        "label": "Allowance 2",
+        "term": "BT-92",
+        "cents": 4000,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Sum of allowances",
+      "term": "BT-107"
+    },
+    "wrong": 6000,
+    "places": {
+      "UBL": {
+        "parent": "cac:LegalMonetaryTotal",
+        "element": "cbc:AllowanceTotalAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:AllowanceTotalAmount",
+        "currency": false
+      }
+    }
+  },
+  "BR-CO-12": {
+    "rows": [
+      {
+        "label": "Charge 1",
+        "term": "BT-99",
+        "cents": 3000
+      },
+      {
+        "label": "Charge 2",
+        "term": "BT-99",
+        "cents": 2000,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Sum of charges",
+      "term": "BT-108"
+    },
+    "wrong": 3000,
+    "places": {
+      "UBL": {
+        "parent": "cac:LegalMonetaryTotal",
+        "element": "cbc:ChargeTotalAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:ChargeTotalAmount",
+        "currency": false
+      }
+    }
+  },
+  "BR-CO-13": {
+    "rows": [
+      {
+        "label": "Sum of lines",
+        "term": "BT-106",
+        "cents": 105000
+      },
+      {
+        "label": "Allowances",
+        "term": "BT-107",
+        "cents": 10000,
+        "sign": "-"
+      },
+      {
+        "label": "Charges",
+        "term": "BT-108",
+        "cents": 5000,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Total without VAT",
+      "term": "BT-109"
+    },
+    "wrong": 105000,
+    "places": {
+      "UBL": {
+        "parent": "cac:LegalMonetaryTotal",
+        "element": "cbc:TaxExclusiveAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:TaxBasisTotalAmount",
+        "currency": false
+      }
+    }
+  },
+  "BR-CO-14": {
+    "rows": [
+      {
+        "label": "VAT at 19%",
+        "term": "BT-117",
+        "cents": 17100
+      },
+      {
+        "label": "VAT at 7%",
+        "term": "BT-117",
+        "cents": 700,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Total VAT",
+      "term": "BT-110"
+    },
+    "wrong": 17100,
+    "places": {
+      "UBL": {
+        "parent": "cac:TaxTotal",
+        "element": "cbc:TaxAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:TaxTotalAmount",
+        "currency": true
+      }
+    }
+  },
+  "BR-CO-15": {
+    "rows": [
+      {
+        "label": "Total without VAT",
+        "term": "BT-109",
+        "cents": 100000
+      },
+      {
+        "label": "Total VAT",
+        "term": "BT-110",
+        "cents": 19000,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Total with VAT",
+      "term": "BT-112"
+    },
+    "wrong": 101000,
+    "places": {
+      "UBL": {
+        "parent": "cac:LegalMonetaryTotal",
+        "element": "cbc:TaxInclusiveAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:GrandTotalAmount",
+        "currency": false
+      }
+    }
+  },
+  "BR-CO-16": {
+    "rows": [
+      {
+        "label": "Total with VAT",
+        "term": "BT-112",
+        "cents": 119000
+      },
+      {
+        "label": "Already paid",
+        "term": "BT-113",
+        "cents": 20000,
+        "sign": "-"
+      },
+      {
+        "label": "Rounding",
+        "term": "BT-114",
+        "cents": 0,
+        "sign": "+"
+      }
+    ],
+    "result": {
+      "label": "Amount due",
+      "term": "BT-115"
+    },
+    "wrong": 119000,
+    "places": {
+      "UBL": {
+        "parent": "cac:LegalMonetaryTotal",
+        "element": "cbc:PayableAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:SpecifiedTradeSettlementHeaderMonetarySummation",
+        "element": "ram:DuePayableAmount",
+        "currency": false
+      }
+    }
+  },
+  "BR-CO-17": {
+    "rows": [
+      {
+        "label": "Taxable amount",
+        "term": "BT-116",
+        "cents": 100000
+      }
+    ],
+    "rate": {
+      "label": "VAT rate",
+      "term": "BT-119",
+      "percent": 19
+    },
+    "result": {
+      "label": "VAT amount",
+      "term": "BT-117"
+    },
+    "wrong": 1900,
+    "places": {
+      "UBL": {
+        "parent": "cac:TaxSubtotal",
+        "element": "cbc:TaxAmount",
+        "currency": true
+      },
+      "CII": {
+        "parent": "ram:ApplicableTradeTax",
+        "element": "ram:CalculatedAmount",
+        "currency": false
+      }
+    }
+  }
+}

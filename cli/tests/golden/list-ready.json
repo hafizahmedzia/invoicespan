@@ -1,0 +1,167 @@
+{
+  "schema_version": "1",
+  "tool": {
+    "name": "ispan",
+    "version": "<version>"
+  },
+  "cache_dir": "<cache>",
+  "selection": [],
+  "profiles": [
+    {
+      "id": "peppol",
+      "version": "3.0.22",
+      "status": "READY",
+      "selected": true,
+      "mandatory_from": "2026-12-14",
+      "rules": {
+        "release": "3.0.22",
+        "sources": [
+          {
+            "what": "the Peppol BIS Billing 3.0.22 release archive",
+            "file": "peppol-bis-invoice-3-3.0.22.tar.gz",
+            "algorithm": "SHA-256",
+            "digest": "0bec0d84c444fd5afa3a4a2d6462e162afc157560bd100052b7e589bd94ebd13"
+          },
+          {
+            "what": "the ISO Schematron skeleton of ph-schematron-isosch 10.3.1",
+            "file": "ph-schematron-isosch-10.3.1.jar",
+            "algorithm": "SHA-256",
+            "digest": "f87dbacccf4a896ca315851107b2099ee210f83418cda6f65e8b1b87e3720bc0"
+          }
+        ],
+        "stylesheets": [
+          {
+            "name": "CEN-EN16931-UBL",
+            "version": "1.3.16",
+            "sha256": "06a850a48703faa7e38cbcc7a8ded0f0645a941a0ee448598a02ae7197b86356"
+          },
+          {
+            "name": "PEPPOL-EN16931-UBL",
+            "version": "3.0.22",
+            "sha256": "8c318aad5a3fc1fc69897422e1d2f631d8894069be5ac20e3475c7e6a2b62aeb"
+          }
+        ]
+      },
+      "reason": null
+    },
+    {
+      "id": "peppol",
+      "version": "3.1.0",
+      "status": "READY",
+      "selected": false,
+      "mandatory_from": "2027-02-22",
+      "rules": {
+        "release": "3.1.0",
+        "sources": [
+          {
+            "what": "the Peppol BIS Billing 3.1.0 release archive",
+            "file": "peppol-bis-invoice-3-3.1.0.tar.gz",
+            "algorithm": "SHA-256",
+            "digest": "a47bb325ca6681e1f779975e34fab2ad891bd5a29f68f68a589d7af3cd0d3d2f"
+          },
+          {
+            "what": "the ISO Schematron skeleton of ph-schematron-isosch 10.3.1",
+            "file": "ph-schematron-isosch-10.3.1.jar",
+            "algorithm": "SHA-256",
+            "digest": "f87dbacccf4a896ca315851107b2099ee210f83418cda6f65e8b1b87e3720bc0"
+          }
+        ],
+        "stylesheets": [
+          {
+            "name": "CEN-EN16931-UBL",
+            "version": "1.3.17",
+            "sha256": "8084f0a532549a19ca114501701c1976a1d20ec0cec8c2f470d99027a1a50fde"
+          },
+          {
+            "name": "PEPPOL-EN16931-UBL",
+            "version": "3.1.0",
+            "sha256": "4594015a4a2c05715dde9467aa849604ae9e1bd8d83f5522d0cca400413cb64f"
+          }
+        ]
+      },
+      "reason": null
+    },
+    {
+      "id": "xrechnung",
+      "version": "3.0.2",
+      "status": "READY",
+      "selected": true,
+      "mandatory_from": null,
+      "rules": {
+        "release": "3.0.2",
+        "sources": [
+          {
+            "what": "the XRechnung 3.0.2 validator configuration 2026-08-31",
+            "file": "xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
+            "algorithm": "SHA-256",
+            "digest": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8"
+          }
+        ],
+        "stylesheets": [
+          {
+            "name": "EN16931-UBL",
+            "version": "1.3.16",
+            "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+          },
+          {
+            "name": "XRechnung-UBL",
+            "version": "2.6.0",
+            "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+          },
+          {
+            "name": "EN16931-CII",
+            "version": "1.3.16",
+            "sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199"
+          },
+          {
+            "name": "XRechnung-CII",
+            "version": "2.6.0",
+            "sha256": "ec54f662803a87f527ec606d1320bc404f1657a848af6a76f37f32905e4aac40"
+          }
+        ]
+      },
+      "reason": null
+    },
+    {
+      "id": "en16931",
+      "version": "1.3.16",
+      "status": "READY",
+      "selected": true,
+      "mandatory_from": null,
+      "rules": {
+        "release": "1.3.16",
+        "sources": [
+          {
+            "what": "the XRechnung 3.0.2 validator configuration 2026-08-31",
+            "file": "xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
+            "algorithm": "SHA-256",
+            "digest": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8"
+          }
+        ],
+        "stylesheets": [
+          {
+            "name": "EN16931-UBL",
+            "version": "1.3.16",
+            "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+          },
+          {
+            "name": "EN16931-CII",
+            "version": "1.3.16",
+            "sha256": "0911e927f13f9ae2cdc7f973643f27bf0ad3c5da02483c04a5b8a47eb4822199"
+          }
+        ]
+      },
+      "reason": null
+    },
+    {
+      "id": "zugferd",
+      "version": "*",
+      "status": "UNSUPPORTED",
+      "selected": false,
+      "mandatory_from": null,
+      "rules": null,
+      "reason": "not in this version"
+    }
+  ],
+  "run_error": null
+}

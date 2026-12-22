@@ -1,0 +1,6 @@
+#1 <stdin>  PASS  (0 fatal, 0 warnings, 1 info)
+  INFO  BR-DE-TMP-32  /rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction[1]
+         [BR-***-TMP-32] Eine Rechnung sollte zur Angabe des Liefer-/Leistungsdatums entweder BT-72 "Actual delivery date", BG-14 "Invoicing period" oder in jeder Rechnungsposition BG-26 "Invoice line period" enthalten. (no explanation yet)
+1 entries: 1 pass, 0 fail, 0 incomplete, 0 unsupported, 0 input errors. 0 of 1 findings explained.
+Profile xrechnung 3.0.2 · configuration 2026-08-31 · rules archive sha256 2530cd107c41 · einvoice-validator 0.4.0 · values and file names masked
+Exit code 0

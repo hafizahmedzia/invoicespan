@@ -1,0 +1,12 @@
+#1 <stdin>  FAIL  (2 fatal, 0 warnings)
+  FATAL  PEPPOL-EN16931-R001  BT-23  /Invoice
+         Business process (BT-23) is missing
+         Why: Peppol needs the process ID to route the invoice.
+         Fix: Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID.
+  FATAL  PEPPOL-EN16931-R007  BT-23  /Invoice
+         Business process (BT-23) is not one that Peppol knows
+         Why: Peppol uses the process ID to route the invoice, so it must be one of its approved values.
+         Fix: Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID.
+1 entries: 0 pass, 1 fail, 0 incomplete, 0 unsupported, 0 input errors. 2 of 2 findings explained.
+Profile peppol 3.0.22 · rules archive sha256 0bec0d84c444 · einvoice-validator 0.4.0 · values and file names masked
+Exit code 1

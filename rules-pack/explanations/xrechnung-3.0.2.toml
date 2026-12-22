@@ -1,0 +1,2474 @@
+# InvoiceSpan explanations for XRechnung 3.0.2 (UBL Invoice and Credit Note).
+# Written by Claude, 2026-12-22. Apache-2.0. Our own words; no rule text is copied.
+# Complete on its own: a rule that other profiles share is repeated here.
+# Every fix is a hint only. InvoiceSpan never edits an invoice.
+
+schema = 1
+profile = "xrechnung"
+version = "3.0.2"
+
+# --- Most frequent rules ---
+
+[rule."BR-06"]
+stylesheet = "EN16931-UBL"
+title = "Seller name (BT-27) is missing"
+why = "Every invoice must state the legal name of the seller."
+fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName with the seller's legal name."
+reviewed = "2026-12-15"
+
+[rule."BR-S-08"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated VAT base (BT-116) does not match the lines"
+why = "For each standard VAT rate, the taxable amount in the VAT breakdown must equal the line net amounts at that rate, plus document charges and minus document allowances at that rate."
+fix = "Recalculate cbc:TaxableAmount of the S tax subtotal for that rate, and check that each line and allowance or charge uses the rate you meant."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-04"]
+stylesheet = "EN16931-UBL"
+title = "Invoice line has no VAT category (BT-151)"
+why = "Every invoice line must say which VAT category applies to it."
+fix = "Add cac:Item/cac:ClassifiedTaxCategory with a cbc:ID category code and cac:TaxScheme/cbc:ID set to VAT on each line."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-15"]
+stylesheet = "EN16931-UBL"
+title = "Total with VAT (BT-112) is not total without VAT plus VAT"
+why = "The amount with VAT must equal the amount without VAT plus the total VAT in the invoice currency, and the invoice must give exactly one VAT total in that currency."
+fix = "Set cbc:TaxInclusiveAmount to cbc:TaxExclusiveAmount plus the cac:TaxTotal/cbc:TaxAmount in the invoice currency, rounded to two decimals."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-10"]
+stylesheet = "EN16931-UBL"
+title = "Sum of line net amounts (BT-106) is wrong"
+why = "The total of the lines must equal the sum of every invoice line net amount, rounded to two decimals."
+fix = "Set cac:LegalMonetaryTotal/cbc:LineExtensionAmount to the sum of all cac:InvoiceLine/cbc:LineExtensionAmount values (cac:CreditNoteLine in a credit note)."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-17"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount (BT-117) does not match taxable amount and rate"
+why = "In each VAT breakdown, the VAT amount must equal the taxable amount times the rate, rounded to two decimals."
+fix = "Recalculate cbc:TaxAmount of that cac:TaxSubtotal from its cbc:TaxableAmount and cac:TaxCategory/cbc:Percent."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-14"]
+stylesheet = "EN16931-UBL"
+title = "Total VAT (BT-110) is not the sum of the VAT breakdown"
+why = "The invoice VAT total must equal the sum of the VAT amounts in all VAT breakdowns, rounded to two decimals."
+fix = "Set cac:TaxTotal/cbc:TaxAmount to the sum of its cac:TaxSubtotal/cbc:TaxAmount values."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-16"]
+stylesheet = "EN16931-UBL"
+title = "Amount due (BT-115) does not match the totals"
+why = "The amount due must equal the total with VAT, minus any amount already paid, plus any rounding amount."
+fix = "Recalculate cbc:PayableAmount from cbc:TaxInclusiveAmount, cbc:PrepaidAmount and cbc:PayableRoundingAmount."
+reviewed = "2026-12-15"
+
+[rule."BR-CO-13"]
+stylesheet = "EN16931-UBL"
+title = "Total without VAT (BT-109) does not match lines, allowances and charges"
+why = "The amount without VAT must equal the line total, minus document-level allowances, plus document-level charges, rounded to two decimals."
+fix = "Recalculate cbc:TaxExclusiveAmount from cbc:LineExtensionAmount, cbc:AllowanceTotalAmount and cbc:ChargeTotalAmount."
+reviewed = "2026-12-15"
+
+[rule."BR-S-02"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated invoice has no seller VAT or tax ID (BT-31, BT-32, BT-63)"
+why = "When any line is standard rated, the invoice must identify the seller for VAT, directly or through a tax representative."
+fix = "Add the seller's ID in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a tax representative with a VAT ID."
+reviewed = "2026-12-15"
+
+[rule."BR-CL-14"]
+stylesheet = "EN16931-UBL"
+title = "Country code is not a valid ISO 3166-1 code"
+why = "Country codes in the invoice must come from the ISO 3166-1 alpha-2 list."
+fix = "Use the two-letter ISO 3166-1 alpha-2 code in capitals, without spaces, in cac:Country/cbc:IdentificationCode."
+reviewed = "2026-12-15"
+
+# --- Mandatory information ---
+
+[rule."BR-01"]
+stylesheet = "EN16931-UBL"
+title = "Specification identifier (BT-24) is missing"
+why = "The identifier tells the receiver which set of rules the invoice follows."
+fix = "Fill cbc:CustomizationID with the identifier of the specification that your invoice follows."
+reviewed = "2026-12-22"
+
+[rule."BR-02"]
+stylesheet = "EN16931-UBL"
+title = "Invoice number (BT-1) is missing"
+why = "Every invoice needs its own number, so that both sides can refer to it."
+fix = "Fill cbc:ID, directly under the root element, with the number of the invoice or credit note."
+reviewed = "2026-12-22"
+
+[rule."BR-03"]
+stylesheet = "EN16931-UBL"
+title = "Issue date (BT-2) is missing"
+why = "Payment and tax dates are worked out from the day of issue, so the invoice must state it."
+fix = "Fill cbc:IssueDate with the day of issue, written as YYYY-MM-DD."
+reviewed = "2026-12-22"
+
+[rule."BR-04"]
+stylesheet = "EN16931-UBL"
+title = "Document type code (BT-3) is missing"
+why = "The code says what kind of document this is, for example 380 for an invoice and 381 for a credit note."
+fix = "Fill cbc:InvoiceTypeCode in an invoice, or cbc:CreditNoteTypeCode in a credit note."
+reviewed = "2026-12-22"
+
+[rule."BR-05"]
+stylesheet = "EN16931-UBL"
+title = "Invoice currency (BT-5) is missing"
+why = "Without the currency, the amounts in the invoice have no clear meaning."
+fix = "Fill cbc:DocumentCurrencyCode with the three-letter ISO 4217 code, for example EUR."
+reviewed = "2026-12-22"
+
+[rule."BR-07"]
+stylesheet = "EN16931-UBL"
+title = "Buyer name (BT-44) is missing"
+why = "Every invoice must state the legal name of the buyer."
+fix = "Fill cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName with the buyer's legal name."
+reviewed = "2026-12-22"
+
+[rule."BR-08"]
+stylesheet = "EN16931-UBL"
+title = "Seller postal address (BG-5) is missing"
+why = "The seller's address, with at least its country, is part of every invoice."
+fix = "Add cac:PostalAddress to cac:AccountingSupplierParty/cac:Party and fill in at least the country code."
+reviewed = "2026-12-22"
+
+[rule."BR-09"]
+stylesheet = "EN16931-UBL"
+title = "Seller country code (BT-40) is missing"
+why = "The address of the seller must say in which country it is."
+fix = "Fill cac:Country/cbc:IdentificationCode in the seller's cac:PostalAddress with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-10"]
+stylesheet = "EN16931-UBL"
+title = "Buyer postal address (BG-8) is missing"
+why = "The buyer's address, with at least its country, is part of every invoice."
+fix = "Add cac:PostalAddress to cac:AccountingCustomerParty/cac:Party and fill in at least the country code."
+reviewed = "2026-12-22"
+
+[rule."BR-11"]
+stylesheet = "EN16931-UBL"
+title = "Buyer country code (BT-55) is missing"
+why = "The address of the buyer must say in which country it is."
+fix = "Fill cac:Country/cbc:IdentificationCode in the buyer's cac:PostalAddress with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-12"]
+stylesheet = "EN16931-UBL"
+title = "Sum of line net amounts (BT-106) is missing"
+why = "The totals section must start from the sum of all lines."
+fix = "Add cbc:LineExtensionAmount to cac:LegalMonetaryTotal, with the sum of the net amounts of all lines."
+reviewed = "2026-12-22"
+
+[rule."BR-13"]
+stylesheet = "EN16931-UBL"
+title = "Total without VAT (BT-109) is missing"
+why = "The totals section must state the amount before VAT."
+fix = "Add cbc:TaxExclusiveAmount to cac:LegalMonetaryTotal."
+reviewed = "2026-12-22"
+
+[rule."BR-14"]
+stylesheet = "EN16931-UBL"
+title = "Total with VAT (BT-112) is missing"
+why = "The totals section must state the amount including VAT."
+fix = "Add cbc:TaxInclusiveAmount to cac:LegalMonetaryTotal."
+reviewed = "2026-12-22"
+
+[rule."BR-15"]
+stylesheet = "EN16931-UBL"
+title = "Amount due (BT-115) is missing"
+why = "The buyer must be able to see how much is still to be paid."
+fix = "Add cbc:PayableAmount to cac:LegalMonetaryTotal; write 0 when nothing is left to pay."
+reviewed = "2026-12-22"
+
+[rule."BR-16"]
+stylesheet = "EN16931-UBL"
+title = "The invoice has no lines (BG-25)"
+why = "An invoice must bill at least one item or service."
+fix = "Add a cac:InvoiceLine (cac:CreditNoteLine in a credit note) for each item or service."
+reviewed = "2026-12-22"
+
+[rule."BR-17"]
+stylesheet = "EN16931-UBL"
+title = "Payee name (BT-59) is missing, or the payee repeats the seller"
+why = "A payee is given only when someone other than the seller is paid. It then needs a name, and its name and identifier must differ from the seller's."
+fix = "Fill cac:PayeeParty/cac:PartyName/cbc:Name, or remove cac:PayeeParty when the seller receives the payment."
+reviewed = "2026-12-22"
+
+[rule."BR-18"]
+stylesheet = "EN16931-UBL"
+title = "Name of the seller's tax representative (BT-62) is missing"
+why = "An invoice that names a tax representative must say who that is."
+fix = "Fill cac:TaxRepresentativeParty/cac:PartyName/cbc:Name, or remove the block if there is no representative."
+reviewed = "2026-12-22"
+
+[rule."BR-19"]
+stylesheet = "EN16931-UBL"
+title = "Address of the seller's tax representative (BG-12) is missing"
+why = "An invoice that names a tax representative must also give the representative's address."
+fix = "Add cac:PostalAddress to cac:TaxRepresentativeParty and fill in at least the country code."
+reviewed = "2026-12-22"
+
+[rule."BR-20"]
+stylesheet = "EN16931-UBL"
+title = "Country code of the tax representative (BT-69) is missing"
+why = "The address of the tax representative must say in which country it is."
+fix = "Fill cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+reviewed = "2026-12-22"
+
+[rule."BR-21"]
+stylesheet = "EN16931-UBL"
+title = "Line identifier (BT-126) is missing"
+why = "Every line needs an identifier, so that buyer and seller can refer to it."
+fix = "Fill cbc:ID of the line, for example with 1, 2, 3 and so on."
+reviewed = "2026-12-22"
+
+[rule."BR-22"]
+stylesheet = "EN16931-UBL"
+title = "Invoiced quantity (BT-129) is missing on a line"
+why = "Every line must say how much of the item is billed."
+fix = "Add cbc:InvoicedQuantity to the line (cbc:CreditedQuantity in a credit note); use 1 for a flat fee."
+reviewed = "2026-12-22"
+
+[rule."BR-23"]
+stylesheet = "EN16931-UBL"
+title = "Unit of the invoiced quantity (BT-130) is missing"
+why = "A quantity has no meaning without its unit, such as pieces or hours."
+fix = "Add the unitCode attribute to cbc:InvoicedQuantity (cbc:CreditedQuantity in a credit note), for example C62 for units or HUR for hours."
+reviewed = "2026-12-22"
+
+[rule."BR-24"]
+stylesheet = "EN16931-UBL"
+title = "Line net amount (BT-131) is missing"
+why = "Every line must state its amount without VAT."
+fix = "Add cbc:LineExtensionAmount to the line, with quantity x (net price / price base quantity, 1 if absent), plus charges and minus allowances of the line."
+reviewed = "2026-12-22"
+
+[rule."BR-25"]
+stylesheet = "EN16931-UBL"
+title = "Item name (BT-153) is missing on a line"
+why = "Every line must say what is being billed."
+fix = "Fill cac:Item/cbc:Name of the line with a short name of the item or service."
+reviewed = "2026-12-22"
+
+[rule."BR-26"]
+stylesheet = "EN16931-UBL"
+title = "Item net price (BT-146) is missing on a line"
+why = "Every line must state the price of one unit without VAT."
+fix = "Add cac:Price/cbc:PriceAmount to the line."
+reviewed = "2026-12-22"
+
+[rule."BR-27"]
+stylesheet = "EN16931-UBL"
+title = "Item net price (BT-146) is negative"
+why = "A price must be zero or more; returned items are shown with the quantity, not with the price."
+fix = "Give cac:Price/cbc:PriceAmount as a positive value. If the line takes something back, make the quantity negative."
+reviewed = "2026-12-22"
+
+[rule."BR-28"]
+stylesheet = "EN16931-UBL"
+title = "Item gross price (BT-148) is negative"
+why = "The price before discount must be zero or more."
+fix = "Give cac:Price/cac:AllowanceCharge/cbc:BaseAmount as a positive value, or remove the price discount block."
+reviewed = "2026-12-22"
+
+[rule."BR-29"]
+stylesheet = "EN16931-UBL"
+title = "Invoicing period ends (BT-74) before it starts (BT-73)"
+why = "The end of the billed period cannot be earlier than its start."
+fix = "Correct cbc:StartDate or cbc:EndDate in the document-level cac:InvoicePeriod."
+reviewed = "2026-12-22"
+
+[rule."BR-30"]
+stylesheet = "EN16931-UBL"
+title = "Line period ends (BT-135) before it starts (BT-134)"
+why = "The end of the period billed on a line cannot be earlier than its start."
+fix = "Correct cbc:StartDate or cbc:EndDate in the cac:InvoicePeriod of that line."
+reviewed = "2026-12-22"
+
+[rule."BR-31"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a document-level allowance (BT-92) is missing"
+why = "A discount on the whole invoice must state its amount."
+fix = "Add cbc:Amount to the document-level cac:AllowanceCharge that has cbc:ChargeIndicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-32"]
+stylesheet = "EN16931-UBL"
+title = "VAT category of a document-level allowance (BT-95) is missing"
+why = "A discount on the whole invoice changes the VAT base, so it must say which VAT category it belongs to."
+fix = "Add cac:TaxCategory to that cac:AllowanceCharge, with the category code in cbc:ID and VAT in cac:TaxScheme/cbc:ID."
+reviewed = "2026-12-22"
+
+[rule."BR-33"]
+stylesheet = "EN16931-UBL"
+title = "Reason for a document-level allowance (BT-97 or BT-98) is missing"
+why = "The buyer must be able to see why the whole invoice is reduced."
+fix = "Add cbc:AllowanceChargeReason with a short text, or cbc:AllowanceChargeReasonCode with a code from the UNTDID 5189 list."
+reviewed = "2026-12-22"
+
+[rule."BR-36"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a document-level charge (BT-99) is missing"
+why = "An extra charge on the whole invoice must state its amount."
+fix = "Add cbc:Amount to the document-level cac:AllowanceCharge that has cbc:ChargeIndicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-37"]
+stylesheet = "EN16931-UBL"
+title = "VAT category of a document-level charge (BT-102) is missing"
+why = "A charge on the whole invoice changes the VAT base, so it must say which VAT category it belongs to."
+fix = "Add cac:TaxCategory to that cac:AllowanceCharge, with the category code in cbc:ID and VAT in cac:TaxScheme/cbc:ID."
+reviewed = "2026-12-22"
+
+[rule."BR-38"]
+stylesheet = "EN16931-UBL"
+title = "Reason for a document-level charge (BT-104 or BT-105) is missing"
+why = "The buyer must be able to see why something is added to the whole invoice."
+fix = "Add cbc:AllowanceChargeReason with a short text, or cbc:AllowanceChargeReasonCode with a code from the UNTDID 7161 list."
+reviewed = "2026-12-22"
+
+[rule."BR-41"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a line allowance (BT-136) is missing"
+why = "A discount on a line must state its amount."
+fix = "Add cbc:Amount to the cac:AllowanceCharge of that line that has cbc:ChargeIndicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-42"]
+stylesheet = "EN16931-UBL"
+title = "Reason for a line allowance (BT-139 or BT-140) is missing"
+why = "The buyer must be able to see why the line is reduced."
+fix = "Add cbc:AllowanceChargeReason with a short text, or cbc:AllowanceChargeReasonCode with a code from the UNTDID 5189 list."
+reviewed = "2026-12-22"
+
+[rule."BR-43"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a line charge (BT-141) is missing"
+why = "An extra charge on a line must state its amount."
+fix = "Add cbc:Amount to the cac:AllowanceCharge of that line that has cbc:ChargeIndicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-44"]
+stylesheet = "EN16931-UBL"
+title = "Reason for a line charge (BT-144 or BT-145) is missing"
+why = "The buyer must be able to see why something is added to the line."
+fix = "Add cbc:AllowanceChargeReason with a short text, or cbc:AllowanceChargeReasonCode with a code from the UNTDID 7161 list."
+reviewed = "2026-12-22"
+
+[rule."BR-45"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount (BT-116) is missing in a VAT breakdown"
+why = "Each VAT breakdown must state the amount on which the VAT is worked out."
+fix = "Add cbc:TaxableAmount to that cac:TaxTotal/cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."BR-46"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount (BT-117) is missing in a VAT breakdown"
+why = "Each VAT breakdown must state its VAT, even when that is zero."
+fix = "Add cbc:TaxAmount to that cac:TaxTotal/cac:TaxSubtotal; write 0 when no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-47"]
+stylesheet = "EN16931-UBL"
+title = "VAT category code (BT-118) is missing in a VAT breakdown"
+why = "Each VAT breakdown must say which VAT category it adds up."
+fix = "Fill cac:TaxCategory/cbc:ID of that cac:TaxSubtotal, and set cac:TaxCategory/cac:TaxScheme/cbc:ID to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-48"]
+stylesheet = "EN16931-UBL"
+title = "VAT rate (BT-119) is missing in a VAT breakdown"
+why = "Each VAT breakdown needs its rate; only category O, not subject to VAT, has none."
+fix = "Add cbc:Percent to the cac:TaxCategory of that cac:TaxSubtotal; write 0 for zero-rated, exempt or reverse charge items."
+reviewed = "2026-12-22"
+
+[rule."BR-49"]
+stylesheet = "EN16931-UBL"
+title = "Payment means code (BT-81) is missing"
+why = "Payment instructions must say how to pay, for example by credit transfer or by card."
+fix = "Fill cac:PaymentMeans/cbc:PaymentMeansCode, for example with 30 for a credit transfer or 58 for a SEPA credit transfer."
+reviewed = "2026-12-22"
+
+[rule."BR-50"]
+stylesheet = "EN16931-UBL"
+title = "Payment account (BT-84) is empty in a credit transfer"
+why = "The buyer cannot make the transfer without the account number."
+fix = "Fill cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID with the IBAN or account number."
+reviewed = "2026-12-22"
+
+[rule."BR-52"]
+stylesheet = "EN16931-UBL"
+title = "Reference of a supporting document (BT-122) is missing"
+why = "Each supporting document needs an identifier, so that it can be referred to."
+fix = "Fill cbc:ID of that cac:AdditionalDocumentReference, for example with the document number or file name."
+reviewed = "2026-12-22"
+
+[rule."BR-53"]
+stylesheet = "EN16931-UBL"
+title = "VAT total in the accounting currency (BT-111) is missing"
+why = "The invoice names a separate currency for VAT accounting (BT-6), so it must also give the VAT total in that currency."
+fix = "Add a second cac:TaxTotal with only cbc:TaxAmount in the currency of cbc:TaxCurrencyCode, or remove cbc:TaxCurrencyCode."
+reviewed = "2026-12-22"
+
+[rule."BR-54"]
+stylesheet = "EN16931-UBL"
+title = "Item attribute has no name (BT-160) or no value (BT-161)"
+why = "An item attribute, such as size or material, is only useful when both its name and its value are given."
+fix = "Fill both cbc:Name and cbc:Value of that cac:AdditionalItemProperty, or remove it."
+reviewed = "2026-12-22"
+
+[rule."BR-55"]
+stylesheet = "EN16931-UBL"
+title = "Number of the preceding invoice (BT-25) is missing"
+why = "A reference to an earlier invoice must say which invoice is meant."
+fix = "Fill cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID with the number of the earlier invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-56"]
+stylesheet = "EN16931-UBL"
+title = "VAT ID of the seller's tax representative (BT-63) is missing"
+why = "A tax representative acts for the seller towards the tax office, so its VAT ID must be given."
+fix = "Fill cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID, and set cac:TaxScheme/cbc:ID to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-57"]
+stylesheet = "EN16931-UBL"
+title = "Country of the delivery address (BT-80) is missing"
+why = "A delivery address must say in which country it is, because this can decide the VAT treatment."
+fix = "Fill cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-61"]
+stylesheet = "EN16931-UBL"
+title = "Payment account (BT-84) is missing for a credit transfer"
+why = "Payment means 30 and 58 are credit transfers, and the buyer cannot make one without the account."
+fix = "Fill cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID with the IBAN or account number, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-62"]
+stylesheet = "EN16931-UBL"
+title = "Seller electronic address (BT-34) has no scheme"
+why = "An electronic address can only be used when it says what kind of address it is."
+fix = "Add the schemeID attribute, with a code from the EAS list, to cbc:EndpointID of cac:AccountingSupplierParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-63"]
+stylesheet = "EN16931-UBL"
+title = "Buyer electronic address (BT-49) has no scheme"
+why = "An electronic address can only be used when it says what kind of address it is."
+fix = "Add the schemeID attribute, with a code from the EAS list, to cbc:EndpointID of cac:AccountingCustomerParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-64"]
+stylesheet = "EN16931-UBL"
+title = "Standard item identifier (BT-157) has no scheme"
+why = "An item number can only be looked up when it says which numbering system it comes from."
+fix = "Add the schemeID attribute to cac:Item/cac:StandardItemIdentification/cbc:ID, for example 0160 for a GTIN."
+reviewed = "2026-12-22"
+
+[rule."BR-65"]
+stylesheet = "EN16931-UBL"
+title = "Item classification code (BT-158) has no list identifier"
+why = "A classification code can only be understood together with the list that it comes from."
+fix = "Add the listID attribute to cac:CommodityClassification/cbc:ItemClassificationCode, with a code from the UNTDID 7143 list."
+reviewed = "2026-12-22"
+
+[rule."BR-B-01"]
+stylesheet = "EN16931-UBL"
+title = "Split payment VAT (category B) is used outside an Italian domestic invoice"
+why = "Category B exists only for the Italian split payment scheme, so every country code in the invoice must be IT when it is used."
+fix = "Choose another VAT category in the lines, allowances, charges and VAT breakdown, or correct the country code that is not IT."
+reviewed = "2026-12-22"
+
+[rule."BR-B-02"]
+stylesheet = "EN16931-UBL"
+title = "Split payment (category B) and standard rate (category S) are mixed"
+why = "One invoice cannot use split payment for some items and the standard VAT rate for others."
+fix = "Use one of the two categories throughout, or issue separate invoices for the split payment items and the standard rated items."
+reviewed = "2026-12-22"
+
+# --- Conditions and calculations ---
+
+[rule."BR-CO-03"]
+stylesheet = "EN16931-UBL"
+title = "Both a tax point date (BT-7) and a tax point date code (BT-8) are given"
+why = "The two say the same thing in different ways, so only one of them is allowed."
+fix = "Remove either cbc:TaxPointDate or cac:InvoicePeriod/cbc:DescriptionCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-05"]
+stylesheet = "EN16931-UBL"
+title = "Reason text (BT-97) and code (BT-98) of a document allowance must agree"
+why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+active = false
+
+[rule."BR-CO-06"]
+stylesheet = "EN16931-UBL"
+title = "Reason text (BT-104) and code (BT-105) of a document charge must agree"
+why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+active = false
+
+[rule."BR-CO-07"]
+stylesheet = "EN16931-UBL"
+title = "Reason text (BT-139) and code (BT-140) of a line allowance must agree"
+why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+active = false
+
+[rule."BR-CO-08"]
+stylesheet = "EN16931-UBL"
+title = "Reason text (BT-144) and code (BT-145) of a line charge must agree"
+why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+active = false
+
+[rule."BR-CO-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT ID does not start with a country code (BT-31, BT-48, BT-63)"
+why = "The first two letters of a VAT ID show which country issued it."
+fix = "Write cac:PartyTaxScheme/cbc:CompanyID with its two-letter country prefix, for example DE or FR; Greece uses EL."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-11"]
+stylesheet = "EN16931-UBL"
+title = "Sum of document-level allowances (BT-107) is wrong or missing"
+why = "The total of the allowances must equal the sum of all allowances given for the whole invoice, rounded to two decimals."
+fix = "Set cac:LegalMonetaryTotal/cbc:AllowanceTotalAmount to the sum of cbc:Amount of each document-level cac:AllowanceCharge with cbc:ChargeIndicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-12"]
+stylesheet = "EN16931-UBL"
+title = "Sum of document-level charges (BT-108) is wrong or missing"
+why = "The total of the charges must equal the sum of all charges given for the whole invoice, rounded to two decimals."
+fix = "Set cac:LegalMonetaryTotal/cbc:ChargeTotalAmount to the sum of cbc:Amount of each document-level cac:AllowanceCharge with cbc:ChargeIndicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-18"]
+stylesheet = "EN16931-UBL"
+title = "The invoice has no VAT breakdown (BG-23)"
+why = "Every invoice must show its VAT per category and rate, even when no VAT is due."
+fix = "Add a cac:TaxTotal with one cac:TaxSubtotal for each combination of VAT category and rate used in the invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-19"]
+stylesheet = "EN16931-UBL"
+title = "Invoicing period (BG-14) has neither a start (BT-73) nor an end (BT-74)"
+why = "A period says nothing unless at least one of its two dates is given."
+fix = "Fill cbc:StartDate, cbc:EndDate or both in the document-level cac:InvoicePeriod, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-20"]
+stylesheet = "EN16931-UBL"
+title = "Line period (BG-26) has neither a start (BT-134) nor an end (BT-135)"
+why = "A period says nothing unless at least one of its two dates is given."
+fix = "Fill cbc:StartDate, cbc:EndDate or both in the cac:InvoicePeriod of that line, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-21"]
+stylesheet = "EN16931-UBL"
+title = "Document-level allowance gives no reason (BT-97 or BT-98)"
+why = "The buyer must be able to see why the whole invoice is reduced; a text, a code or both will do."
+fix = "Add cbc:AllowanceChargeReason or cbc:AllowanceChargeReasonCode to the cac:AllowanceCharge that has cbc:ChargeIndicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-22"]
+stylesheet = "EN16931-UBL"
+title = "Document-level charge gives no reason (BT-104 or BT-105)"
+why = "The buyer must be able to see why something is added to the whole invoice; a text, a code or both will do."
+fix = "Add cbc:AllowanceChargeReason or cbc:AllowanceChargeReasonCode to the cac:AllowanceCharge that has cbc:ChargeIndicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-23"]
+stylesheet = "EN16931-UBL"
+title = "Line allowance gives no reason (BT-139 or BT-140)"
+why = "The buyer must be able to see why the line is reduced; a text, a code or both will do."
+fix = "Add cbc:AllowanceChargeReason or cbc:AllowanceChargeReasonCode to the cac:AllowanceCharge of that line that has cbc:ChargeIndicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-24"]
+stylesheet = "EN16931-UBL"
+title = "Line charge gives no reason (BT-144 or BT-145)"
+why = "The buyer must be able to see why something is added to the line; a text, a code or both will do."
+fix = "Add cbc:AllowanceChargeReason or cbc:AllowanceChargeReasonCode to the cac:AllowanceCharge of that line that has cbc:ChargeIndicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-26"]
+stylesheet = "EN16931-UBL"
+title = "Seller has no identifier (BT-29, BT-30 or BT-31)"
+why = "The buyer's system needs at least one identifier to identify the seller. A bank creditor ID with scheme SEPA does not count."
+fix = "In the seller's cac:Party, fill cac:PartyIdentification/cbc:ID, cac:PartyLegalEntity/cbc:CompanyID or the VAT ID in cac:PartyTaxScheme/cbc:CompanyID."
+reviewed = "2026-12-22"
+
+# --- Number of decimals ---
+
+[rule."BR-DEC-01"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a document-level allowance (BT-92) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:Amount of the document-level cac:AllowanceCharge with cbc:ChargeIndicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-02"]
+stylesheet = "EN16931-UBL"
+title = "Base amount of a document-level allowance (BT-93) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:BaseAmount of the document-level cac:AllowanceCharge with cbc:ChargeIndicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-05"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a document-level charge (BT-99) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:Amount of the document-level cac:AllowanceCharge with cbc:ChargeIndicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-06"]
+stylesheet = "EN16931-UBL"
+title = "Base amount of a document-level charge (BT-100) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:BaseAmount of the document-level cac:AllowanceCharge with cbc:ChargeIndicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-09"]
+stylesheet = "EN16931-UBL"
+title = "Sum of line net amounts (BT-106) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:LineExtensionAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-10"]
+stylesheet = "EN16931-UBL"
+title = "Sum of document-level allowances (BT-107) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:AllowanceTotalAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-11"]
+stylesheet = "EN16931-UBL"
+title = "Sum of document-level charges (BT-108) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:ChargeTotalAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-12"]
+stylesheet = "EN16931-UBL"
+title = "Total without VAT (BT-109) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-13"]
+stylesheet = "EN16931-UBL"
+title = "Total VAT (BT-110) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:TaxTotal/cbc:TaxAmount in the invoice currency to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-14"]
+stylesheet = "EN16931-UBL"
+title = "Total with VAT (BT-112) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-15"]
+stylesheet = "EN16931-UBL"
+title = "Total VAT in the accounting currency (BT-111) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:TaxTotal/cbc:TaxAmount in the currency of cbc:TaxCurrencyCode to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-16"]
+stylesheet = "EN16931-UBL"
+title = "Paid amount (BT-113) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:PrepaidAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-17"]
+stylesheet = "EN16931-UBL"
+title = "Rounding amount (BT-114) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:PayableRoundingAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-18"]
+stylesheet = "EN16931-UBL"
+title = "Amount due (BT-115) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cac:LegalMonetaryTotal/cbc:PayableAmount to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-19"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount of a VAT breakdown (BT-116) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:TaxableAmount of that cac:TaxTotal/cac:TaxSubtotal to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-20"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount of a VAT breakdown (BT-117) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:TaxAmount of that cac:TaxTotal/cac:TaxSubtotal to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-23"]
+stylesheet = "EN16931-UBL"
+title = "Line net amount (BT-131) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:LineExtensionAmount of that line to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-24"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a line allowance (BT-136) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:Amount of the cac:AllowanceCharge of that line with cbc:ChargeIndicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-25"]
+stylesheet = "EN16931-UBL"
+title = "Base amount of a line allowance (BT-137) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:BaseAmount of the cac:AllowanceCharge of that line with cbc:ChargeIndicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-27"]
+stylesheet = "EN16931-UBL"
+title = "Amount of a line charge (BT-141) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:Amount of the cac:AllowanceCharge of that line with cbc:ChargeIndicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-28"]
+stylesheet = "EN16931-UBL"
+title = "Base amount of a line charge (BT-142) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round cbc:BaseAmount of the cac:AllowanceCharge of that line with cbc:ChargeIndicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."UBL-DT-01"]
+stylesheet = "EN16931-UBL"
+title = "An amount has more than two decimals"
+why = "Only item prices may be more exact; every other amount can have at most two digits after the decimal point."
+fix = "Round the amount at the reported location to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+# --- UBL syntax ---
+
+[rule."UBL-DT-06"]
+stylesheet = "EN16931-UBL"
+title = "Attached file has no MIME type"
+why = "The receiver's system needs the file type to open the attachment."
+fix = "Add the mimeCode attribute to cac:Attachment/cbc:EmbeddedDocumentBinaryObject, for example application/pdf."
+reviewed = "2026-12-22"
+
+[rule."UBL-DT-07"]
+stylesheet = "EN16931-UBL"
+title = "Attached file has no file name"
+why = "The receiver's system needs a name to save the attachment."
+fix = "Add the filename attribute to cac:Attachment/cbc:EmbeddedDocumentBinaryObject, with the file extension."
+reviewed = "2026-12-22"
+
+[rule."UBL-CR-666"]
+stylesheet = "EN16931-UBL"
+title = "Reference to the invoiced object also carries an attachment"
+why = "A reference with type code 130 names the object that is billed, such as a meter or a subscription; it cannot hold a file."
+fix = "Move cac:Attachment to a cac:AdditionalDocumentReference of its own, without cbc:DocumentTypeCode 130."
+reviewed = "2026-12-22"
+
+[rule."UBL-CR-673"]
+stylesheet = "EN16931-UBL"
+title = "Reference to the invoiced object also has a description"
+why = "A reference with type code 130 names the object that is billed, such as a meter or a subscription; it has only an identifier."
+fix = "Remove cbc:DocumentDescription from the cac:AdditionalDocumentReference that has cbc:DocumentTypeCode 130."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-01"]
+stylesheet = "EN16931-UBL"
+title = "More than one contract reference is given"
+why = "The invoice can refer to only one contract."
+fix = "Keep one cac:ContractDocumentReference/cbc:ID; name any other contract in cbc:Note."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-02"]
+stylesheet = "EN16931-UBL"
+title = "More than one receiving advice is given"
+why = "The invoice can refer to only one receiving advice for the whole document."
+fix = "Keep one cac:ReceiptDocumentReference/cbc:ID and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-03"]
+stylesheet = "EN16931-UBL"
+title = "More than one despatch advice is given"
+why = "The invoice can refer to only one despatch advice for the whole document."
+fix = "Keep one cac:DespatchDocumentReference/cbc:ID and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-04"]
+stylesheet = "EN16931-UBL"
+title = "More than one invoiced object is given for the whole invoice"
+why = "Only one object, such as a meter or a subscription, can be named for the whole invoice."
+fix = "Keep one cac:AdditionalDocumentReference with cbc:DocumentTypeCode 130, and name the other objects on the lines."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-05"]
+stylesheet = "EN16931-UBL"
+title = "Payment terms are given more than once"
+why = "All payment terms belong in one text."
+fix = "Put the terms together in one cac:PaymentTerms/cbc:Note and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-06"]
+stylesheet = "EN16931-UBL"
+title = "One reference block names several earlier invoices"
+why = "Each cac:BillingReference can hold only one earlier invoice."
+fix = "Give each earlier invoice its own cac:BillingReference with one cac:InvoiceDocumentReference."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-07"]
+stylesheet = "EN16931-UBL"
+title = "Reference to an earlier invoice has no number"
+why = "A reference to an earlier invoice must say which invoice is meant."
+fix = "Fill cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID with the number of the earlier invoice, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-08"]
+stylesheet = "EN16931-UBL"
+title = "More than one invoicing period is given"
+why = "The whole invoice can cover only one period."
+fix = "Keep one document-level cac:InvoicePeriod, and give the other periods on their lines."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-09"]
+stylesheet = "EN16931-UBL"
+title = "Seller name is given more than once"
+why = "The seller has only one legal name in the invoice."
+fix = "Keep one cac:PartyLegalEntity/cbc:RegistrationName in the cac:Party of cac:AccountingSupplierParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-10"]
+stylesheet = "EN16931-UBL"
+title = "Seller trading name is given more than once"
+why = "Only one trading name can be given for the seller."
+fix = "Keep one cac:PartyName/cbc:Name in the cac:Party of cac:AccountingSupplierParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-11"]
+stylesheet = "EN16931-UBL"
+title = "Seller registration number is given more than once"
+why = "Only one legal registration number can be given for the seller."
+fix = "Keep one cac:PartyLegalEntity/cbc:CompanyID in the cac:Party of cac:AccountingSupplierParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-12"]
+stylesheet = "EN16931-UBL"
+title = "Seller VAT ID is given more than once"
+why = "Only one VAT ID can be given for the seller."
+fix = "Keep one cac:PartyTaxScheme with cac:TaxScheme/cbc:ID VAT in the cac:Party of cac:AccountingSupplierParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-13"]
+stylesheet = "EN16931-UBL"
+title = "Seller tax number is given more than once"
+why = "Next to the VAT ID, only one other tax registration can be given for the seller."
+fix = "Keep one cac:PartyTaxScheme whose cac:TaxScheme/cbc:ID is not VAT in the cac:Party of cac:AccountingSupplierParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-14"]
+stylesheet = "EN16931-UBL"
+title = "Additional legal information of the seller is given more than once"
+why = "All extra legal information about the seller belongs in one text."
+fix = "Put the information together in one cac:PartyLegalEntity/cbc:CompanyLegalForm of the seller."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-15"]
+stylesheet = "EN16931-UBL"
+title = "Buyer name is given more than once"
+why = "The buyer has only one legal name in the invoice."
+fix = "Keep one cac:PartyLegalEntity/cbc:RegistrationName in the cac:Party of cac:AccountingCustomerParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-16"]
+stylesheet = "EN16931-UBL"
+title = "Buyer identifier is given more than once"
+why = "Only one identifier of this kind can be given for the buyer."
+fix = "Keep one cac:PartyIdentification/cbc:ID in the cac:Party of cac:AccountingCustomerParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-17"]
+stylesheet = "EN16931-UBL"
+title = "Buyer registration number is given more than once"
+why = "Only one legal registration number can be given for the buyer."
+fix = "Keep one cac:PartyLegalEntity/cbc:CompanyID in the cac:Party of cac:AccountingCustomerParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-18"]
+stylesheet = "EN16931-UBL"
+title = "Buyer VAT ID is given more than once"
+why = "Only one VAT ID can be given for the buyer."
+fix = "Keep one cac:PartyTaxScheme with cac:TaxScheme/cbc:ID VAT in the cac:Party of cac:AccountingCustomerParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-19"]
+stylesheet = "EN16931-UBL"
+title = "Payee name is repeated, or is the same as the seller name"
+why = "A payee is given only when someone other than the seller is paid, and it has one name."
+fix = "Keep one cac:PayeeParty/cac:PartyName/cbc:Name, or remove cac:PayeeParty when the seller receives the payment."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-20"]
+stylesheet = "EN16931-UBL"
+title = "Payee identifier is repeated, or the payee is the seller"
+why = "A payee is given only when someone other than the seller is paid, and it has one identifier besides a SEPA creditor ID."
+fix = "Keep one cac:PayeeParty/cac:PartyIdentification/cbc:ID, or remove cac:PayeeParty when the seller receives the payment."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-21"]
+stylesheet = "EN16931-UBL"
+title = "Payee registration number is repeated, or the payee is the seller"
+why = "A payee is given only when someone other than the seller is paid, and it has one registration number."
+fix = "Keep one cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyID, or remove cac:PayeeParty when the seller receives the payment."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-22"]
+stylesheet = "EN16931-UBL"
+title = "Name of the tax representative is given more than once"
+why = "The seller's tax representative has only one name in the invoice."
+fix = "Keep one cac:TaxRepresentativeParty/cac:PartyName/cbc:Name."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-23"]
+stylesheet = "EN16931-UBL"
+title = "VAT ID of the tax representative is given more than once"
+why = "The seller's tax representative has only one VAT ID in the invoice."
+fix = "Keep one cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-24"]
+stylesheet = "EN16931-UBL"
+title = "Delivery information is given more than once"
+why = "The whole invoice can describe only one delivery."
+fix = "Keep one cac:Delivery. If the goods went to several places, issue an invoice for each delivery."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-25"]
+stylesheet = "EN16931-UBL"
+title = "Name of the delivery recipient is given more than once"
+why = "Only one recipient can be named for the delivery."
+fix = "Keep one cac:Delivery/cac:DeliveryParty/cac:PartyName/cbc:Name."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-26"]
+stylesheet = "EN16931-UBL"
+title = "Payment reference is given more than once in one payment block"
+why = "The buyer can use only one reference for a payment."
+fix = "Keep one cbc:PaymentID in that cac:PaymentMeans."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-27"]
+stylesheet = "EN16931-UBL"
+title = "Payment means code is given more than once in one payment block"
+why = "One payment block describes one way to pay."
+fix = "Keep one cbc:PaymentMeansCode in that cac:PaymentMeans."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-28"]
+stylesheet = "EN16931-UBL"
+title = "Direct debit mandate is given more than once in one payment block"
+why = "A direct debit is based on one mandate."
+fix = "Keep one cac:PaymentMandate/cbc:ID in that cac:PaymentMeans."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-29"]
+stylesheet = "EN16931-UBL"
+title = "SEPA creditor identifier is given more than once"
+why = "A direct debit has one creditor, so only one identifier with schemeID SEPA can appear in the invoice."
+fix = "Keep one cac:PartyIdentification/cbc:ID with schemeID SEPA, on the seller or on the payee, not on both."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-30"]
+stylesheet = "EN16931-UBL"
+title = "Reason for an allowance is given more than once"
+why = "Each allowance has room for one reason text."
+fix = "Keep one cbc:AllowanceChargeReason in that cac:AllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-31"]
+stylesheet = "EN16931-UBL"
+title = "Reason for a charge is given more than once"
+why = "Each charge has room for one reason text."
+fix = "Keep one cbc:AllowanceChargeReason in that cac:AllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-32"]
+stylesheet = "EN16931-UBL"
+title = "VAT exemption reason is given more than once"
+why = "Each VAT breakdown has room for one exemption text."
+fix = "Put the text together in one cac:TaxCategory/cbc:TaxExemptionReason of that cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-33"]
+stylesheet = "EN16931-UBL"
+title = "Description of a supporting document is given more than once"
+why = "Each supporting document has room for one description."
+fix = "Keep one cbc:DocumentDescription in that cac:AdditionalDocumentReference."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-34"]
+stylesheet = "EN16931-UBL"
+title = "Line note is given more than once"
+why = "Each line has room for one note."
+fix = "Put the text together in one cbc:Note of that line."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-35"]
+stylesheet = "EN16931-UBL"
+title = "Order line reference is given more than once on a line"
+why = "Each invoice line can refer to only one line of the purchase order."
+fix = "Keep one cac:OrderLineReference/cbc:LineID on the line, or split the line."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-36"]
+stylesheet = "EN16931-UBL"
+title = "More than one period is given on a line"
+why = "Each line can cover only one period."
+fix = "Keep one cac:InvoicePeriod on the line, or split the line into one line for each period."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-37"]
+stylesheet = "EN16931-UBL"
+title = "Price discount is given more than once on a line"
+why = "The difference between gross and net price is one amount."
+fix = "Keep one cbc:Amount in cac:Price/cac:AllowanceCharge, with the total discount for one unit."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-39"]
+stylesheet = "EN16931-UBL"
+title = "More than one project reference is given"
+why = "The invoice can refer to only one project."
+fix = "Keep one cac:ProjectReference/cbc:ID and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-40"]
+stylesheet = "EN16931-UBL"
+title = "Buyer trading name is given more than once"
+why = "Only one trading name can be given for the buyer."
+fix = "Keep one cac:PartyName/cbc:Name in the cac:Party of cac:AccountingCustomerParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-42"]
+stylesheet = "EN16931-UBL"
+title = "Seller has more than two tax registrations"
+why = "The seller can give one VAT ID and one other tax number, so there are at most two entries."
+fix = "Keep at most two cac:PartyTaxScheme blocks in the cac:Party of cac:AccountingSupplierParty."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-43"]
+stylesheet = "EN16931-UBL"
+title = "Supporting document has a scheme or type code that is not allowed"
+why = "Only the reference to the invoiced object (type code 130, in a credit note also 50) may have a type code and a scheme."
+fix = "Remove cbc:DocumentTypeCode and the schemeID of cbc:ID from that cac:AdditionalDocumentReference, or use type code 130 for the invoiced object."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-44"]
+stylesheet = "EN16931-UBL"
+title = "Payment blocks have different payment references"
+why = "The invoice can have several payment blocks, but only one payment reference."
+fix = "Use the same cbc:PaymentID in every cac:PaymentMeans."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-45"]
+stylesheet = "EN16931-UBL"
+title = "Payment due date is given more than once"
+why = "The invoice can have only one due date."
+fix = "Keep one cac:PaymentMeans/cbc:PaymentDueDate and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-46"]
+stylesheet = "EN16931-UBL"
+title = "Text for the payment means is given more than once"
+why = "The invoice can describe the way to pay in only one text."
+fix = "Keep the name attribute on one cac:PaymentMeans/cbc:PaymentMeansCode and remove it from the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-47"]
+stylesheet = "EN16931-UBL"
+title = "Payment blocks have different payment means codes"
+why = "Several payment blocks are allowed, for example for two bank accounts, but they must all describe the same way to pay."
+fix = "Use the same cbc:PaymentMeansCode in every cac:PaymentMeans."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-48"]
+stylesheet = "EN16931-UBL"
+title = "Line does not have exactly one VAT category"
+why = "Each line is taxed in one way, so it needs one VAT category and no more."
+fix = "Keep exactly one cac:Item/cac:ClassifiedTaxCategory on the line; split the line if its parts are taxed differently."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-49"]
+stylesheet = "EN16931-UBL"
+title = "Tax point date code is given more than once"
+why = "The invoice can have only one rule for the date on which VAT becomes due."
+fix = "Keep one cac:InvoicePeriod/cbc:DescriptionCode at document level."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-50"]
+stylesheet = "EN16931-UBL"
+title = "Item description is given more than once on a line"
+why = "Each item has room for one description."
+fix = "Put the text together in one cac:Item/cbc:Description."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-51"]
+stylesheet = "EN16931-UBL"
+title = "Address has more than one extra line"
+why = "An address has the street, one additional street line and one more line."
+fix = "Keep one cac:AddressLine in that address."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-52"]
+stylesheet = "EN16931-UBL"
+title = "More than one object reference is given on a line"
+why = "Each line can name only one invoiced object."
+fix = "Keep one cac:DocumentReference on the line, or split the line."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-53"]
+stylesheet = "EN16931-UBL"
+title = "Tax registration has a scheme but no number, or a number but no scheme"
+why = "A tax registration needs both the number and the tax that it belongs to."
+fix = "Fill both cbc:CompanyID and cac:TaxScheme/cbc:ID of that cac:PartyTaxScheme, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-54"]
+stylesheet = "EN16931-UBL"
+title = "More than one payment card (BG-18) is given"
+why = "The invoice can name only one card."
+fix = "Keep one cac:PaymentMeans/cac:CardAccount and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-55"]
+stylesheet = "EN16931-UBL"
+title = "More than one direct debit mandate (BG-19) is given"
+why = "The invoice can be collected with only one mandate."
+fix = "Keep one cac:PaymentMeans/cac:PaymentMandate and remove the others."
+reviewed = "2026-12-22"
+
+[rule."UBL-SR-56"]
+stylesheet = "EN16931-UBL"
+title = "More than one tender or lot reference (BT-17) is given"
+why = "The invoice can refer to only one call for tenders or lot."
+fix = "Keep one cac:OriginatorDocumentReference/cbc:ID and remove the others."
+reviewed = "2026-12-22"
+
+# --- Code lists ---
+
+[rule."BR-CL-01"]
+stylesheet = "EN16931-UBL"
+title = "Document type code (BT-3) is not valid"
+why = "The code must come from the invoice and credit note codes of the UNTDID 1001 list, and must fit the kind of document."
+fix = "Use for example 380 in cbc:InvoiceTypeCode of an invoice, or 381 in cbc:CreditNoteTypeCode of a credit note."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-03"]
+stylesheet = "EN16931-UBL"
+title = "Currency of an amount is not a valid ISO 4217 code"
+why = "The currencyID of each amount must be a three-letter code from the ISO 4217 list."
+fix = "Correct the currencyID attribute at the reported location, for example to EUR; use capitals and no spaces."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-04"]
+stylesheet = "EN16931-UBL"
+title = "Invoice currency (BT-5) is not a valid ISO 4217 code"
+why = "The currency must be a three-letter code from the ISO 4217 list."
+fix = "Correct cbc:DocumentCurrencyCode, for example to EUR; use capitals and no spaces."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-05"]
+stylesheet = "EN16931-UBL"
+title = "VAT accounting currency (BT-6) is not a valid ISO 4217 code"
+why = "The currency must be a three-letter code from the ISO 4217 list."
+fix = "Correct cbc:TaxCurrencyCode, for example to EUR, or remove it when VAT is reported in the invoice currency."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-06"]
+stylesheet = "EN16931-UBL"
+title = "Tax point date code (BT-8) is not valid"
+why = "Only three codes are allowed: 3 (invoice date), 35 (delivery date) and 432 (payment date)."
+fix = "Set cac:InvoicePeriod/cbc:DescriptionCode to 3, 35 or 432, or remove it."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-07"]
+stylesheet = "EN16931-UBL"
+title = "Scheme of the invoiced object identifier is not valid"
+why = "The scheme must be a code from the UNTDID 1153 list, which says what kind of number is given."
+fix = "Correct the schemeID of cbc:ID in the reference with cbc:DocumentTypeCode 130, or remove the attribute."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-08"]
+stylesheet = "EN16931-UBL"
+title = "Invoice note starts with an unknown subject code (BT-22)"
+why = "A three-letter code between two # signs is read as the subject of the note, and it must come from the UNTDID 4451 list."
+fix = "Correct the code between the # signs in cbc:Note, for example #AAI# for general information, or remove it."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-10"]
+stylesheet = "EN16931-UBL"
+title = "Scheme of a party identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list, or SEPA for a bank creditor ID."
+fix = "Correct the schemeID of cac:PartyIdentification/cbc:ID, or remove the attribute if the number has no scheme."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-11"]
+stylesheet = "EN16931-UBL"
+title = "Scheme of a registration number (BT-30, BT-47, BT-61) is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of cac:PartyLegalEntity/cbc:CompanyID, or remove the attribute if the number has no scheme."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-13"]
+stylesheet = "EN16931-UBL"
+title = "List of an item classification code is not valid"
+why = "The list identifier must be a code from the UNTDID 7143 list."
+fix = "Correct the listID of cac:CommodityClassification/cbc:ItemClassificationCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-15"]
+stylesheet = "EN16931-UBL"
+title = "Country of origin of the item (BT-159) is not a valid country code"
+why = "The code must come from the ISO 3166-1 alpha-2 list."
+fix = "Use the two-letter code in capitals, without spaces, in cac:Item/cac:OriginCountry/cbc:IdentificationCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-16"]
+stylesheet = "EN16931-UBL"
+title = "Payment means code (BT-81) is not valid"
+why = "The code must come from the UNTDID 4461 list."
+fix = "Correct cac:PaymentMeans/cbc:PaymentMeansCode, for example to 30 for a credit transfer or 58 for a SEPA credit transfer."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-17"]
+stylesheet = "EN16931-UBL"
+title = "VAT category code (BT-95, BT-102 or BT-118) is not valid"
+why = "Only the codes AE, B, E, G, K, L, M, O, S and Z are allowed."
+fix = "Correct cac:TaxCategory/cbc:ID at the reported location, for example to S for the standard rate."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-18"]
+stylesheet = "EN16931-UBL"
+title = "VAT category code of a line (BT-151) is not valid"
+why = "Only the codes AE, B, E, G, K, L, M, O, S and Z are allowed."
+fix = "Correct cac:Item/cac:ClassifiedTaxCategory/cbc:ID of the line, for example to S for the standard rate."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-19"]
+stylesheet = "EN16931-UBL"
+title = "Reason code of an allowance (BT-98 or BT-140) is not valid"
+why = "The code must come from the UNTDID 5189 list; charges use a different list."
+fix = "Correct cbc:AllowanceChargeReasonCode, for example to 95 for a discount, or give only cbc:AllowanceChargeReason as text."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-20"]
+stylesheet = "EN16931-UBL"
+title = "Reason code of a charge (BT-105 or BT-145) is not valid"
+why = "The code must come from the UNTDID 7161 list; allowances use a different list."
+fix = "Correct cbc:AllowanceChargeReasonCode, for example to FC for freight, or give only cbc:AllowanceChargeReason as text."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-21"]
+stylesheet = "EN16931-UBL"
+title = "Scheme of the standard item identifier (BT-157) is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of cac:Item/cac:StandardItemIdentification/cbc:ID, for example to 0160 for a GTIN."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-22"]
+stylesheet = "EN16931-UBL"
+title = "VAT exemption reason code (BT-121) is not valid"
+why = "The code must come from the VATEX code list of the European Commission."
+fix = "Correct cbc:TaxExemptionReasonCode, for example to VATEX-EU-AE for reverse charge, or give only cbc:TaxExemptionReason as text."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-23"]
+stylesheet = "EN16931-UBL"
+title = "Unit code of a quantity (BT-129 or BT-149) is not valid"
+why = "The unit must be a code from UN/ECE Recommendation 20 or 21; a word such as piece or hour is not a code."
+fix = "Correct the unitCode attribute at the reported location, for example to C62 for units, HUR for hours or KGM for kilograms."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-24"]
+stylesheet = "EN16931-UBL"
+title = "File type of an attachment is not allowed"
+why = "Only PDF, PNG, JPEG, CSV, Excel (xlsx) and OpenDocument spreadsheet files can be attached."
+fix = "Convert the file to one of these types and set the mimeCode of cbc:EmbeddedDocumentBinaryObject to match, for example application/pdf."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-25"]
+stylesheet = "EN16931-UBL"
+title = "Scheme of an electronic address (BT-34 or BT-49) is not valid"
+why = "The scheme must be a code from the EAS list of electronic address schemes."
+fix = "Correct the schemeID of cbc:EndpointID, for example to 0088 for a GLN."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-26"]
+stylesheet = "EN16931-UBL"
+title = "Scheme of the delivery location identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of cac:Delivery/cac:DeliveryLocation/cbc:ID, for example to 0088 for a GLN."
+reviewed = "2026-12-22"
+
+# --- VAT categories ---
+
+[rule."BR-S-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for standard-rated items (BT-118 S) is missing or not needed"
+why = "The VAT breakdown must have an entry for category S (standard rate) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Add a cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID S for each rate used, or remove the entry that nothing uses."
+reviewed = "2026-12-22"
+
+[rule."BR-S-03"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category S (standard rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-S-04"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category S (standard rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-S-05"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated line must have a VAT rate above 0 (BT-152)"
+why = "Category S is for items that are taxed at a normal or reduced rate, so the rate must be more than zero."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to the rate that applies, or correct the category code if no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-S-06"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated document allowance must have a VAT rate above 0 (BT-96)"
+why = "Category S is for items that are taxed at a normal or reduced rate, so the rate must be more than zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to the rate that applies, or correct the category code if no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-S-07"]
+stylesheet = "EN16931-UBL"
+title = "Standard-rated document charge must have a VAT rate above 0 (BT-103)"
+why = "Category S is for items that are taxed at a normal or reduced rate, so the rate must be more than zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to the rate that applies, or correct the category code if no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-S-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for standard-rated items (BT-117) does not match amount and rate"
+why = "The VAT of a category S entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
+fix = "Recalculate cbc:TaxAmount of that cac:TaxSubtotal from its cbc:TaxableAmount and cac:TaxCategory/cbc:Percent."
+reviewed = "2026-12-22"
+
+[rule."BR-S-10"]
+stylesheet = "EN16931-UBL"
+title = "Exemption reason (BT-120, BT-121) given for standard-rated items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category S (standard rate)."
+fix = "Remove cbc:TaxExemptionReason and cbc:TaxExemptionReasonCode from that cac:TaxCategory, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for zero-rated items (BT-118 Z) is missing or repeated"
+why = "When a line, allowance or charge uses VAT category Z (zero rate), the VAT breakdown must have exactly one entry for it."
+fix = "Keep exactly one cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID Z, and add up all category Z amounts in it."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-02"]
+stylesheet = "EN16931-UBL"
+title = "Zero-rated line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category Z (zero rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-03"]
+stylesheet = "EN16931-UBL"
+title = "Zero-rated document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category Z (zero rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-04"]
+stylesheet = "EN16931-UBL"
+title = "Zero-rated document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category Z (zero rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-05"]
+stylesheet = "EN16931-UBL"
+title = "Zero-rated line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category Z (zero rate), so the rate must be given as zero."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-06"]
+stylesheet = "EN16931-UBL"
+title = "Zero-rated document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category Z (zero rate), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-07"]
+stylesheet = "EN16931-UBL"
+title = "Zero-rated document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category Z (zero rate), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for zero-rated items (BT-116) does not match the lines"
+why = "The taxable amount of category Z must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category Z cac:TaxSubtotal, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for zero-rated items (BT-117) must be 0"
+why = "The seller does not charge VAT for category Z (zero rate)."
+fix = "Set cbc:TaxAmount of that cac:TaxSubtotal to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-10"]
+stylesheet = "EN16931-UBL"
+title = "Exemption reason (BT-120, BT-121) given for zero-rated items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category Z (zero rate)."
+fix = "Remove cbc:TaxExemptionReason and cbc:TaxExemptionReasonCode from that cac:TaxCategory, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-E-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for VAT-exempt items (BT-118 E) is missing or repeated"
+why = "When a line, allowance or charge uses VAT category E (exempt from VAT), the VAT breakdown must have exactly one entry for it."
+fix = "Keep exactly one cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID E, and add up all category E amounts in it."
+reviewed = "2026-12-22"
+
+[rule."BR-E-02"]
+stylesheet = "EN16931-UBL"
+title = "VAT-exempt line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category E (exempt from VAT), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-E-03"]
+stylesheet = "EN16931-UBL"
+title = "VAT-exempt document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category E (exempt from VAT), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-E-04"]
+stylesheet = "EN16931-UBL"
+title = "VAT-exempt document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category E (exempt from VAT), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-E-05"]
+stylesheet = "EN16931-UBL"
+title = "VAT-exempt line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category E (exempt from VAT), so the rate must be given as zero."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-06"]
+stylesheet = "EN16931-UBL"
+title = "VAT-exempt document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category E (exempt from VAT), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-07"]
+stylesheet = "EN16931-UBL"
+title = "VAT-exempt document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category E (exempt from VAT), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for VAT-exempt items (BT-116) does not match the lines"
+why = "The taxable amount of category E must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category E cac:TaxSubtotal, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-E-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for VAT-exempt items (BT-117) must be 0"
+why = "The seller does not charge VAT for category E (exempt from VAT)."
+fix = "Set cbc:TaxAmount of that cac:TaxSubtotal to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-10"]
+stylesheet = "EN16931-UBL"
+title = "No reason given for VAT-exempt items (BT-120 or BT-121)"
+why = "When no VAT is charged because of category E (exempt from VAT), the VAT breakdown must say why."
+fix = "Add cbc:TaxExemptionReasonCode with a code from the VATEX list, or a short cbc:TaxExemptionReason, to the cac:TaxCategory of that cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for reverse charge items (BT-118 AE) is missing or repeated"
+why = "When a line, allowance or charge uses VAT category AE (reverse charge), the VAT breakdown must have exactly one entry for it."
+fix = "Keep exactly one cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID AE, and add up all category AE amounts in it."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-02"]
+stylesheet = "EN16931-UBL"
+title = "Reverse charge line: tax ID of the seller or buyer is missing"
+why = "When a line uses reverse charge, the buyer pays the VAT, so the invoice must identify both the seller (BT-31, BT-32 or BT-63) and the buyer (BT-48 or BT-47)."
+fix = "Fill cac:PartyTaxScheme/cbc:CompanyID for the seller, and the same field or cac:PartyLegalEntity/cbc:CompanyID for the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-03"]
+stylesheet = "EN16931-UBL"
+title = "Reverse charge document allowance: tax ID of the seller or buyer is missing"
+why = "When a document-level allowance uses reverse charge, the buyer pays the VAT, so the invoice must identify both the seller (BT-31, BT-32 or BT-63) and the buyer (BT-48 or BT-47)."
+fix = "Fill cac:PartyTaxScheme/cbc:CompanyID for the seller, and the same field or cac:PartyLegalEntity/cbc:CompanyID for the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-04"]
+stylesheet = "EN16931-UBL"
+title = "Reverse charge document charge: tax ID of the seller or buyer is missing"
+why = "When a document-level charge uses reverse charge, the buyer pays the VAT, so the invoice must identify both the seller (BT-31, BT-32 or BT-63) and the buyer (BT-48 or BT-47)."
+fix = "Fill cac:PartyTaxScheme/cbc:CompanyID for the seller, and the same field or cac:PartyLegalEntity/cbc:CompanyID for the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-05"]
+stylesheet = "EN16931-UBL"
+title = "Reverse charge line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category AE (reverse charge), so the rate must be given as zero."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-06"]
+stylesheet = "EN16931-UBL"
+title = "Reverse charge document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category AE (reverse charge), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-07"]
+stylesheet = "EN16931-UBL"
+title = "Reverse charge document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category AE (reverse charge), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for reverse charge items (BT-116) does not match the lines"
+why = "The taxable amount of category AE must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category AE cac:TaxSubtotal, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for reverse charge items (BT-117) must be 0"
+why = "The seller does not charge VAT for category AE (reverse charge)."
+fix = "Set cbc:TaxAmount of that cac:TaxSubtotal to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-10"]
+stylesheet = "EN16931-UBL"
+title = "No reason given for reverse charge items (BT-120 or BT-121)"
+why = "When no VAT is charged because of category AE (reverse charge), the VAT breakdown must say why."
+fix = "Add cbc:TaxExemptionReasonCode VATEX-EU-AE, or a short cbc:TaxExemptionReason, to the cac:TaxCategory of that cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for intra-community items (BT-118 K) is missing or repeated"
+why = "When a line, allowance or charge uses VAT category K (intra-community supply), the VAT breakdown must have exactly one entry for it."
+fix = "Keep exactly one cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID K, and add up all category K amounts in it."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-02"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community line: VAT ID of the seller or buyer is missing"
+why = "When a line uses category K, the invoice needs the VAT ID of the seller or its tax representative (BT-31 or BT-63) and of the buyer (BT-48)."
+fix = "Fill cac:PartyTaxScheme/cbc:CompanyID, with cac:TaxScheme/cbc:ID VAT, for both the seller and the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-03"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community document allowance: VAT ID of the seller or buyer is missing"
+why = "When a document-level allowance uses category K, the invoice needs the VAT ID of the seller or its tax representative (BT-31 or BT-63) and of the buyer (BT-48)."
+fix = "Fill cac:PartyTaxScheme/cbc:CompanyID, with cac:TaxScheme/cbc:ID VAT, for both the seller and the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-04"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community document charge: VAT ID of the seller or buyer is missing"
+why = "When a document-level charge uses category K, the invoice needs the VAT ID of the seller or its tax representative (BT-31 or BT-63) and of the buyer (BT-48)."
+fix = "Fill cac:PartyTaxScheme/cbc:CompanyID, with cac:TaxScheme/cbc:ID VAT, for both the seller and the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-05"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category K (intra-community supply), so the rate must be given as zero."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-06"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category K (intra-community supply), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-07"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category K (intra-community supply), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for intra-community items (BT-116) does not match the lines"
+why = "The taxable amount of category K must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category K cac:TaxSubtotal, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for intra-community items (BT-117) must be 0"
+why = "The seller does not charge VAT for category K (intra-community supply)."
+fix = "Set cbc:TaxAmount of that cac:TaxSubtotal to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-10"]
+stylesheet = "EN16931-UBL"
+title = "No reason given for intra-community items (BT-120 or BT-121)"
+why = "When no VAT is charged because of category K (intra-community supply), the VAT breakdown must say why."
+fix = "Add cbc:TaxExemptionReasonCode VATEX-EU-IC, or a short cbc:TaxExemptionReason, to the cac:TaxCategory of that cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-11"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community supply has no delivery date (BT-72) or period (BG-14)"
+why = "The date of the supply decides in which period both sides report it."
+fix = "Fill cac:Delivery/cbc:ActualDeliveryDate, or add a document-level cac:InvoicePeriod with its dates."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-12"]
+stylesheet = "EN16931-UBL"
+title = "Intra-community supply has no delivery country (BT-80)"
+why = "The goods must go to another EU country, so the invoice must say to which one."
+fix = "Fill cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-G-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for export items (BT-118 G) is missing or repeated"
+why = "When a line, allowance or charge uses VAT category G (export outside the EU), the VAT breakdown must have exactly one entry for it."
+fix = "Keep exactly one cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID G, and add up all category G amounts in it."
+reviewed = "2026-12-22"
+
+[rule."BR-G-02"]
+stylesheet = "EN16931-UBL"
+title = "Export line: VAT ID of the seller is missing (BT-31 or BT-63)"
+why = "When a line uses category G (export outside the EU), the invoice must give the VAT ID of the seller or of its tax representative."
+fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT, or add a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-G-03"]
+stylesheet = "EN16931-UBL"
+title = "Export document allowance: VAT ID of the seller is missing (BT-31 or BT-63)"
+why = "When a document-level allowance uses category G (export outside the EU), the invoice must give the VAT ID of the seller or of its tax representative."
+fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT, or add a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-G-04"]
+stylesheet = "EN16931-UBL"
+title = "Export document charge: VAT ID of the seller is missing (BT-31 or BT-63)"
+why = "When a document-level charge uses category G (export outside the EU), the invoice must give the VAT ID of the seller or of its tax representative."
+fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT, or add a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-G-05"]
+stylesheet = "EN16931-UBL"
+title = "Export line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category G (export outside the EU), so the rate must be given as zero."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-06"]
+stylesheet = "EN16931-UBL"
+title = "Export document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category G (export outside the EU), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-07"]
+stylesheet = "EN16931-UBL"
+title = "Export document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category G (export outside the EU), so the rate must be given as zero."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for export items (BT-116) does not match the lines"
+why = "The taxable amount of category G must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category G cac:TaxSubtotal, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-G-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for export items (BT-117) must be 0"
+why = "The seller does not charge VAT for category G (export outside the EU)."
+fix = "Set cbc:TaxAmount of that cac:TaxSubtotal to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-10"]
+stylesheet = "EN16931-UBL"
+title = "Reason why no VAT is charged is missing for export items (BT-120, BT-121)"
+why = "When no VAT is charged because of category G (export outside the EU), the VAT breakdown must say why."
+fix = "Add cbc:TaxExemptionReasonCode VATEX-EU-G, or a short cbc:TaxExemptionReason, to the cac:TaxCategory of that cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."BR-O-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for items not subject to VAT (BT-118 O) is missing or repeated"
+why = "When a line, allowance or charge uses VAT category O (not subject to VAT), the VAT breakdown must have exactly one entry for it."
+fix = "Keep exactly one cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID O, and add up all category O amounts in it."
+reviewed = "2026-12-22"
+
+[rule."BR-O-02"]
+stylesheet = "EN16931-UBL"
+title = "VAT ID given (BT-31, BT-63, BT-48), but a line has category O"
+why = "When a line uses category O (not subject to VAT), the invoice must not contain a VAT ID of the seller, its tax representative or the buyer."
+fix = "Remove each cac:PartyTaxScheme that has cac:TaxScheme/cbc:ID VAT from the seller, tax representative and buyer, or correct the VAT category."
+reviewed = "2026-12-22"
+
+[rule."BR-O-03"]
+stylesheet = "EN16931-UBL"
+title = "VAT ID given (BT-31, BT-63, BT-48), but a document allowance has category O"
+why = "When a document-level allowance uses category O (not subject to VAT), the invoice must not contain a VAT ID of the seller, its tax representative or the buyer."
+fix = "Remove each cac:PartyTaxScheme that has cac:TaxScheme/cbc:ID VAT from the seller, tax representative and buyer, or correct the VAT category."
+reviewed = "2026-12-22"
+
+[rule."BR-O-04"]
+stylesheet = "EN16931-UBL"
+title = "VAT ID given (BT-31, BT-63, BT-48), but a document charge has category O"
+why = "When a document-level charge uses category O (not subject to VAT), the invoice must not contain a VAT ID of the seller, its tax representative or the buyer."
+fix = "Remove each cac:PartyTaxScheme that has cac:TaxScheme/cbc:ID VAT from the seller, tax representative and buyer, or correct the VAT category."
+reviewed = "2026-12-22"
+
+[rule."BR-O-05"]
+stylesheet = "EN16931-UBL"
+title = "VAT rate (BT-152) given for a line that is not subject to VAT"
+why = "Category O means that the item is outside VAT, so there is no rate, not even 0."
+fix = "Remove cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line, or correct the category code if the item is subject to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-O-06"]
+stylesheet = "EN16931-UBL"
+title = "VAT rate (BT-96) given for a document allowance that is not subject to VAT"
+why = "Category O means that the item is outside VAT, so there is no rate, not even 0."
+fix = "Remove cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge, or correct the category code if the item is subject to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-O-07"]
+stylesheet = "EN16931-UBL"
+title = "VAT rate (BT-103) given for a document charge that is not subject to VAT"
+why = "Category O means that the item is outside VAT, so there is no rate, not even 0."
+fix = "Remove cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge, or correct the category code if the item is subject to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-O-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for items not subject to VAT (BT-116) does not match the lines"
+why = "The taxable amount of category O must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category O cac:TaxSubtotal, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-O-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for items not subject to VAT (BT-117) must be 0"
+why = "The seller does not charge VAT for category O (not subject to VAT)."
+fix = "Set cbc:TaxAmount of that cac:TaxSubtotal to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-O-10"]
+stylesheet = "EN16931-UBL"
+title = "No reason given for items not subject to VAT (BT-120 or BT-121)"
+why = "When no VAT is charged because of category O (not subject to VAT), the VAT breakdown must say why."
+fix = "Add cbc:TaxExemptionReasonCode VATEX-EU-O, or a short cbc:TaxExemptionReason, to the cac:TaxCategory of that cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."BR-O-11"]
+stylesheet = "EN16931-UBL"
+title = "Category O (BT-118) is mixed with other VAT breakdowns (BG-23)"
+why = "An invoice that is not subject to VAT cannot contain amounts of any other VAT category."
+fix = "Keep only the cac:TaxSubtotal of category O, or bill the other items in a separate invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-O-12"]
+stylesheet = "EN16931-UBL"
+title = "Category O is used, but a line has another VAT category (BT-151)"
+why = "An invoice that is not subject to VAT cannot contain lines of any other VAT category."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:ID of every line to O, or bill the other lines in a separate invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-O-13"]
+stylesheet = "EN16931-UBL"
+title = "Category O is used, but an allowance has another VAT category (BT-95)"
+why = "An invoice that is not subject to VAT cannot contain document-level allowances of any other VAT category."
+fix = "Set cac:TaxCategory/cbc:ID to O in every document-level cac:AllowanceCharge with cbc:ChargeIndicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-O-14"]
+stylesheet = "EN16931-UBL"
+title = "Category O is used, but a charge has another VAT category (BT-102)"
+why = "An invoice that is not subject to VAT cannot contain document-level charges of any other VAT category."
+fix = "Set cac:TaxCategory/cbc:ID to O in every document-level cac:AllowanceCharge with cbc:ChargeIndicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for IGIC items (BT-118 L) is missing or not needed"
+why = "The VAT breakdown must have an entry for category L (IGIC, the tax of the Canary Islands) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Add a cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID L for each rate used, or remove the entry that nothing uses."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-02"]
+stylesheet = "EN16931-UBL"
+title = "IGIC line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category L (IGIC, the tax of the Canary Islands), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-03"]
+stylesheet = "EN16931-UBL"
+title = "IGIC document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category L (IGIC, the tax of the Canary Islands), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-04"]
+stylesheet = "EN16931-UBL"
+title = "IGIC document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category L (IGIC, the tax of the Canary Islands), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-05"]
+stylesheet = "EN16931-UBL"
+title = "IGIC line has no valid rate (BT-152)"
+why = "Category L (IGIC, the tax of the Canary Islands) needs a rate of zero or more."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to the IGIC rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-06"]
+stylesheet = "EN16931-UBL"
+title = "IGIC document allowance has no valid rate (BT-96)"
+why = "Category L (IGIC, the tax of the Canary Islands) needs a rate of zero or more."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to the IGIC rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-07"]
+stylesheet = "EN16931-UBL"
+title = "IGIC document charge has no valid rate (BT-103)"
+why = "Category L (IGIC, the tax of the Canary Islands) needs a rate of zero or more."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to the IGIC rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for IGIC items (BT-116) does not match the lines"
+why = "For each rate of category L, the taxable amount must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category L cac:TaxSubtotal for that rate, and check the category and rate of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for IGIC items (BT-117) does not match amount and rate"
+why = "The VAT of a category L entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
+fix = "Recalculate cbc:TaxAmount of that cac:TaxSubtotal from its cbc:TaxableAmount and cac:TaxCategory/cbc:Percent."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-10"]
+stylesheet = "EN16931-UBL"
+title = "Exemption reason (BT-120, BT-121) given for IGIC items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category L (IGIC, the tax of the Canary Islands)."
+fix = "Remove cbc:TaxExemptionReason and cbc:TaxExemptionReasonCode from that cac:TaxCategory, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-01"]
+stylesheet = "EN16931-UBL"
+title = "VAT breakdown for IPSI items (BT-118 M) is missing or not needed"
+why = "The VAT breakdown must have an entry for category M (IPSI, the tax of Ceuta and Melilla) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Add a cac:TaxTotal/cac:TaxSubtotal with cac:TaxCategory/cbc:ID M for each rate used, or remove the entry that nothing uses."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-02"]
+stylesheet = "EN16931-UBL"
+title = "IPSI line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category M (IPSI, the tax of Ceuta and Melilla), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-03"]
+stylesheet = "EN16931-UBL"
+title = "IPSI document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category M (IPSI, the tax of Ceuta and Melilla), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-04"]
+stylesheet = "EN16931-UBL"
+title = "IPSI document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category M (IPSI, the tax of Ceuta and Melilla), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID or tax number in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-05"]
+stylesheet = "EN16931-UBL"
+title = "IPSI line has no valid rate (BT-152)"
+why = "Category M (IPSI, the tax of Ceuta and Melilla) needs a rate of zero or more."
+fix = "Set cac:Item/cac:ClassifiedTaxCategory/cbc:Percent of that line to the IPSI rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-06"]
+stylesheet = "EN16931-UBL"
+title = "IPSI document allowance has no valid rate (BT-96)"
+why = "Category M (IPSI, the tax of Ceuta and Melilla) needs a rate of zero or more."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to the IPSI rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-07"]
+stylesheet = "EN16931-UBL"
+title = "IPSI document charge has no valid rate (BT-103)"
+why = "Category M (IPSI, the tax of Ceuta and Melilla) needs a rate of zero or more."
+fix = "Set cac:TaxCategory/cbc:Percent of that cac:AllowanceCharge to the IPSI rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-08"]
+stylesheet = "EN16931-UBL"
+title = "Taxable amount for IPSI items (BT-116) does not match the lines"
+why = "For each rate of category M, the taxable amount must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate cbc:TaxableAmount of the category M cac:TaxSubtotal for that rate, and check the category and rate of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-09"]
+stylesheet = "EN16931-UBL"
+title = "VAT amount for IPSI items (BT-117) does not match amount and rate"
+why = "The VAT of a category M entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
+fix = "Recalculate cbc:TaxAmount of that cac:TaxSubtotal from its cbc:TaxableAmount and cac:TaxCategory/cbc:Percent."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-10"]
+stylesheet = "EN16931-UBL"
+title = "Exemption reason (BT-120, BT-121) given for IPSI items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category M (IPSI, the tax of Ceuta and Melilla)."
+fix = "Remove cbc:TaxExemptionReason and cbc:TaxExemptionReasonCode from that cac:TaxCategory, or correct its category code."
+reviewed = "2026-12-22"
+
+# --- Peppol rules ---
+
+[rule."PEPPOL-EN16931-R005"]
+stylesheet = "XRechnung-UBL"
+title = "VAT accounting currency (BT-6) is the same as the invoice currency"
+why = "A separate currency for VAT accounting is given only when it differs from the currency of the invoice."
+fix = "Remove cbc:TaxCurrencyCode and the extra cac:TaxTotal that belongs to it, or correct the currency."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R041"]
+stylesheet = "XRechnung-UBL"
+title = "Allowance or charge has a percentage but no base amount"
+why = "A percentage has no meaning without the amount that it is taken from."
+fix = "Add cbc:BaseAmount to that cac:AllowanceCharge, or remove cbc:MultiplierFactorNumeric."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R042"]
+stylesheet = "XRechnung-UBL"
+title = "Allowance or charge has a base amount but no percentage"
+why = "A base amount is given only to show how a percentage was applied."
+fix = "Add cbc:MultiplierFactorNumeric to that cac:AllowanceCharge, or remove cbc:BaseAmount."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R044"]
+stylesheet = "XRechnung-UBL"
+title = "A charge is given inside the item price"
+why = "The price block can show only a discount from the gross price, not an increase."
+fix = "Set cbc:ChargeIndicator in cac:Price/cac:AllowanceCharge to false, and give any increase as a charge on the line."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R046"]
+stylesheet = "XRechnung-UBL"
+title = "Item net price (BT-146) is not the gross price minus the discount"
+why = "When a gross price is given, the net price must be exactly the gross price minus the price discount."
+fix = "Recalculate cac:Price/cbc:PriceAmount as cbc:BaseAmount minus cbc:Amount of the cac:AllowanceCharge in that cac:Price."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R053"]
+stylesheet = "XRechnung-UBL"
+title = "The invoice does not have exactly one VAT total with a breakdown (BG-23)"
+why = "All VAT categories and rates belong in one breakdown."
+fix = "Put every cac:TaxSubtotal in exactly one cac:TaxTotal. A second cac:TaxTotal is only for the accounting currency and has no cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R054"]
+stylesheet = "XRechnung-UBL"
+title = "VAT total in the accounting currency is missing or not expected"
+why = "A VAT total without a breakdown must be given exactly once when an accounting currency is named, and not at all otherwise."
+fix = "With cbc:TaxCurrencyCode, add one cac:TaxTotal that has only cbc:TaxAmount; without it, keep only the cac:TaxTotal with cac:TaxSubtotal."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R055"]
+stylesheet = "XRechnung-UBL"
+title = "The two VAT totals have different signs"
+why = "The VAT total in the invoice currency and the one in the accounting currency (BT-6) show the same tax, so both must be positive or both negative."
+fix = "Correct the sign of cbc:TaxAmount in one of the two cac:TaxTotal blocks."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R061"]
+stylesheet = "XRechnung-UBL"
+title = "Mandate reference (BT-89) is missing for a direct debit"
+why = "With payment means 49 or 59 the seller collects the money, and the buyer needs the mandate reference to identify the debit."
+fix = "Fill cac:PaymentMeans/cac:PaymentMandate/cbc:ID with the mandate reference, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R101"]
+stylesheet = "XRechnung-UBL"
+title = "Document reference on a line is not an invoiced object"
+why = "On a line, this reference can be used only to name the object that is billed."
+fix = "Set cbc:DocumentTypeCode of that cac:DocumentReference to 130, or move the reference to a document-level cac:AdditionalDocumentReference."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R110"]
+stylesheet = "XRechnung-UBL"
+title = "Line period starts (BT-134) before the invoicing period"
+why = "The period of a line must lie within the period of the whole invoice."
+fix = "Correct cbc:StartDate in the cac:InvoicePeriod of the line, or start the document-level cac:InvoicePeriod earlier."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R111"]
+stylesheet = "XRechnung-UBL"
+title = "Line period ends (BT-135) after the invoicing period"
+why = "The period of a line must lie within the period of the whole invoice."
+fix = "Correct cbc:EndDate in the cac:InvoicePeriod of the line, or end the document-level cac:InvoicePeriod later."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R121"]
+stylesheet = "XRechnung-UBL"
+title = "Price base quantity (BT-149) is zero or negative"
+why = "The price is divided by this quantity, so it must be more than zero."
+fix = "Set cac:Price/cbc:BaseQuantity to the number of units that the price is for, or remove it when the price is for one unit."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R130"]
+stylesheet = "XRechnung-UBL"
+title = "Price and quantity of a line use different units"
+why = "The line amount can be checked only when the price is given for the same unit as the billed quantity."
+fix = "Give unitCode of cac:Price/cbc:BaseQuantity the same value as unitCode of cbc:InvoicedQuantity (cbc:CreditedQuantity in a credit note)."
+reviewed = "2026-12-22"
+
+# --- Shared with Peppol, in the words of XRechnung ---
+
+[rule."PEPPOL-EN16931-R001"]
+stylesheet = "XRechnung-UBL"
+title = "Business process (BT-23) is missing"
+why = "The process ID tells the receiver which process the invoice belongs to, and XRechnung requires it."
+fix = "Fill cbc:ProfileID; the usual value for billing is urn:fdc:peppol.eu:2017:poacc:billing:01:1.0."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R008"]
+stylesheet = "XRechnung-UBL"
+title = "The invoice contains an empty element"
+why = "An element that has neither text nor child elements is not allowed, even when it is optional. Only the order number in cac:OrderReference/cbc:ID may be empty."
+fix = "Remove the empty element at the reported location, or give it a real value."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R010"]
+stylesheet = "XRechnung-UBL"
+title = "Buyer electronic address (BT-49) is missing"
+why = "XRechnung requires the electronic address to which the invoice is sent."
+fix = "Add cac:AccountingCustomerParty/cac:Party/cbc:EndpointID with its schemeID from the EAS code list, for example EM for an e-mail address."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R020"]
+stylesheet = "XRechnung-UBL"
+title = "Seller electronic address (BT-34) is missing"
+why = "XRechnung requires the electronic address of the seller."
+fix = "Add cac:AccountingSupplierParty/cac:Party/cbc:EndpointID with its schemeID from the EAS code list, for example EM for an e-mail address."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R040"]
+stylesheet = "XRechnung-UBL"
+title = "Allowance or charge amount does not match its percentage"
+why = "When a base amount and a percentage are given, the amount must be base x percentage / 100; a difference of up to 0.02 is accepted (0.5 in Hungarian forint)."
+fix = "Recalculate cbc:Amount from cbc:BaseAmount and cbc:MultiplierFactorNumeric; write 10 for 10 %, not 0.1."
+reviewed = "2026-12-22"
+
+[rule."PEPPOL-EN16931-R043"]
+stylesheet = "XRechnung-UBL"
+title = "Allowance or charge indicator is not true or false"
+why = "The indicator decides whether the amount is added or subtracted; only the words true and false are accepted, not 1 and 0."
+fix = "Set cbc:ChargeIndicator to false for an allowance, or to true for a charge."
+reviewed = "2026-12-22"
+
+# --- CEN warnings that XRechnung raises to errors ---
+
+[rule."UBL-CR-646"]
+stylesheet = "EN16931-UBL"
+title = "A line contains lines of its own (sub invoice lines)"
+why = "Only the XRechnung extension allows a line to be split into sub lines. In an ordinary XRechnung invoice this is an error."
+fix = "Write each cac:SubInvoiceLine as a line of its own, or, if the buyer accepts the extension, give its identifier in cbc:CustomizationID."
+reviewed = "2026-12-22"
+
+# --- XRechnung rules ---
+
+[rule."BR-DE-1"]
+stylesheet = "XRechnung-UBL"
+title = "Payment instructions (BG-16) are missing"
+why = "An XRechnung must say how it is to be paid."
+fix = "Add a cac:PaymentMeans block with a cbc:PaymentMeansCode and the account or card details that code needs."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-2"]
+stylesheet = "XRechnung-UBL"
+title = "Seller contact (BG-6) is missing"
+why = "An XRechnung must name a contact of the seller, so that the buyer can ask questions."
+fix = "Add cac:AccountingSupplierParty/cac:Party/cac:Contact with a name, telephone number and e-mail address."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-3"]
+stylesheet = "XRechnung-UBL"
+title = "Seller city (BT-37) is missing"
+why = "An XRechnung must give the city in the seller's address."
+fix = "Fill cbc:CityName in the cac:PostalAddress of cac:AccountingSupplierParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-4"]
+stylesheet = "XRechnung-UBL"
+title = "Seller post code (BT-38) is missing"
+why = "An XRechnung must give the post code in the seller's address."
+fix = "Fill cbc:PostalZone in the cac:PostalAddress of cac:AccountingSupplierParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-5"]
+stylesheet = "XRechnung-UBL"
+title = "Seller contact person (BT-41) is missing"
+why = "The seller's contact must name a person or department that the buyer can contact."
+fix = "Fill cbc:Name in the cac:Contact of cac:AccountingSupplierParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-6"]
+stylesheet = "XRechnung-UBL"
+title = "Telephone number of the seller contact (BT-42) is missing"
+why = "The seller's contact must have a telephone number."
+fix = "Fill cbc:Telephone in the cac:Contact of cac:AccountingSupplierParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-7"]
+stylesheet = "XRechnung-UBL"
+title = "E-mail address of the seller contact (BT-43) is missing"
+why = "The seller's contact must have an e-mail address."
+fix = "Fill cbc:ElectronicMail in the cac:Contact of cac:AccountingSupplierParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-8"]
+stylesheet = "XRechnung-UBL"
+title = "Buyer city (BT-52) is missing"
+why = "An XRechnung must give the city in the buyer's address."
+fix = "Fill cbc:CityName in the cac:PostalAddress of cac:AccountingCustomerParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-9"]
+stylesheet = "XRechnung-UBL"
+title = "Buyer post code (BT-53) is missing"
+why = "An XRechnung must give the post code in the buyer's address."
+fix = "Fill cbc:PostalZone in the cac:PostalAddress of cac:AccountingCustomerParty/cac:Party."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-10"]
+stylesheet = "XRechnung-UBL"
+title = "Delivery address has no city (BT-77)"
+why = "When a delivery address (BG-15) is given, it must include the city."
+fix = "Fill cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:CityName, or remove the address if it is not needed."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-11"]
+stylesheet = "XRechnung-UBL"
+title = "Delivery address has no post code (BT-78)"
+why = "When a delivery address (BG-15) is given, it must include the post code."
+fix = "Fill cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:PostalZone, or remove the address if it is not needed."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-14"]
+stylesheet = "XRechnung-UBL"
+title = "VAT breakdown has no rate (BT-119)"
+why = "Every VAT breakdown in an XRechnung must state its rate, even when no VAT is charged."
+fix = "Fill cac:TaxCategory/cbc:Percent in each cac:TaxTotal/cac:TaxSubtotal; write 0 when no VAT is charged."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-15"]
+stylesheet = "XRechnung-UBL"
+title = "Buyer reference (BT-10) is missing"
+why = "An XRechnung must carry the reference that the buyer gave; for German public buyers this is usually the Leitweg-ID."
+fix = "Fill cbc:BuyerReference with the Leitweg-ID or the other reference that you got from the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-16"]
+stylesheet = "XRechnung-UBL"
+title = "Seller has no VAT ID (BT-31), tax number (BT-32) or tax representative (BG-11)"
+why = "When a VAT category such as S, Z, E or AE is used, the seller must be identified for tax."
+fix = "Add the seller's VAT ID or tax number in cac:PartyTaxScheme/cbc:CompanyID, or a cac:TaxRepresentativeParty."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-18"]
+stylesheet = "XRechnung-UBL"
+title = "Cash discount in the payment terms (BT-20) is not in the fixed form"
+why = "The discount is read by machine, so each line of it has a fixed form, in capitals and without extra spaces."
+fix = "In cac:PaymentTerms/cbc:Note, write each discount on a line of its own, for example #SKONTO#TAGE=14#PROZENT=2.00#, and end the line with a line break."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-22"]
+stylesheet = "XRechnung-UBL"
+title = "Two attachments have the same file name"
+why = "Each attached file needs a name of its own, so that the receiver can save them all."
+fix = "Change the filename attribute of one of the cbc:EmbeddedDocumentBinaryObject elements."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-23-a"]
+stylesheet = "XRechnung-UBL"
+title = "Account for the credit transfer (BG-17) is missing"
+why = "Payment means 30 and 58 (BT-81) are credit transfers, so the invoice must say to which account the money goes."
+fix = "Add cac:PayeeFinancialAccount with the IBAN or account number in cbc:ID to that cac:PaymentMeans, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-23-b"]
+stylesheet = "XRechnung-UBL"
+title = "Credit transfer also has card or debit details"
+why = "A payment block with payment means 30 or 58 (BT-81) cannot also describe a card payment (BG-18) or a direct debit (BG-19)."
+fix = "Remove cac:CardAccount and cac:PaymentMandate from that cac:PaymentMeans, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-24-a"]
+stylesheet = "XRechnung-UBL"
+title = "Card details (BG-18) are missing for a card payment"
+why = "Payment means 48, 54 and 55 (BT-81) are card payments, so the invoice must identify the card."
+fix = "Add cac:CardAccount to that cac:PaymentMeans, with only the last digits of the card number, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-24-b"]
+stylesheet = "XRechnung-UBL"
+title = "Card payment also has transfer or debit details"
+why = "A payment block with payment means 48, 54 or 55 (BT-81) cannot also describe a credit transfer (BG-17) or a direct debit (BG-19)."
+fix = "Remove cac:PayeeFinancialAccount and cac:PaymentMandate from that cac:PaymentMeans, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-25-a"]
+stylesheet = "XRechnung-UBL"
+title = "Direct debit details (BG-19) are missing"
+why = "Payment means 59 (BT-81) is a SEPA direct debit, so the invoice must give the mandate."
+fix = "Add cac:PaymentMandate with the mandate reference in cbc:ID to that cac:PaymentMeans, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-25-b"]
+stylesheet = "XRechnung-UBL"
+title = "Direct debit also has transfer or card details"
+why = "A payment block with payment means 59 (BT-81) cannot also describe a credit transfer (BG-17) or a card payment (BG-18)."
+fix = "Remove cac:PayeeFinancialAccount and cac:CardAccount from that cac:PaymentMeans, or correct cbc:PaymentMeansCode."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-30"]
+stylesheet = "XRechnung-UBL"
+title = "SEPA creditor identifier (BT-90) is missing for a direct debit"
+why = "With a direct debit (BG-19), the buyer must be able to see which creditor collects the money."
+fix = "Add cac:PartyIdentification/cbc:ID with schemeID SEPA and your creditor identifier to the seller, or to cac:PayeeParty if someone else collects."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-31"]
+stylesheet = "XRechnung-UBL"
+title = "Account to be debited (BT-91) is missing"
+why = "With a direct debit (BG-19), the buyer must be able to see which account the money is taken from."
+fix = "Fill cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID with the buyer's IBAN."
+reviewed = "2026-12-22"
+
+[rule."BR-TMP-2"]
+stylesheet = "XRechnung-UBL"
+title = "Link to an external document (BT-124) is not a full web address"
+why = "The link must be complete, with its scheme at the start."
+fix = "Write the full address in cac:Attachment/cac:ExternalReference/cbc:URI, for example starting with https:."
+reviewed = "2026-12-22"
+
+# --- XRechnung for clean vehicles (CVD) ---
+
+[rule."BR-DE-CVD-01"]
+stylesheet = "XRechnung-UBL"
+title = "Clean vehicle invoice (CVD) has no contract reference (BT-12)"
+why = "An invoice with the CVD specification identifier must name the contract."
+fix = "Fill cac:ContractDocumentReference/cbc:ID with the number of the contract."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-CVD-02"]
+stylesheet = "XRechnung-UBL"
+title = "Clean vehicle invoice (CVD) has no tender or lot reference (BT-17)"
+why = "An invoice with the CVD specification identifier must name the call for tenders or lot."
+fix = "Fill cac:OriginatorDocumentReference/cbc:ID with the number of the tender or lot."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-CVD-03"]
+stylesheet = "XRechnung-UBL"
+title = "Clean vehicle invoice (CVD) has no line for a vehicle"
+why = "At least one line (BG-25) must have a classification from the list CVD (BT-158) and an item attribute named cva (BT-160)."
+fix = "On the vehicle's line, add cbc:ItemClassificationCode with listID CVD, and a cac:AdditionalItemProperty with cbc:Name cva."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-CVD-04"]
+stylesheet = "XRechnung-UBL"
+title = "Vehicle category (BT-158) is not valid"
+why = "With the list CVD, the classification code must be one of the categories M1, M2, M3, N1, N2 and N3."
+fix = "Correct cac:CommodityClassification/cbc:ItemClassificationCode, or its listID if the item is not a vehicle."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-CVD-05"]
+stylesheet = "XRechnung-UBL"
+title = "Value of the vehicle attribute cva (BT-161) is not valid"
+why = "The item attribute named cva (BT-160) says how clean the vehicle is, and its value must be clean, zero-emission or other."
+fix = "Set cbc:Value of that cac:AdditionalItemProperty to one of the three values."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-CVD-06-a"]
+stylesheet = "XRechnung-UBL"
+title = "Vehicle line does not have exactly one attribute named cva (BT-160)"
+why = "A line with a classification from the list CVD (BT-158) must also say how clean the vehicle is, exactly once."
+fix = "Keep exactly one cac:AdditionalItemProperty with cbc:Name cva on that line, with the value in cbc:Value."
+reviewed = "2026-12-22"
+
+[rule."BR-DE-CVD-06-b"]
+stylesheet = "XRechnung-UBL"
+title = "Vehicle line does not have exactly one CVD classification (BT-158)"
+why = "A line with an item attribute named cva (BT-160) must also give the vehicle category, exactly once."
+fix = "Keep exactly one cac:CommodityClassification/cbc:ItemClassificationCode with listID CVD on that line."
+reviewed = "2026-12-22"
+
+[rule."BR-TMP-CVD-01"]
+stylesheet = "XRechnung-UBL"
+title = "List of an item classification code (BT-158) is not valid"
+why = "In a clean vehicle invoice, the list identifier must be CVD or a code from the UNTDID 7143 list."
+fix = "Correct the listID of cac:CommodityClassification/cbc:ItemClassificationCode."
+reviewed = "2026-12-22"
+
+# --- XRechnung extension ---
+
+[rule."BR-DEX-01"]
+stylesheet = "XRechnung-UBL"
+title = "File type of an attachment (BT-125) is not allowed"
+why = "With the XRechnung extension, only PDF, PNG, JPEG, CSV, Excel (xlsx), OpenDocument spreadsheet and XML files can be attached."
+fix = "Convert the file to one of these types and set the mimeCode of cbc:EmbeddedDocumentBinaryObject to match, for example application/xml."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-03"]
+stylesheet = "XRechnung-UBL"
+title = "Sub line does not have exactly one VAT category"
+why = "Each sub line is taxed in one way, so it needs one VAT category and no more."
+fix = "Keep exactly one cac:Item/cac:ClassifiedTaxCategory in each cac:SubInvoiceLine."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-04"]
+stylesheet = "XRechnung-UBL"
+title = "Scheme of a party identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list, or XR01, XR02 or XR03. SEPA is allowed only for the seller and the payee."
+fix = "Correct the schemeID of cac:PartyIdentification/cbc:ID, or remove the attribute if the number has no scheme."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-05"]
+stylesheet = "XRechnung-UBL"
+title = "Scheme of a registration number is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list, or XR01, XR02 or XR03."
+fix = "Correct the schemeID of cac:PartyLegalEntity/cbc:CompanyID, or remove the attribute if the number has no scheme."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-06"]
+stylesheet = "XRechnung-UBL"
+title = "Scheme of the standard item identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list, or XR01, XR02 or XR03."
+fix = "Correct the schemeID of cac:Item/cac:StandardItemIdentification/cbc:ID, for example to 0160 for a GTIN."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-07"]
+stylesheet = "XRechnung-UBL"
+title = "Scheme of an electronic address is not valid"
+why = "The scheme must be a code from the EAS list of electronic address schemes, or XR01, XR02 or XR03."
+fix = "Correct the schemeID of cbc:EndpointID, for example to EM for an e-mail address."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-08"]
+stylesheet = "XRechnung-UBL"
+title = "Scheme of the delivery location identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list, or XR01, XR02 or XR03."
+fix = "Correct the schemeID of cac:Delivery/cac:DeliveryLocation/cbc:ID, for example to 0088 for a GLN."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-09"]
+stylesheet = "XRechnung-UBL"
+title = "Amount due (BT-115) does not match the other totals"
+why = "It must be the total with VAT (BT-112), minus the paid amount (BT-113), plus the rounding amount (BT-114), plus the payments for third parties."
+fix = "Recalculate cbc:PayableAmount in cac:LegalMonetaryTotal, and add the cbc:PaidAmount of each cac:PrepaidPayment to it."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-10"]
+stylesheet = "XRechnung-UBL"
+title = "Payment for a third party has no type (BT-DEX-001)"
+why = "A payment that the seller collects for a third party must say what kind of payment it is."
+fix = "Fill cbc:ID of that cac:PrepaidPayment with the type, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-11"]
+stylesheet = "XRechnung-UBL"
+title = "Payment for a third party has no amount (BT-DEX-002)"
+why = "A payment that the seller collects for a third party must state its amount."
+fix = "Fill cbc:PaidAmount of that cac:PrepaidPayment, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-12"]
+stylesheet = "XRechnung-UBL"
+title = "Payment for a third party has no description (BT-DEX-003)"
+why = "The buyer must be able to see what the payment for the third party is for."
+fix = "Fill cbc:InstructionID of that cac:PrepaidPayment with a short description, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-13"]
+stylesheet = "XRechnung-UBL"
+title = "Amount for a third party (BT-DEX-002) has more than two decimals"
+why = "This amount can have at most two digits after the decimal point."
+fix = "Round cbc:PaidAmount of that cac:PrepaidPayment to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEX-14"]
+stylesheet = "XRechnung-UBL"
+title = "Amount for a third party (BT-DEX-002) is not in the invoice currency (BT-5)"
+why = "It is added to the amount due, so it must have the same currency as the invoice."
+fix = "In that cac:PrepaidPayment, set the currencyID of cbc:PaidAmount to the value of cbc:DocumentCurrencyCode."
+reviewed = "2026-12-22"
