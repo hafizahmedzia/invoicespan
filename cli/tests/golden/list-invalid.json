@@ -17,6 +17,37 @@
       "reason": "rules cache is damaged; run: ispan rules fetch peppol@3.0.22"
     },
     {
+      "id": "xrechnung",
+      "version": "3.0.2",
+      "status": "READY",
+      "selected": true,
+      "mandatory_from": null,
+      "rules": {
+        "release": "3.0.2",
+        "sources": [
+          {
+            "what": "the XRechnung 3.0.2 validator configuration 2026-08-31",
+            "file": "xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
+            "algorithm": "SHA-256",
+            "digest": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8"
+          }
+        ],
+        "stylesheets": [
+          {
+            "name": "EN16931-UBL",
+            "version": "1.3.16",
+            "sha256": "759f2d2e830c7fd1d5a6e8b4f61e5dbafc7a7805862c4ae1c749eeac6adde698"
+          },
+          {
+            "name": "XRechnung-UBL",
+            "version": "2.6.0",
+            "sha256": "e32d831668facbbd5136cc0119bf1dd6f92ac20738aa3b3f021586f5a305c738"
+          }
+        ]
+      },
+      "reason": null
+    },
+    {
       "id": "peppol",
       "version": "3.1.0",
       "status": "UNSUPPORTED",
@@ -24,15 +55,6 @@
       "mandatory_from": null,
       "rules": null,
       "reason": "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
-    },
-    {
-      "id": "xrechnung",
-      "version": "*",
-      "status": "UNSUPPORTED",
-      "selected": false,
-      "mandatory_from": null,
-      "rules": null,
-      "reason": "not in this version"
     },
     {
       "id": "en16931",

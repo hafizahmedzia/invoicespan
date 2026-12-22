@@ -32,6 +32,6 @@
   "documents": [],
   "run_error": {
     "code": "BAD_ARGUMENT",
-    "message": "select a supported --profile: peppol, peppol@3.0.22"
+    "message": "select a supported --profile: peppol, peppol@3.0.22, xrechnung, xrechnung@3.0.2"
   }
 }

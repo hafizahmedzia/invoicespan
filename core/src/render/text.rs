@@ -133,9 +133,14 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
         .and_then(|r| r.sources.first())
         .and_then(|s| s.digest.get(..12))
         .unwrap_or("unknown");
+    let configuration = p
+        .rules
+        .as_ref()
+        .and_then(RulesInfo::configuration)
+        .map_or_else(String::new, |date| format!(" · configuration {date}"));
     let _ = writeln!(
         out,
-        "Profile {} {} · rules archive sha256 {digest} · {} {} · {}",
+        "Profile {} {}{configuration} · rules archive sha256 {digest} · {} {} · {}",
         p.id.as_deref().unwrap_or_default(),
         p.version.as_deref().unwrap_or_default(),
         report.engine.name,

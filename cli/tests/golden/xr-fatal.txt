@@ -1,0 +1,10 @@
+#1 <stdin>  FAIL  (1 fatal, 0 warnings, 1 info)
+  FATAL  BR-CO-16  BT-115,BT-112,BT-113,BT-114  /Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}LegalMonetaryTotal[1]
+         Amount due (BT-115) does not match the totals
+         Why: The amount due must equal the total with VAT, minus any amount already paid, plus any rounding amount.
+         Fix: Recalculate cbc:PayableAmount from cbc:TaxInclusiveAmount, cbc:PrepaidAmount and cbc:PayableRoundingAmount.
+  INFO  BR-DE-TMP-32  /Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]
+         [BR-***-TMP-32] Eine Rechnung sollte zur Angabe des Liefer-/Leistungsdatums entweder BT-72 "Actual delivery date", BG-14 "Invoicing period" oder in jeder Rechnungsposition BG-26 "Invoice line period" enthalten. (no explanation yet)
+1 entries: 0 pass, 1 fail, 0 incomplete, 0 unsupported, 0 input errors. 1 of 2 findings explained.
+Profile xrechnung 3.0.2 · configuration 2026-08-31 · rules archive sha256 2530cd107c41 · einvoice-validator 0.4.0 · values and file names masked
+Exit code 1

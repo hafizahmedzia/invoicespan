@@ -4,7 +4,7 @@ use clap::{Parser, Subcommand, error::ErrorKind};
 #[command(
     name = "ispan",
     version,
-    about = "Check Peppol UBL invoices offline with verified rules."
+    about = "Check Peppol and XRechnung UBL invoices offline with verified rules."
 )]
 struct Cli {
     #[command(subcommand)]

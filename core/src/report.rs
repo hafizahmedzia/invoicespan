@@ -241,6 +241,14 @@ pub struct RunReport {
     pub documents: Vec<DocumentReport>,
     pub run_error: Option<Problem>,
 }
+impl RulesInfo {
+    /// The date KoSIT gives a validator configuration: `3.0.2` alone names several.
+    pub(crate) fn configuration(&self) -> Option<&str> {
+        let name = self.sources.first()?.file.strip_suffix(".zip")?;
+        name.get(name.len().checked_sub(10)?..)
+            .filter(|_| name.contains("-validator-configuration-"))
+    }
+}
 impl RunReport {
     pub(crate) fn stopped(profile: ProfileInfo, error: RunError) -> Self {
         let mut r = Self::complete(profile, engine::info(), vec![]);

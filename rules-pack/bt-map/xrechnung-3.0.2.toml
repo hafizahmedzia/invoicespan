@@ -1,0 +1,19 @@
+# InvoiceSpan rule -> business term map for XRechnung 3.0.2 (UBL Invoice and Credit Note).
+# Written by Claude. Apache-2.0. First entry = the field the rule checks.
+
+schema = 1
+profile = "xrechnung"
+version = "3.0.2"
+
+[rule]
+"BR-06" = ["BT-27"]
+"BR-S-08" = ["BT-116", "BT-119", "BT-131"]
+"BR-CO-04" = ["BT-151"]
+"BR-CO-15" = ["BT-112", "BT-109", "BT-110"]
+"BR-CO-10" = ["BT-106", "BT-131"]
+"BR-CO-17" = ["BT-117", "BT-116", "BT-119"]
+"BR-CO-14" = ["BT-110", "BT-117"]
+"BR-CO-16" = ["BT-115", "BT-112", "BT-113", "BT-114"]
+"BR-CO-13" = ["BT-109", "BT-131", "BT-107", "BT-108"]
+"BR-S-02" = ["BT-31", "BT-32", "BT-63"]
+"BR-CL-14" = ["BT-40", "BT-55", "BT-69", "BT-80"]

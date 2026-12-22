@@ -11,6 +11,7 @@ BIN = Path("target/debug/ispan").resolve()
 READY = Path(os.environ["ISPAN_RULES_DIR"]).resolve()
 GOLD = Path("cli/tests/golden")
 GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
+XRECHNUNG = Path("core/tests/fixtures/xrechnung.xml").read_bytes()
 CREDIT = Path("core/tests/fixtures/credit-note.xml").read_bytes()
 PROFILE = ["--profile", "peppol@3.0.22"]
 JSON = ["--format", "json"]
@@ -36,7 +37,7 @@ def snapshot(name, report):
     assert report == json.loads(path.read_text()), name
 
 
-def check(args, code, cache=READY, data=b"", gold=None, run_error=None):
+def check(args, code, cache=READY, data=b"", gold=None, run_error=None, release="3.0.22"):
     p = run(["check", *args, *JSON], code, cache, data)
     assert not p.stderr
     report = json.loads(p.stdout)
@@ -58,12 +59,12 @@ def check(args, code, cache=READY, data=b"", gold=None, run_error=None):
         assert report["profile"]["rules"] is None
     else:
         assert report["run_error"] is None and docs
-        assert report["profile"]["rules"]["release"] == "3.0.22"
+        assert report["profile"]["rules"]["release"] == release
     snapshot(gold, report)
     return docs
 
 
-def listing(cache, state, name=None):
+def listing(cache, states, name=None):
     p = run(["rules", "list", *JSON], 5 if cache is None else 0, cache)
     assert not p.stderr
     result = json.loads(p.stdout)
@@ -73,7 +74,7 @@ def listing(cache, state, name=None):
     else:
         assert Path(result["cache_dir"]).resolve() == cache.resolve()
         result["cache_dir"] = "<cache>"
-        assert [p["status"] for p in result["profiles"]] == [state] + ["UNSUPPORTED"]*3
+        assert [p["status"] for p in result["profiles"]] == [*states, *["UNSUPPORTED"] * 2]
     snapshot(name, result)
 
 
@@ -129,12 +130,46 @@ def credit_notes():
         totals["credit-note"] += 1
 
 
+def xrechnung():
+    """Documents of the profile, of its extensions and of other profiles (V1-C)."""
+    start = b"urn:cen.eu:en16931:2017"
+    own = start + b"#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+    extension = own + b"#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0"
+    assert XRECHNUNG.count(own) == 1
+    wrong_total = XRECHNUNG.replace(b"11.90</cbc:PayableAmount>", b"12.90</cbc:PayableAmount>")
+    for name, xml, code, error, rules in [
+        ("xr-info", XRECHNUNG, 0, None, {"BR-DE-TMP-32": "INFO"}),
+        ("xr-fatal", wrong_total, 1, None, {"BR-DE-TMP-32": "INFO", "BR-CO-16": "FATAL"}),
+        # For the extension KoSIT lowers the CEN rule and checks the total with its own.
+        ("xr-extension", wrong_total.replace(own, extension), 1, None,
+         {"BR-DE-TMP-32": "INFO", "BR-CO-16": "INFO", "BR-DEX-09": "FATAL"}),
+        ("xr-plain", XRECHNUNG.replace(own, start), 1, "PROFILE_MISMATCH", {}),
+        (None, XRECHNUNG.replace(own, start + b"#compliant#XX00TEST"), 1, "PROFILE_MISMATCH", {}),
+        (None, XRECHNUNG.replace(own, b""), 1, "PROFILE_MISMATCH", {}),
+        (None, GOOD, 1, "PROFILE_MISMATCH", {}),
+        (None, CREDIT, 1, "PROFILE_MISMATCH", {}),
+    ]:
+        doc = check(["-", "--profile", "xrechnung@3.0.2"], code, data=xml, gold=name, release="3.0.2")[0]
+        assert (doc["error"] or {}).get("code") == error
+        assert {f["rule_id"]: f["severity"] for f in doc["findings"]} == rules
+        assert (doc["scenario"] is None) == (error is not None) == (not doc["checks"])
+        text = run(["check", "-", "--profile", "xrechnung@3.0.2", "--no-color"], code, data=xml).stdout.decode()
+        assert "configuration 2026-08-31" in text and (error is None or "(BT-24)" in text)
+        if name:
+            assert text == (GOLD / (name + ".txt")).read_text(), name
+        totals["xrechnung"] += 1
+    # The Peppol rules reject an XRechnung identifier themselves.
+    doc = check(["-", *PROFILE], 1, data=XRECHNUNG)[0]
+    assert "PEPPOL-EN16931-R004" in {f["rule_id"] for f in doc["findings"]}
+    totals["xrechnung"] += 1
+
+
 def suite(root):
     missing = root / "none"
     hidden = root / (SENTINEL + ".xml")
     broken = root / "broken"
     shutil.copytree(READY/"rules",broken/"rules")
-    next(broken.glob("rules/*/xslt/*.xslt")).write_bytes(b"invalid")
+    next(broken.glob("rules/peppol-*/xslt/*.xslt")).write_bytes(b"invalid")
     for args in [["--show-values=yes"],["--unknown"],["--format","bad"],["--profile"]]:
         p = run(["check",hidden,*JSON,*args],2,missing)
         assert not p.stdout and p.stderr
@@ -143,7 +178,7 @@ def suite(root):
         ([hidden],2,"BAD_ARGUMENT","r2-missing",missing),
         ([hidden,"--profile","xyz"],2,"BAD_ARGUMENT","r2-unknown",missing),
         ([hidden,"--profile","peppol@9.9"],2,"BAD_ARGUMENT","r2-version",missing),
-        ([hidden,"--profile","xrechnung"],4,"NOT_SUPPORTED","r3",missing),
+        ([hidden,"--profile","en16931"],4,"NOT_SUPPORTED","r3",missing),
         ([hidden,"--profile","peppol@3.1.0"],4,"NOT_SUPPORTED","r3-version",missing),
         (["-","-","--profile","en16931"],4,"NOT_SUPPORTED",None,missing),
         (["-","-",*PROFILE],2,"BAD_ARGUMENT","r5",missing),
@@ -162,13 +197,13 @@ def suite(root):
         assert "ispan rules fetch peppol@3.0.22" in obj["run_error"]["message"]
     totals["cache-errors"] += 5
     assert not missing.exists()
-    listing(missing,"MISSING","list-missing")
-    listing(READY,"READY","list-ready")
-    listing(broken,"INVALID","list-invalid")
+    listing(missing,["MISSING"] * 2,"list-missing")
+    listing(READY,["READY"] * 2,"list-ready")
+    listing(broken,["INVALID", "READY"],"list-invalid")
     listing(None,None,"list-no-cache")
     totals["list"]+=4
-    assert run(["rules","list"],0).stdout.count(b"unsupported")==3
-    for profile,code in [("xyz",2),("xrechnung@3.0.2",4)]:
+    assert run(["rules","list"],0).stdout.count(b"unsupported")==2
+    for profile,code in [("xyz",2),("en16931",4)]:
         run(["rules","fetch",profile],code,missing)
         totals["fetch-profile"]+=1
     cii = b'<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>'
@@ -193,6 +228,7 @@ def suite(root):
 
     explanations()
     credit_notes()
+    xrechnung()
 
     def depth(n):
         return (b'<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">'

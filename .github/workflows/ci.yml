@@ -108,13 +108,14 @@ jobs:
           base="$(mktemp -d "$RUNNER_TEMP/conformance.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
           python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
           pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
           curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
           tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
           test -d "$base/rules/unit-UBL-PEPPOL"
           echo "ISPAN_CONFORMANCE_DIR=$base/rules" >> "$GITHUB_ENV"
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
-      - name: Check every Invoice expectation and both negative controls
+      - name: Check every Invoice and Credit Note expectation and both negative controls
         run: cargo test --locked -p invoicespan-core -- --include-ignored --nocapture
       - name: Check failure causes and bounded retries without network
         run: |
@@ -126,6 +127,28 @@ jobs:
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
             /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /usr/bin/python3 -B scripts/p0_contracts.py
+
+  xrechnung:
+    # The official validator is the reference. Java runs here only; users never need it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_versions.py
+      - run: cargo build --locked -p invoicespan
+      - name: Compare every verdict, scenario and rule with the KoSIT validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(mktemp -d "$RUNNER_TEMP/xrechnung.XXXXXXXX")"
+          export ISPAN_RULES_DIR="$base/cache"
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
+          python3 -B scripts/v1_sources.py "$base" xrechnung-config xrechnung-testsuite \
+            xrechnung-schematron kosit-validator xml-mutate
+          java -version
+          python3 -B scripts/v1_xrechnung.py "$base"
 
   privacy:
     runs-on: ubuntu-24.04

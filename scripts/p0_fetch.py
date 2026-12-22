@@ -44,20 +44,30 @@ with tempfile.TemporaryDirectory() as td:
     fetch(cache, sources)
     assert state(cache) == "READY"
     assert b"already ready" in fetch(cache).stdout
-    fetch(root/"no-net",None,(5,))
-    part = root/"part"
-    part.mkdir()
-    shutil.copy(archive,part)
-    fetch(root/"no-jar",part,(5,))
+    def folder(name, archive_bytes=None, jar_bytes=None):
+        path = root / name
+        path.mkdir()
+        for source, data in ((archive, archive_bytes), (jar, jar_bytes)):
+            if data is not None:
+                (path/source.name).write_bytes(data)
+        return path
+
+    good, skeleton = archive.read_bytes(), jar.read_bytes()
+    part = folder("part", good)
     previous = root/"previous"
     (previous/"downloads").mkdir(parents=True)
     shutil.copy(jar,previous/"downloads")
-    fetch(previous,part)
+    # Every case has its own cache, so they can run side by side.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for job in [
+            pool.submit(fetch, root/"no-net", None, (5,)),
+            pool.submit(fetch, root/"no-jar", part, (5,)),
+            pool.submit(fetch, previous, part),
+            pool.submit(fetch, root/"bad-jar", folder("part-bad-jar", good, b"bad"), (5,)),
+            pool.submit(fetch, root/"bad-archive", folder("part-bad-archive", b"bad", skeleton), (5,)),
+        ]:
+            job.result()
     assert state(previous) == "READY"
-    (part/jar.name).write_bytes(b"bad")
-    fetch(root/"bad-jar",part,(5,))
-    (part/archive.name).write_bytes(b"bad")
-    fetch(root/"bad-archive",part,(5,))
     for failure in ("bad-jar","bad-archive","no-net","no-jar"):
         assert state(root/failure)=="MISSING"
     next(cache.glob("rules/*/xslt/*.xslt")).write_bytes(b"broken")

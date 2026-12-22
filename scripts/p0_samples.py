@@ -8,7 +8,8 @@ import tomllib
 ROOT = Path("examples/invoices")
 PASS = {"pass-cross-border", "pass-de-to-de"}
 PACK = Path("rules-pack")
-profile, = tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
+profile = next(p for p in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
+               if (p["id"], p["version"]) == ("peppol", "3.0.22"))
 entries, terms = [tomllib.loads((PACK / profile[k]).read_text())["rule"] for k in ("explanations", "bt_map")]
 files = sorted(ROOT.glob("*.xml"))
 assert len(entries) == 22 and {p.stem for p in files} == PASS | {"fail-" + rid for rid in entries}

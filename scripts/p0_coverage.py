@@ -103,7 +103,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("release", type=Path)
     args = parser.parse_args()
-    profile, = tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
+    profile = next(p for p in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
+                   if (p["id"], p["version"]) == ("peppol", "3.0.22"))
     sources = evidence(args.release, Path(os.environ["ISPAN_RULES_DIR"]))
     negative_tests(*sources)
     count, terms = verify(annotation(profile, "explanations"), annotation(profile, "bt_map"), *sources)

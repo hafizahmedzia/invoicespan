@@ -14,15 +14,32 @@ mandatory_from = "2026-12-14"
 explanations = "explanations/peppol-3.0.22.toml"
 bt_map = "bt-map/peppol-3.0.22.toml"
 
+[[profile]]
+id = "xrechnung"
+version = "3.0.2"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+engine_rule_set = "xrechnung-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+stylesheets = ["EN16931-UBL", "XRechnung-UBL"]
+# KoSIT gives some rules the level "information"; core/src/engine/policy.rs keeps
+# everything unknown fatal.
+fail_closed = false
+# The rule set also knows plain EN 16931 documents. They are not XRechnung.
+scenarios = [
+    "EN16931 XRechnung (UBL Invoice)",
+    "EN16931 XRechnung Extension (UBL Invoice)",
+    "EN16931 XRechnung CVD (UBL Invoice)",
+    "EN16931 XRechnung (UBL CreditNote)",
+    "EN16931 XRechnung CVD (UBL CreditNote)",
+]
+explanations = "explanations/xrechnung-3.0.2.toml"
+bt_map = "bt-map/xrechnung-3.0.2.toml"
+
 [[unsupported]]
 id = "peppol"
 version = "3.1.0"
 reason = "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
-
-[[unsupported]]
-id = "xrechnung"
-version = "*"
-reason = "not in this version"
 
 [[unsupported]]
 id = "en16931"
