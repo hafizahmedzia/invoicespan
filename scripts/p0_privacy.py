@@ -250,6 +250,45 @@ def values(box):
         assert (b"*** ***" in raw) != show
 
 
+def v1_paths(box):
+    """Credit note, XRechnung and its extension, and both sides of --compare."""
+    credit, german = ((ROOT / f"core/tests/fixtures/{name}.xml").read_bytes() for name in ("credit-note", "xrechnung"))
+    standard = b"kosit:xrechnung_3.0"
+    extension = german.replace(standard, standard + b"#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0")
+    contact = [b"+49 000 0000000", b"billing@example.invalid", b"Example City", b"Example Billing"]
+    peppol, xrechnung = ["--profile", "peppol@3.0.22"], ["--profile", "xrechnung@3.0.2"]
+    for xml, args, sides in [
+        (credit, peppol, 1), (german, xrechnung, 1), (extension, xrechnung, 1),
+        (GOOD, peppol + ["--compare", "3.1.0"], 2), (credit, peppol + ["--compare", "3.1.0"], 2),
+    ]:
+        # The seller is called what the message of the wrong total says.
+        seller = b"Example GmbH" if xml in (german, extension) else b"XX00TEST Party 1"
+        due = b"1.90</cbc:PayableAmount>" if xml in (german, extension) else b"2.00</cbc:PayableAmount>"
+        assert xml.count(seller) == xml.count(due) == 1
+        private = xml.replace(seller, b"Amount  due\nfor payment").replace(due, b"7.77</cbc:PayableAmount>")
+        (box.work / PRIVATE).write_bytes(private)
+        for show, fmt in product((False, True), ("json", "text")):
+            flags = ["--no-color", "--format", fmt] + (SHOW if show else [])
+            raw, err = box.invoke(["check", PRIVATE, *args, *flags], 1, "terminal", "terminal")
+            assert not err and (PRIVATE.encode() in raw) == show
+            assert show or not any(secret in raw for secret in [b"XX00TEST", *contact])
+            if fmt == "text":
+                assert (b"values shown" in raw) == show
+                continue
+            report = json.loads(raw)
+            doc, = report["documents"]
+            found = [f["message"] for side in (doc, doc["compare"])[:sides] for f in side["findings"]
+                     if "Amount due for payment" in f["message"] or "***" in f["message"]]
+            assert len(found) >= sides and report["masked"] is not show, args
+            assert all(("Amount due for payment" in m) == show and ("***" in m) != show for m in found)
+    # A document of another profile: the reason names the field, not what is in it.
+    (box.work / PRIVATE).write_bytes(german.replace(standard, b"XX00TEST_PRIVATE_ID"))
+    for fmt in ("json", "text"):
+        raw, err = box.invoke(["check", PRIVATE, *xrechnung, "--format", fmt], 1)
+        assert not err and b"PROFILE_MISMATCH" in raw and b"XX00TEST" not in raw
+    (box.work / PRIVATE).unlink()
+
+
 def sensitive_paths(box):
     path = box.work / PRIVATE
     path.unlink()
@@ -326,5 +365,6 @@ if __name__ == "__main__":
         sensitive_paths(sandbox)
         panic(sandbox, Path(sys.argv[1]).resolve())
         colors(sandbox)
-        assert sandbox.scans == 78
+        v1_paths(sandbox)
+        assert sandbox.scans == 100
         print("Privacy checks and disk comparisons passed:", sandbox.scans)

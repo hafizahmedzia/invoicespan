@@ -7,6 +7,8 @@ python3 scripts/p0_coverage.py BASE, with ISPAN_RULES_DIR holding every pack and
 For every profile: the fatal rules of the sources and of the installed pack are the same
 set, every one of them has an explanation, each business term is one that the official
 binding or the rule itself names, each element path exists, and no official text is copied.
+
+For a reviewer, ... BASE --show PROFILE@VERSION REGEX prints the official rules with our text.
 """
 from collections import defaultdict
 from pathlib import Path
@@ -21,6 +23,9 @@ NAME = r"c[ab]c:[A-Za-z]+"
 PATHS = re.compile(rf"{NAME}(?:/{NAME})*")
 XSL = "{http://www.w3.org/1999/XSL/Transform}"
 PACK = Path("rules-pack")
+# All that a rule message may take from an invoice. Only @mimeCode is a value of it, and not
+# a private one; anything else needs a look at what core/src/mask.rs hides.
+INSERTED = {"name()", "$XR-SKONTO-REGEX", "@mimeCode"}
 # An element of one document type, and what a text that names it must also name.
 COUNTERPART = {"cac:InvoiceLine": "cac:CreditNoteLine", "cbc:InvoicedQuantity": "cbc:CreditedQuantity",
                "cbc:InvoiceTypeCode": "cbc:CreditNoteTypeCode"}
@@ -46,6 +51,9 @@ def compiled(folder):
                 attrs.update((a.get("name"), flat("".join(a.itertext()))) for a in node.findall(XSL + "attribute"))
                 if "id" in attrs:
                     text = node.find("{*}text")
+                    for part in text.iter():
+                        plain = part is text or part.tag == XSL + "text"
+                        require(plain or part.get("select") in INSERTED, f"{attrs['id']}: message shows {part.attrib}")
                     rules[path.stem.removesuffix("-validation"), attrs["id"]] = {
                         "flag": attrs.get("flag") or "fatal", "message": flat("".join(text.itertext())),
                         "test": flat(attrs.get("test")), "context": flat(template.get("match")),
@@ -210,8 +218,23 @@ def same_text(texts, sources):
     return compared
 
 
+def show(spec, pattern, sources):
+    """For a reviewer: the official rule above our text. On screen only, never for the repository."""
+    profile = next(p for p in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]
+                   if f"{p['id']}@{p['version']}" == spec)
+    entries, terms = (tomllib.loads((PACK / profile[k]).read_text())["rule"] for k in ("explanations", "bt_map"))
+    for rid, entry in entries.items():
+        if re.search(pattern, rid):
+            rule = sources[spec][0][entry["stylesheet"], rid]
+            print(f"\n== {rid}  {','.join(terms[rid])}")
+            print(*(f"  {k:8}{rule[k]}" for k in ("message", "context", "test", "lets") if rule[k]), sep="\n")
+            print(*(f"  {k.upper():8}{entry[k]}" for k in ("title", "why", "fix")), sep="\n")
+
+
 if __name__ == "__main__":
     sources, known_pairs = evidence(Path(sys.argv[1]), Path(os.environ["ISPAN_RULES_DIR"]))
+    if sys.argv[2:3] == ["--show"]:
+        sys.exit(show(sys.argv[3], sys.argv[4], sources))
     texts = {}
     for profile in tomllib.loads((PACK / "profiles.toml").read_text())["profile"]:
         spec = f"{profile['id']}@{profile['version']}"

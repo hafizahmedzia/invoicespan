@@ -4,7 +4,7 @@ Document Status: Draft (2026-12-14; 2026-12-22 Phase 1 `Approved`, [ADR-008](../
 
 ## Current Position
 
-- **2026-12-22:** owner ne (chat) kaha ke CLI V1 aur W0 wazahat pages abhi, do alag Claude sessions mein banen, demand test ka intezar kiye baghair. Phase 1 ka [engine test](../reports/claude-engine-test-v1-2026-12-22.md) aur [phase-01 roadmap](phase-01-roadmap.md) tayyar; owner ne isi din "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" diye. Active phase: Phase 1. Neeche ki lines Phase 0 ka record hain.
+- **2026-12-22:** owner ne (chat) kaha ke CLI V1 aur W0 wazahat pages abhi, do alag Claude sessions mein banen, demand test ka intezar kiye baghair. Phase 1 ka [engine test](../reports/claude-engine-test-v1-2026-12-22.md) aur [phase-01 roadmap](phase-01-roadmap.md) tayyar; owner ne isi din "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" diye. Active phase: Phase 1. Us ka code `claude/cli-v1` par ban gaya (V1-01 se V1-10); ab Codex ki jaanch ([brief](../briefs/codex-cli-v1-review-2026-12-22.md)), phir merge, push aur GitHub CI (macOS Intel aur Windows wahin). Neeche ki lines Phase 0 ka record hain.
 - **Marhala:** Product design `Approved` (2026-12-14). Owner ki ijazat se Phase 0 (demand prototype P0) Stage 4–8 ke lock se pehle ([ADR-004](../decisions/ADR-004-p0-prototype.md)).
 - **Active phase:** Phase 0, [phase-00-roadmap](phase-00-roadmap.md).
 - **Active brief:** [codex-p0-build-2026-12-14](../briefs/codex-p0-build-2026-12-14.md).
