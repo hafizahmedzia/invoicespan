@@ -89,6 +89,31 @@ jobs:
           python3 -B scripts/p0_interrupt.py
           python3 -B scripts/p0_download_counts.py
           python3 -B scripts/p0_network.py
+      - name: Update every known version, choose versions, and stop updates half way
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/v1_rules.py online
+          export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/packs.XXXXXXXX")"
+          python3 scripts/fetch_retry.py target/debug/ispan rules update
+          sources="$(mktemp -d "$RUNNER_TEMP/all-sources.XXXXXXXX")"
+          target/debug/ispan rules list --format json |
+            jq -er '[.profiles[].rules // empty | .sources[] | .digest + "  " + .file] | unique | .[]' > "$sources/hashes"
+          for file in $(cut -d" " -f3 "$sources/hashes"); do
+            case "$file" in
+              peppol-bis-invoice-3-*) version="${file#peppol-bis-invoice-3-}"
+                url="https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/refs/tags/${version%.tar.gz}" ;;
+              ph-schematron-isosch-*) version="${file#ph-schematron-isosch-}"
+                url="https://repo.maven.apache.org/maven2/com/helger/schematron/ph-schematron-isosch/${version%.jar}/$file" ;;
+              *) url="$(jq -er '.test_sources["xrechnung-config"].url' versions.lock.json)" ;;
+            esac
+            curl -fsSL --retry 3 "$url" -o "$sources/$file"
+          done
+          (cd "$sources" && sha256sum -c hashes)
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" ISPAN_SMOKE_SOURCES="$sources" \
+            /usr/bin/python3 -B scripts/v1_rules.py
 
   conformance:
     runs-on: ubuntu-24.04

@@ -36,17 +36,26 @@ impl Profile {
 pub struct Choice {
     /// ISO date, UTC.
     pub today: String,
+    /// Profile id -> version, from `ispan rules use`. Comes before the date.
+    pub(crate) selected: std::collections::BTreeMap<String, String>,
 }
 impl Choice {
     pub fn on(day: impl Into<String>) -> Self {
-        Self { today: day.into() }
+        Self {
+            today: day.into(),
+            ..Self::default()
+        }
     }
     pub fn today() -> Self {
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs());
-        Self::on(iso_day(now))
+        Self::on(today())
     }
+}
+/// Today's date in UTC, as the clock of this machine has it.
+pub fn today() -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    iso_day(now)
 }
 /// The Gregorian date (UTC) `seconds` after 1970-01-01T00:00Z.
 fn iso_day(seconds: u64) -> String {
@@ -85,12 +94,18 @@ pub(crate) fn catalogue() -> Result<invoicespan_rules::Catalogue, RunError> {
 pub fn load_profile(spec: &str, choice: &Choice) -> Result<Profile, RunError> {
     let (id, version) = parts(spec);
     let data = catalogue()?;
-    let (found, selected_by) = match version {
-        Some(v) => (
-            data.profile.iter().find(|p| p.id == id && p.version == v),
-            "ARGUMENT",
-        ),
-        None => (data.mandatory(id, &choice.today), "DATE"),
+    let exact = |v: &str| data.profile.iter().find(|p| p.id == id && p.version == v);
+    let (found, selected_by) = match (version, choice.selected.get(id)) {
+        (Some(v), _) => (exact(v), "ARGUMENT"),
+        (None, Some(v)) => {
+            let found = exact(v).ok_or_else(|| {
+                let text =
+                    format!("\"ispan rules use\" chose a {id} version that is not supported");
+                Problem::new("RULES_SELECTION", text)
+            })?;
+            (Some(found), "RULES_USE")
+        }
+        (None, None) => (data.mandatory(id, &choice.today), "DATE"),
     };
     if let Some(p) = found {
         return Ok(Profile {
@@ -117,6 +132,21 @@ pub fn load_profile(spec: &str, choice: &Choice) -> Result<Profile, RunError> {
         "BAD_ARGUMENT",
         format!("select a supported --profile: {}", known.join(", ")),
     ))
+}
+/// Like [`load_profile`], with the choice of `ispan rules use`. A mistake in `spec` comes
+/// first, and a written version does not read the file.
+pub fn resolve_profile(
+    spec: &str,
+    today: &str,
+    dir: Option<&Path>,
+) -> Result<(Profile, Choice), RunError> {
+    let mut choice = Choice::on(today);
+    let plain = load_profile(spec, &choice)?;
+    if parts(spec).1.is_some() {
+        return Ok((plain, choice));
+    }
+    choice.selected = crate::selection::read(dir)?;
+    Ok((load_profile(spec, &choice)?, choice))
 }
 pub(crate) fn parts(spec: &str) -> (&str, Option<&str>) {
     spec.split_once('@')
@@ -187,18 +217,20 @@ pub struct Request<'a> {
     /// A version of the same profile, or `next`.
     pub compare: Option<&'a str>,
     pub fail_on_next: bool,
-    pub choice: Choice,
+    /// ISO date, UTC. Decides the version when nothing else does.
+    pub today: String,
     pub rules_dir: Option<&'a Path>,
     pub disclosure: Disclosure,
 }
 
-/// R2 and R3 take precedence over R4. No cache or input access before R6.
+/// R2, R2a and R3 take precedence over R4. No cache or input access before R6.
 pub fn run(request: &Request<'_>, inputs: &[Input]) -> RunReport {
     let spec = request.profile;
-    let p = match load_profile(spec.unwrap_or_default(), &request.choice) {
-        Ok(p) => p,
-        Err(e) => return RunReport::stopped(ProfileInfo::requested(spec), e),
-    };
+    let (p, choice) =
+        match resolve_profile(spec.unwrap_or_default(), &request.today, request.rules_dir) {
+            Ok(found) => found,
+            Err(e) => return RunReport::stopped(ProfileInfo::requested(spec), e),
+        };
     let mut next = None;
     let refused = match (request.compare, request.fail_on_next) {
         (None, true) => Some(Problem::new(
@@ -206,7 +238,7 @@ pub fn run(request: &Request<'_>, inputs: &[Input]) -> RunReport {
             "--fail-on-next needs --compare",
         )),
         (None, false) => None,
-        (Some(version), _) => match load_compared(&p, version, &request.choice) {
+        (Some(version), _) => match load_compared(&p, version, &choice) {
             Ok(found) => {
                 next = Some(found);
                 None
@@ -252,7 +284,7 @@ pub fn run(request: &Request<'_>, inputs: &[Input]) -> RunReport {
         fail_on_next: request.fail_on_next,
     };
     let mut report = check(&rules, inputs, &options);
-    report.notices = notices(&p, &request.choice);
+    report.notices = notices(&p, &choice);
     report
 }
 
@@ -310,12 +342,12 @@ mod tests {
 
     #[test]
     fn compare_needs_a_later_version() {
-        let run = |profile, compare, day, fail_on_next| {
+        let run = |profile, compare, day: &str, fail_on_next| {
             let request = Request {
                 profile: Some(profile),
                 compare,
                 fail_on_next,
-                choice: Choice::on(day),
+                today: day.into(),
                 rules_dir: Some(Path::new("not-a-cache")),
                 ..Request::default()
             };

@@ -1,10 +1,12 @@
 use super::*;
-use invoicespan_core::{Choice, Disclosure, Input, Request, render_json, render_text};
+use invoicespan_core::{Disclosure, Input, Request, render_json, render_text, today};
 use std::io::IsTerminal;
 #[derive(clap::Args)]
 pub struct Args {
+    /// XML files, folders with XML files, or - for standard input.
     #[arg(required = true, value_name = "PATH")]
     paths: Vec<PathBuf>,
+    /// The rules to check with: ID or ID@VERSION, for example peppol or xrechnung@3.0.2.
     #[arg(long)]
     profile: Option<String>,
     /// Also check with a later version of the profile, and show what changes.
@@ -13,8 +15,10 @@ pub struct Args {
     /// With --compare: use the worse exit code of both versions.
     #[arg(long)]
     fail_on_next: bool,
+    /// Text for people, JSON for programs.
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
+    /// Never color the text. NO_COLOR does the same.
     #[arg(long)]
     no_color: bool,
     /// Show unmasked findings and file paths only on local terminals outside CI.
@@ -48,7 +52,7 @@ pub fn run(args: Args) -> Output {
         profile: args.profile.as_deref(),
         compare: args.compare.as_deref(),
         fail_on_next: args.fail_on_next,
-        choice: Choice::today(),
+        today: today(),
         rules_dir: dir.as_deref(),
         disclosure,
     };

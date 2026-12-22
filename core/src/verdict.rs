@@ -99,6 +99,9 @@ impl Problem {
             ("RULES_MISSING" | "RULES_CORRUPT", None) => {
                 "set ISPAN_RULES_DIR to a folder ispan can use".into()
             }
+            ("RULES_SELECTION", _) => {
+                "run \"ispan rules use <ID>\" to go back to the default version".into()
+            }
             ("RULES_MISMATCH", _) => "check the installed engine and profile versions".into(),
             ("FETCH_FAILED", _) => {
                 "check the cache, source files and network, then try again".into()

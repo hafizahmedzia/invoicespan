@@ -1,7 +1,7 @@
 mod einvoice;
 mod policy;
 use crate::*;
-pub(crate) use einvoice::info;
+pub(crate) use einvoice::{cache_dir, info};
 pub use einvoice::{fetch_rules, list_rules, load_rules};
 use std::path::Path;
 pub struct Rules {
@@ -24,4 +24,39 @@ pub(crate) struct EngineOutput {
     pub scenario: Option<String>,
     pub checks: Vec<CheckRun>,
     pub findings: Vec<Finding>,
+}
+/// One version that `ispan rules update` looked at.
+pub struct Update {
+    pub profile: Profile,
+    /// It was ready before, so nothing was downloaded or changed.
+    pub already: bool,
+    pub result: Result<RulesInfo, RunError>,
+}
+/// Every version of `id`, or of all profiles, that this ispan supports. One failure does
+/// not stop the others, and a ready pack is never touched (BR-19).
+pub fn update_rules(id: Option<&str>, dir: Option<&Path>) -> Result<Vec<Update>, RunError> {
+    if let Some(id) = id {
+        if parts(id).1.is_some() {
+            return Err(Problem::new(
+                "BAD_ARGUMENT",
+                "rules update takes a profile without a version; for one version use rules fetch",
+            ));
+        }
+        load_profile(id, &Choice::default())?;
+    }
+    let all = catalogue()?.profile.into_iter();
+    Ok(all
+        .filter(|p| id.is_none_or(|id| p.id == id))
+        .map(|data| {
+            let profile = Profile {
+                data,
+                selected_by: "ARGUMENT",
+            };
+            Update {
+                already: einvoice::is_ready(&profile, dir),
+                result: fetch_rules(&profile, dir, None),
+                profile,
+            }
+        })
+        .collect())
 }

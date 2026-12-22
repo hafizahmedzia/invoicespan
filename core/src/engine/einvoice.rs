@@ -178,8 +178,20 @@ pub fn fetch_rules(
     }
     details(profile, set)
 }
-pub fn list_rules(dir: Option<&Path>, choice: &Choice) -> RulesList {
-    list(cache(dir), choice)
+/// Where the packs and the choice of `ispan rules use` live.
+pub(crate) fn cache_dir(dir: Option<&Path>) -> Result<std::path::PathBuf, Problem> {
+    Ok(cache(dir)?.root().to_path_buf())
+}
+pub(crate) fn is_ready(p: &Profile, dir: Option<&Path>) -> bool {
+    cache(dir).is_ok_and(|c| pin(p).is_ok_and(|set| c.status(set) == CacheStatus::Cached))
+}
+pub fn list_rules(dir: Option<&Path>, today: &str) -> RulesList {
+    let mut choice = Choice::on(today);
+    match crate::selection::read(dir) {
+        Ok(selected) => choice.selected = selected,
+        Err(e) => return list(Err(e), &choice),
+    }
+    list(cache(dir), &choice)
 }
 fn list(cache: Result<RuleSetCache, Problem>, choice: &Choice) -> RulesList {
     let mut result = RulesList {
@@ -198,6 +210,14 @@ fn list(cache: Result<RuleSetCache, Problem>, choice: &Choice) -> RulesList {
         }
     };
     result.cache_dir = Some(c.root().to_string_lossy().into_owned());
+    result.selection = choice
+        .selected
+        .iter()
+        .map(|(id, version)| Selected {
+            id: id.clone(),
+            version: version.clone(),
+        })
+        .collect();
     for data in cat.profile.clone() {
         let selected = load_profile(&data.id, choice).is_ok_and(|s| s.version == data.version);
         let p = Profile {

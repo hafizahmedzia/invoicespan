@@ -256,10 +256,11 @@ impl RulesList {
         for r in &self.profiles {
             let _ = write!(
                 out,
-                "{} {} {} {}",
+                "{} {} {}{} {}",
                 r.id,
                 r.version,
                 r.status.to_lowercase(),
+                if r.selected { ", selected" } else { "" },
                 self.cache_dir.as_deref().unwrap_or_default()
             );
             if let Some(info) = &r.rules {

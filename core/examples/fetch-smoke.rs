@@ -11,7 +11,7 @@ fn main() -> Result<(), &'static str> {
     if p.engine_version != "0.4.0" || p.version != "3.0.22" {
         return Err("wrong version");
     }
-    let status = list_rules(dir, &choice)
+    let status = list_rules(dir, &choice.today)
         .profiles
         .iter()
         .find(|r| r.id == p.id && r.version == p.version)

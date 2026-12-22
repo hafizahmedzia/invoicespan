@@ -75,6 +75,20 @@ impl Catalogue {
             })
     }
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Selection {
+    schema: u32,
+    selected: std::collections::BTreeMap<String, String>,
+}
+/// Profile id -> version, as `ispan rules use` writes them.
+pub fn selection(raw: &str) -> Result<std::collections::BTreeMap<String, String>, &'static str> {
+    toml::from_str::<Selection>(raw)
+        .ok()
+        .filter(|s| s.schema == 1)
+        .map(|s| s.selected)
+        .ok_or("invalid selection")
+}
 pub fn catalogue() -> Result<Catalogue, &'static str> {
     parse(include_str!("../profiles.toml"))
 }
