@@ -85,7 +85,12 @@ Claude, 2026-12-22, branch `claude/cli-v1` (`development` ke `53883a1` se). Vers
 - **Checks:** engine ka patch repo ki alag copy mein: fmt, clippy, tests aur `cargo deny` pass; `cargo install --git` chala. Asal branch par sirf tests aur `check_versions.py` chale; conformance job aur gitleaks abhi nahin.
 - **Lock (owner, 2026-12-22, chat: "Manzoor, lock karo"):** ADR-008 ke chaaron faisle, "Product Baseline v1 — Locked", "Architecture Baseline v1 — Locked".
 - **Commit (owner, 2026-12-22):** V1 ke har mukammal unit par `claude/cli-v1` par commit ki ijazat, dobara pooche baghair. Push, tag aur upstream PR alag haan se.
-- **Baqi:** V1-01 se V1-10.
+- **Code bana (2026-12-22):** V1-01 se V1-07 mukammal, har unit apne commit mein. Vendor patch, kai profiles aur JSON schema 1, Credit Note, XRechnung 3.0.2, Peppol 3.1.0 aur tareekh wala default, `--compare` / `--fail-on-next`, `rules update` / `rules use`.
+- **V1-07 ke baad ke checks (Linux container, sab pass):** fmt, clippy, tests 36, `cargo deny`, `check_versions.py`, `check_vendor.py`; conformance 3.0.22 (674 cases) aur 3.1.0 (711 cases), ghalat PASS, reject, darja aur adhoora 0; KoSIT se muqabla farq 0 (yaad rakhe hue KoSIT jawab se; aakhri jaanch mein `scripts/v1_xrechnung.py` khud chalana hai); CLI contracts 119, samples 48/48, privacy 78, `v1_rules.py` 43.
+- **Nahin chala:** GitHub CI, macOS Intel, Windows (push chahiye); gitleaks V1 ke commits par; privacy test V1 ki nayi raahon par (compare, chunao ki file, XRechnung) sirf contracts aur unit tests mein hai, poora V1-10 mein.
+- **Dhyan:** masking kabhi message ke andar rule ID ka hissa bhi chhupa deti hai (maslan `[BR-***-TMP-32]` jab country DE ho); `rule_id` field sahi rehta hai. Masking ke qaide nahin badle.
+- **Baqi:** V1-08a/b/c wazahatein (abhi 3.0.22 ki 22 / 420, 3.1.0 ki 22 / 548, XRechnung ki 11 / 347), V1-09 binaries, V1-10 aakhri jaanch, README, misaal, baqi docs (`AGENTS.md` files, data model ka golden count, `05-ui-design-system.md` ki compare misaal), Codex ki review brief, test containers aur volumes ki safaee.
+- **V1-08 kahan se:** har fatal rule ka matan, shart aur BT saboot `scripts/facts.py` se nikal chuka hai (test folder `~/Documents/Claude/invoicespan-engine-test-2026-12-22/`, `out/facts.json`). Pehle `scripts/p0_coverage.py` ko har profile par chalne wala banana hai (ab sirf 3.0.22, `count == 22`), phir wazahatein, phir `rules-pack/src/explanations.rs` ke test ki ginti.
 
 ## Kaam Baqi
 
