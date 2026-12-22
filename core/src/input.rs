@@ -158,8 +158,9 @@ fn process(
     };
     let ty = classify(doc.root_element().tag_name());
     d.document_type = Some(ty);
-    if ty != "UBL_INVOICE" {
+    if !rules.profile.documents.iter().any(|d| d == ty) {
         let label = match ty {
+            "UBL_INVOICE" => "UBL Invoice",
             "UBL_CREDIT_NOTE" => "UBL Credit Note",
             "CII" => "CII",
             _ => "document type",
@@ -178,6 +179,12 @@ fn process(
         Ok(x) => x,
         Err(EngineError::NotXml) => return d.stop(Verdict::InputError, xml_error()),
         Err(EngineError::TooDeep) => return d.stop(Verdict::InputError, depth_error()),
+        Err(EngineError::WrongProfile) => {
+            return d.stop(
+                Verdict::Fail,
+                Problem::new("PROFILE_MISMATCH", rules.profile.mismatch_text()),
+            );
+        }
         Err(EngineError::Failed) => {
             return d.stop(
                 Verdict::Incomplete,
@@ -185,6 +192,7 @@ fn process(
             );
         }
     };
+    d.scenario = out.scenario;
     d.checks = out.checks;
     d.findings = out.findings;
     if let Some(mask) = mask {
@@ -197,8 +205,8 @@ fn process(
                 .map(|s| mask.apply(s));
         }
     }
-    crate::explain::attach(&mut d.findings);
-    if d.checks.len() != 1 + rules.adapter.rules().stylesheets.len()
+    crate::explain::attach(&mut d.findings, &rules.profile);
+    if d.checks.len() != 1 + rules.profile.stylesheets.len()
         || d.checks.iter().any(|c| c.status != CheckStatus::Ran)
     {
         return d.stop(

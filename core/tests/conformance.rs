@@ -96,7 +96,11 @@ fn files(root: &Path) -> Vec<PathBuf> {
 fn official_invoice_cases() {
     let dir = PathBuf::from(std::env::var_os("ISPAN_CONFORMANCE_DIR").unwrap());
     let cache = PathBuf::from(std::env::var_os("ISPAN_RULES_DIR").unwrap());
-    let rules = load_rules(&load_profile("peppol").unwrap(), Some(&cache)).unwrap();
+    let rules = load_rules(
+        &load_profile("peppol@3.0.22", &Choice::today()).unwrap(),
+        Some(&cache),
+    )
+    .unwrap();
     let mut totals = Totals::default();
     let (mut removed, mut changed) = (false, false);
     for path in files(&dir) {

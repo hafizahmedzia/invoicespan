@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/conformance.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
           pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
           curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
           tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
@@ -146,7 +146,7 @@ jobs:
       - name: Install verified rules in temporary storage
         run: |
           export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/privacy.XXXXXXXX")"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Test terminals, redirects, masking, disk and panic without network
         run: |
@@ -169,7 +169,7 @@ jobs:
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/coverage.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
           pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
           curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
           tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/sch/*.sch' '*/structure/syntax/*.xml'

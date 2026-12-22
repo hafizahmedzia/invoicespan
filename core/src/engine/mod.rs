@@ -1,4 +1,5 @@
 mod einvoice;
+mod policy;
 use crate::*;
 pub(crate) use einvoice::info;
 pub use einvoice::{fetch_rules, list_rules, load_rules};
@@ -15,9 +16,12 @@ pub(crate) trait ValidationEngine: Send + Sync {
 pub(crate) enum EngineError {
     NotXml,
     TooDeep,
+    /// The rule set does not apply to this document (V1-C).
+    WrongProfile,
     Failed,
 }
 pub(crate) struct EngineOutput {
+    pub scenario: Option<String>,
     pub checks: Vec<CheckRun>,
     pub findings: Vec<Finding>,
 }

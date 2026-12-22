@@ -1,22 +1,27 @@
 {
-  "schema_version": "0",
+  "schema_version": "1",
   "tool": {
     "name": "ispan",
     "version": "<version>"
   },
   "cache_dir": "<cache>",
+  "selection": [],
   "profiles": [
     {
       "id": "peppol",
       "version": "3.0.22",
       "status": "MISSING",
+      "selected": true,
+      "mandatory_from": "2026-12-14",
       "rules": null,
-      "reason": "not fetched; run: ispan rules fetch peppol"
+      "reason": "not fetched; run: ispan rules fetch peppol@3.0.22"
     },
     {
       "id": "peppol",
       "version": "3.1.0",
       "status": "UNSUPPORTED",
+      "selected": false,
+      "mandatory_from": null,
       "rules": null,
       "reason": "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
     },
@@ -24,6 +29,8 @@
       "id": "xrechnung",
       "version": "*",
       "status": "UNSUPPORTED",
+      "selected": false,
+      "mandatory_from": null,
       "rules": null,
       "reason": "not in this version"
     },
@@ -31,6 +38,8 @@
       "id": "en16931",
       "version": "*",
       "status": "UNSUPPORTED",
+      "selected": false,
+      "mandatory_from": null,
       "rules": null,
       "reason": "not in this version"
     }

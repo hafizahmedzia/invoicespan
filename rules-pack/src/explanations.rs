@@ -1,12 +1,31 @@
-use super::{Profile, catalogue};
+use super::Profile;
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::OnceLock,
 };
 
-const TEXT: &str = include_str!("../explanations/peppol-3.0.22.toml");
-const MAP: &str = include_str!("../bt-map/peppol-3.0.22.toml");
+struct Embedded {
+    explanations: (&'static str, &'static str),
+    bt_map: (&'static str, &'static str),
+    pack: OnceLock<Pack>,
+}
+macro_rules! embed {
+    ($name:literal) => {
+        Embedded {
+            explanations: (
+                concat!("explanations/", $name, ".toml"),
+                include_str!(concat!("../explanations/", $name, ".toml")),
+            ),
+            bt_map: (
+                concat!("bt-map/", $name, ".toml"),
+                include_str!(concat!("../bt-map/", $name, ".toml")),
+            ),
+            pack: OnceLock::new(),
+        }
+    };
+}
+static PACKS: [Embedded; 1] = [embed!("peppol-3.0.22")];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -39,7 +58,7 @@ fn text(value: &str, limit: usize) -> bool {
         && value.bytes().all(|b| b.is_ascii_graphic() || b == b' ')
 }
 
-fn reviewed(value: &str) -> bool {
+pub(crate) fn iso_date(value: &str) -> bool {
     value.len() == 10
         && value.bytes().enumerate().all(|(i, b)| {
             if i == 4 || i == 7 {
@@ -47,6 +66,22 @@ fn reviewed(value: &str) -> bool {
             } else {
                 b.is_ascii_digit()
             }
+        })
+}
+
+/// Upper case parts joined by '-', and at most one lower case letter as the last part
+/// (`BR-DE-23-a`).
+fn rule_id(value: &str) -> bool {
+    let (base, suffix) = match value.rsplit_once('-') {
+        Some((base, last)) if last.len() == 1 => (base, last),
+        _ => (value, "A"),
+    };
+    suffix.bytes().all(|b| b.is_ascii_alphanumeric())
+        && base.split('-').all(|part| {
+            !part.is_empty()
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
         })
 }
 
@@ -74,21 +109,14 @@ impl Pack {
             return Err("rule keys differ");
         }
         for (id, e) in &entries {
-            if !id.split('-').all(|part| {
-                !part.is_empty()
-                    && part
-                        .bytes()
-                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-            }) {
+            if !rule_id(id) {
                 return Err("invalid rule ID");
             }
-            if !matches!(
-                e.stylesheet.as_str(),
-                "CEN-EN16931-UBL" | "PEPPOL-EN16931-UBL"
-            ) || !text(&e.title, 80)
+            if !p.stylesheets.contains(&e.stylesheet)
+                || !text(&e.title, 80)
                 || !text(&e.why, 200)
                 || !text(&e.fix, 200)
-                || !reviewed(&e.reviewed)
+                || !iso_date(&e.reviewed)
             {
                 return Err("invalid explanation");
             }
@@ -107,32 +135,25 @@ impl Pack {
     }
 }
 
-fn embedded() -> Result<Pack, &'static str> {
-    let data = catalogue().map_err(|_| "bad catalogue")?;
-    let profile = data
-        .profile
+/// The explanations shipped for `p`. A profile without valid files is a build error that
+/// the tests catch; it never degrades to a partly explained report.
+pub fn explanations(p: &Profile) -> &'static Pack {
+    let shipped = PACKS
         .iter()
-        .find(|p| p.id == "peppol" && p.default)
-        .ok_or("missing profile")?;
-    if profile.explanations != "explanations/peppol-3.0.22.toml"
-        || profile.bt_map != "bt-map/peppol-3.0.22.toml"
-    {
-        return Err("unexpected embedded paths");
+        .find(|e| e.explanations.0 == p.explanations && e.bt_map.0 == p.bt_map);
+    match shipped {
+        Some(e) => e.pack.get_or_init(|| {
+            Pack::parse(p, e.explanations.1, e.bt_map.1)
+                .unwrap_or_else(|_| panic!("invalid embedded explanations"))
+        }),
+        None => panic!("no embedded explanations"),
     }
-    Pack::parse(profile, TEXT, MAP)
-}
-
-pub fn explanations() -> &'static Pack {
-    static PACK: OnceLock<Pack> = OnceLock::new();
-    PACK.get_or_init(|| match embedded() {
-        Ok(pack) => pack,
-        Err(_) => panic!("invalid embedded explanations"),
-    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::catalogue;
 
     const HEADER: &str = "schema=1\nprofile='peppol'\nversion='3.0.22'\n";
     const EX: &str = "[rule.BR-06]\nstylesheet='CEN-EN16931-UBL'\ntitle='Title'\nwhy='Why'\nfix='Fix'\nreviewed='2026-12-15'\n";
@@ -143,7 +164,10 @@ mod tests {
     }
     #[test]
     fn shipped_and_boundaries() {
-        let pack = explanations();
+        for p in catalogue().unwrap().profile {
+            assert!(!explanations(&p).entries.is_empty());
+        }
+        let pack = explanations(&catalogue().unwrap().profile[0]);
         assert_eq!(pack.entries.len(), 22);
         assert_eq!(
             pack.get("BR-CO-15").unwrap().1,
@@ -185,6 +209,23 @@ mod tests {
         assert!(!valid(&a, &format!("{b}BR-06=[]")));
         assert!(!valid(&a, &b.replace("06", "07")));
         assert!(!valid(&a.replace("BR", "br"), &b.replace("BR", "br")));
+    }
+    #[test]
+    fn rule_ids() {
+        for good in [
+            "BR-06",
+            "BR-DE-23-a",
+            "BR-DE-CVD-06-b",
+            "PEPPOL-EN16931-R001",
+            "BR-B-1",
+        ] {
+            assert!(rule_id(good), "{good}");
+        }
+        for bad in [
+            "", "-", "br-06", "BR--06", "BR-06-", "BR-06-ab", "BR-a-06", "BR 06", "a",
+        ] {
+            assert!(!rule_id(bad), "{bad}");
+        }
     }
     #[test]
     fn reject_fields_and_terms() {

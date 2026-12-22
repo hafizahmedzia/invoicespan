@@ -20,7 +20,7 @@ def state(cache):
 
 
 def fetch(cache, folder=None, codes=(0,)):
-    args = [binary,"rules","fetch","peppol"]
+    args = [binary,"rules","fetch","peppol@3.0.22"]
     if folder:
         args.extend(["--from-dir", folder])
     result = subprocess.run(args,env=dict(os.environ, ISPAN_RULES_DIR=str(cache)),

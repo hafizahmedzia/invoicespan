@@ -25,7 +25,7 @@ PRIVATE = "XX00TEST_PRIVATE.xml"
 PRIVATE_XML = (GOOD.replace(b"12.00</cbc:PayableAmount>", b"13.00</cbc:PayableAmount>")
                .replace(b"XX00TEST Party 1", b"Amount  due\nfor payment")
                .replace(b"XX00TEST Party 2", b"BT"))
-BASE = ["check", PRIVATE, "--profile", "peppol", "--no-color"]
+BASE = ["check", PRIVATE, "--profile", "peppol@3.0.22", "--no-color"]
 SHOW = ["--show-values"]
 STREAMS = ("terminal", "pipe", "file")
 
@@ -191,10 +191,10 @@ def precedence(box):
         ([PRIVATE], False, 2, "BAD_ARGUMENT"),
         ([PRIVATE, "--profile", "xyz"], False, 2, "BAD_ARGUMENT"),
         ([PRIVATE, "--profile", "peppol@3.1.0"], False, 4, "NOT_SUPPORTED"),
-        (["-", "-", "--profile", "peppol"], False, 2, "SHOW_VALUES_NOT_ALLOWED"),
-        ([PRIVATE, "--profile", "peppol"], False, 2, "SHOW_VALUES_NOT_ALLOWED"),
-        (["-", "-", "--profile", "peppol"], True, 2, "BAD_ARGUMENT"),
-        ([PRIVATE, "--profile", "peppol"], True, 5, "RULES_MISSING"),
+        (["-", "-", "--profile", "peppol@3.0.22"], False, 2, "SHOW_VALUES_NOT_ALLOWED"),
+        ([PRIVATE, "--profile", "peppol@3.0.22"], False, 2, "SHOW_VALUES_NOT_ALLOWED"),
+        (["-", "-", "--profile", "peppol@3.0.22"], True, 2, "BAD_ARGUMENT"),
+        ([PRIVATE, "--profile", "peppol@3.0.22"], True, 5, "RULES_MISSING"),
     ]:
         stream = "terminal" if terminal else "pipe"
         raw, err = box.invoke(["check", *args, *SHOW, "--format", "json"], code,
@@ -229,7 +229,7 @@ def values(box):
                                     (b"Invoice total", b"*** amount with VAT", b"Invoice total")]:
         # Short values embedded in a word stay intact. Whole tokens are hidden.
         xml = PRIVATE_XML.replace(b">BT<", b">" + token + b"<")
-        raw, err = box.invoke(["check", "-", "--profile", "peppol", "--format", "json"], 1, data=xml)
+        raw, err = box.invoke(["check", "-", "--profile", "peppol@3.0.22", "--format", "json"], 1, data=xml)
         doc = json.loads(raw)["documents"][0]
         message = doc["findings"][0]["message"].encode()
         assert not err and doc["path"] == "<stdin>" and visible in message
@@ -237,13 +237,13 @@ def values(box):
             assert hidden not in message
     # A single character bounded by punctuation must be masked as well.
     xml = PRIVATE_XML.replace(b">BT<", b">=<")
-    raw, err = box.invoke(["check", "-", "--profile", "peppol", "--format", "json"], 1, data=xml)
+    raw, err = box.invoke(["check", "-", "--profile", "peppol@3.0.22", "--format", "json"], 1, data=xml)
     assert not err and b" = " not in raw and b") *** Invoice" in raw
     # Also test text masking on an unexplained warning, which renders engine text.
     warning = GOOD.replace(b"<cbc:CustomizationID>", b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
     warning = warning.replace(b"XX00TEST Party 1", b"UBL  invoice").replace(b"XX00TEST Party 2", b"A")
     for show in (False, True):
-        args = ["check", "-", "--profile", "peppol"] + (SHOW if show else [])
+        args = ["check", "-", "--profile", "peppol@3.0.22"] + (SHOW if show else [])
         raw, err = box.invoke(args, 0, "terminal", "terminal", data=warning)
         assert not err and b"(no explanation yet)" in raw
         assert (b"A UBL invoice" in raw) == show
@@ -271,12 +271,12 @@ def sensitive_paths(box):
                 assert (doc["error"] or {}).get("code") == expected
                 if code == 1:
                     assert any(f["source"] == "SCHEMA" for f in doc["findings"])
-    raw, err = box.invoke(["check", ".", "--profile", "peppol", "--format", "json"], 1)
+    raw, err = box.invoke(["check", ".", "--profile", "peppol@3.0.22", "--format", "json"], 1)
     assert not err and b"XX00TEST" not in raw and json.loads(raw)["documents"][0]["path"] is None
 
 
 def colors(box):
-    args = ["check", "-", "--profile", "peppol"]
+    args = ["check", "-", "--profile", "peppol@3.0.22"]
     warning = GOOD.replace(b"<cbc:CustomizationID>", b"<cbc:UBLVersionID>2.0</cbc:UBLVersionID><cbc:CustomizationID>")
     plain, err = box.invoke(args, 0, "terminal", "terminal", data=warning)
     assert not err and b"\x1b[" not in plain and b"  WARN  " in plain

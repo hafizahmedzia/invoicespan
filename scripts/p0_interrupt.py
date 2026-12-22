@@ -22,7 +22,7 @@ def interrupt(line, label):
         shutil.copytree(original/"rules", cache/"rules")
         next(cache.glob("rules/*/xslt/*.xslt")).write_bytes(b"bad")
         env = dict(os.environ, ISPAN_RULES_DIR=str(cache))
-        args = [str(binary), "rules", "fetch", "peppol", "--from-dir", str(sources)]
+        args = [str(binary), "rules", "fetch", "peppol@3.0.22", "--from-dir", str(sources)]
         def status():
             raw = subprocess.check_output([binary,"rules","list","--format","json"], env=env)
             return json.loads(raw)["profiles"][0]["status"]

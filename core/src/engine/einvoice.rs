@@ -1,8 +1,10 @@
+use super::policy::{Level, Selection, selection, severity};
 use super::*;
 use einvoice_validator::{
     self as ev, CacheStatus, FetchedRuleSet, RuleSetCache, Syntax, ValidateOptions,
 };
 pub(super) struct Adapter {
+    profile: Profile,
     validator: ev::Validator,
     pack: RulesInfo,
 }
@@ -25,20 +27,25 @@ fn cache(dir: Option<&Path>) -> Result<RuleSetCache, Problem> {
 }
 fn pin(p: &Profile) -> Result<&'static FetchedRuleSet, Problem> {
     let set = ev::fetched_rule_set(&p.engine_rule_set, Some(Syntax::Ubl))
-        .map_err(|_| missing())?
-        .ok_or_else(missing)?;
+        .map_err(|_| missing(p))?
+        .ok_or_else(|| missing(p))?;
     if set.version() != p.version || p.engine_version != ev::VERSION || p.engine != info().name {
         return Err(mismatch());
     }
     Ok(set)
 }
-fn details(set: &FetchedRuleSet) -> Result<RulesInfo, Problem> {
-    let m = ev::RuleSet::parse(set.manifest()).map_err(|_| corrupt())?;
+fn details(p: &Profile, set: &FetchedRuleSet) -> Result<RulesInfo, Problem> {
+    let m = ev::RuleSet::parse(set.manifest()).map_err(|_| corrupt(p))?;
     if set.sources().is_empty()
-        || m.stylesheets().is_empty()
+        || !m
+            .stylesheets()
+            .iter()
+            .map(|s| s.name())
+            .eq(p.stylesheets.iter().map(String::as_str))
         || m.schema() != Some(&ev::SchemaId::Ubl21)
+        || !scenarios_agree(p, &m)
     {
-        return Err(corrupt());
+        return Err(corrupt(p));
     }
     Ok(RulesInfo {
         release: set.version().into(),
@@ -64,16 +71,28 @@ fn details(set: &FetchedRuleSet) -> Result<RulesInfo, Problem> {
     })
 }
 
+/// Every scenario the profile accepts exists in the rule set and runs all its stylesheets.
+fn scenarios_agree(p: &Profile, m: &ev::RuleSet) -> bool {
+    m.selects_by_scenario() != p.scenarios.is_empty()
+        && p.scenarios.iter().all(|name| {
+            m.scenarios().iter().any(|s| {
+                s.name() == name
+                    && s.stylesheets()
+                        .is_some_and(|sheets| sheets == p.stylesheets.as_slice())
+            })
+        })
+}
+
 pub fn load_rules(profile: &Profile, dir: Option<&Path>) -> Result<Rules, RunError> {
     let c = cache(dir)?;
     let set = pin(profile)?;
     match c.status(set) {
-        CacheStatus::Missing => return Err(missing()),
+        CacheStatus::Missing => return Err(missing(profile)),
         CacheStatus::Cached => {}
-        _ => return Err(corrupt()),
+        _ => return Err(corrupt(profile)),
     }
-    let validator = c.load_rule_set(set).map_err(|_| corrupt())?;
-    let pack = details(set)?;
+    let validator = c.load_rule_set(set).map_err(|_| corrupt(profile))?;
+    let pack = details(profile, set)?;
     let actual = validator.rule_set();
     if actual.name() != profile.engine_rule_set
         || actual.version() != profile.version
@@ -85,11 +104,15 @@ pub fn load_rules(profile: &Profile, dir: Option<&Path>) -> Result<Rules, RunErr
             .zip(&pack.stylesheets)
             .all(|(s, p)| s.name() == p.name && s.version() == p.version && s.sha256() == p.sha256)
     {
-        return Err(corrupt());
+        return Err(corrupt(profile));
     }
     Ok(Rules {
         profile: profile.clone(),
-        adapter: Box::new(Adapter { validator, pack }),
+        adapter: Box::new(Adapter {
+            profile: profile.clone(),
+            validator,
+            pack,
+        }),
     })
 }
 // The 0.4.0 fetcher flattens HTTP, digests and some disk errors into Fetch.
@@ -109,9 +132,14 @@ fn classify_fetch(error: ev::Error, from: Option<&Path>) -> FetchCause {
                 return FetchCause::Cache;
             }
             if let Some(url) = message.strip_prefix("https://") {
-                let host = ["github.com", "codeload.github.com", "repo1.maven.org"]
-                    .into_iter()
-                    .find(|h| Some(*h) == url.split('/').next());
+                let host = [
+                    "github.com",
+                    "codeload.github.com",
+                    "repo1.maven.org",
+                    "projekte.kosit.org",
+                ]
+                .into_iter()
+                .find(|h| Some(*h) == url.split('/').next());
                 let status = message
                     .split_once(": HTTP ")
                     .and_then(|(_, s)| s.split_whitespace().next())
@@ -148,16 +176,17 @@ pub fn fetch_rules(
             return Err(failed(FetchCause::Cache));
         }
     }
-    details(set)
+    details(profile, set)
 }
-pub fn list_rules(dir: Option<&Path>) -> RulesList {
-    list(cache(dir))
+pub fn list_rules(dir: Option<&Path>, choice: &Choice) -> RulesList {
+    list(cache(dir), choice)
 }
-fn list(cache: Result<RuleSetCache, Problem>) -> RulesList {
+fn list(cache: Result<RuleSetCache, Problem>, choice: &Choice) -> RulesList {
     let mut result = RulesList {
-        schema_version: "0",
+        schema_version: SCHEMA_VERSION,
         tool: tool(),
         cache_dir: None,
+        selection: vec![],
         profiles: vec![],
         run_error: None,
     };
@@ -169,32 +198,39 @@ fn list(cache: Result<RuleSetCache, Problem>) -> RulesList {
         }
     };
     result.cache_dir = Some(c.root().to_string_lossy().into_owned());
-    for p in cat.profile {
+    for data in cat.profile.clone() {
+        let selected = load_profile(&data.id, choice).is_ok_and(|s| s.version == data.version);
+        let p = Profile {
+            data,
+            selected_by: "ARGUMENT",
+        };
         let set = pin(&p).ok();
         let status = set.map(|s| c.status(s));
         let rules = set
             .filter(|_| matches!(status, Some(CacheStatus::Cached)))
-            .and_then(|s| details(s).ok());
+            .and_then(|s| details(&p, s).ok());
         let (status, reason) = if rules.is_some() {
             ("READY", None)
         } else if matches!(status, Some(CacheStatus::Missing)) {
             (
                 "MISSING",
-                Some(format!("not fetched; run: ispan rules fetch {}", p.id)),
+                Some(format!("not fetched; run: ispan rules fetch {}", p.spec())),
             )
         } else {
             (
                 "INVALID",
                 Some(format!(
                     "rules cache is damaged; run: ispan rules fetch {}",
-                    p.id
+                    p.spec()
                 )),
             )
         };
         result.profiles.push(Row {
-            id: p.id,
-            version: p.version,
+            id: p.data.id,
+            version: p.data.version,
             status,
+            selected,
+            mandatory_from: p.data.mandatory_from,
             rules,
             reason,
         });
@@ -205,6 +241,8 @@ fn list(cache: Result<RuleSetCache, Problem>) -> RulesList {
             id: p.id,
             version: p.version,
             status: "UNSUPPORTED",
+            selected: false,
+            mandatory_from: None,
             reason: Some(p.reason),
             rules: None,
         }));
@@ -243,16 +281,30 @@ impl ValidationEngine for Adapter {
         &self.pack
     }
     fn validate(&self, xml: &[u8]) -> Result<EngineOutput, EngineError> {
+        let options = ValidateOptions::new().fail_closed(self.profile.fail_closed);
         let report = self
             .validator
-            .validate_with(xml, &ValidateOptions::new().fail_closed(true))
+            .validate_with(xml, &options)
             .map_err(map_error)?;
-        Ok(self.adapt(report))
+        self.adapt(report)
     }
 }
 impl Adapter {
-    fn adapt(&self, report: ev::Report) -> EngineOutput {
+    fn adapt(&self, report: ev::Report) -> Result<EngineOutput, EngineError> {
         let manifest = self.validator.rule_set();
+        let applies = match selection(
+            &self.profile,
+            report.scenario.as_deref(),
+            report.no_scenario.is_some(),
+        ) {
+            Selection::Applies => true,
+            Selection::Unknown => false,
+            Selection::WrongProfile => return Err(EngineError::WrongProfile),
+        };
+        let scenario = manifest
+            .scenarios()
+            .iter()
+            .find(|s| Some(s.name()) == report.scenario.as_deref());
         let checked = manifest.schema() == Some(&ev::SchemaId::Ubl21)
             && manifest.unchecked_schema().is_none();
         let mut checks = vec![CheckRun {
@@ -286,7 +338,7 @@ impl Adapter {
                 .stylesheets
                 .iter()
                 .find(|s| s.name == expected.name)
-                .filter(|_| report.no_scenario.is_none());
+                .filter(|_| applies);
             let status = match actual {
                 None => CheckStatus::NotRun,
                 Some(s) if s.failure.is_some() => CheckStatus::Failed,
@@ -300,14 +352,19 @@ impl Adapter {
             });
             if let Some(s) = actual {
                 for f in &s.findings {
+                    let level = match f.severity {
+                        ev::Severity::Fatal => Level::Fatal,
+                        ev::Severity::Warning => Level::Warning,
+                        ev::Severity::Other => Level::Other,
+                    };
+                    let given =
+                        f.id.as_deref()
+                            .and_then(|id| scenario.and_then(|s| s.level(id)))
+                            .is_some();
                     findings.push(Finding {
                         source: "SCHEMATRON",
                         rule_id: f.id.clone(),
-                        severity: if f.severity == ev::Severity::Warning {
-                            "WARNING"
-                        } else {
-                            "FATAL"
-                        },
+                        severity: severity(level, f.flag.as_deref(), given),
                         stylesheet: s.name.clone(),
                         location: (!f.location.is_empty()).then(|| f.location.clone()),
                         line: None,
@@ -326,7 +383,11 @@ impl Adapter {
                 !findings.iter().any(|f| f.severity == "FATAL")
             );
         }
-        EngineOutput { checks, findings }
+        Ok(EngineOutput {
+            scenario: report.scenario,
+            checks,
+            findings,
+        })
     }
 }
 
@@ -376,6 +437,9 @@ mod tests {
             classify_fetch(err, Some(Path::new("XX00TEST"))),
             FetchCause::Source
         );
+    }
+    fn peppol() -> Profile {
+        load_profile("peppol@3.0.22", &Choice::on("2026-12-22")).unwrap()
     }
     enum Fault {
         Internal,
@@ -428,11 +492,13 @@ mod tests {
                     checks[2].status = CheckStatus::NotRun;
                     checks[2].sha256 = None;
                     Ok(EngineOutput {
+                        scenario: None,
                         checks,
                         findings: vec![],
                     })
                 }
                 Fault::NoId => Ok(EngineOutput {
+                    scenario: None,
                     checks,
                     findings: vec![Finding {
                         source: "SCHEMATRON",
@@ -451,8 +517,8 @@ mod tests {
         }
     }
     fn report(fault: Fault) -> RunReport {
-        let profile = load_profile("peppol").unwrap();
-        let pack = details(pin(&profile).unwrap()).unwrap();
+        let profile = peppol();
+        let pack = details(&profile, pin(&profile).unwrap()).unwrap();
         let rules = Rules {
             profile,
             adapter: Box::new(Stub { fault, pack }),
@@ -505,16 +571,16 @@ mod tests {
     }
     #[test]
     fn catalogue_and_version_guard() {
-        let p = load_profile("peppol").unwrap();
+        let p = peppol();
         let set = pin(&p).unwrap();
         assert_eq!(set.version(), p.version);
         assert_eq!(ev::VERSION, p.engine_version);
         for field in ["engine", "release"] {
             let mut changed = p.clone();
             if field == "engine" {
-                changed.engine_version = "0.0.0".into()
+                changed.data.engine_version = "0.0.0".into()
             } else {
-                changed.version = "3.0.0".into()
+                changed.data.version = "3.0.0".into()
             }
             let Err(e) = load_rules(&changed, Some(Path::new("not-a-cache"))) else {
                 panic!("wrong version accepted")
@@ -529,7 +595,7 @@ mod tests {
     #[ignore = "needs verified cache in conformance job"]
     fn compare_engine_and_our_verdict() {
         let cache = std::env::var_os("ISPAN_RULES_DIR").unwrap();
-        let r = load_rules(&load_profile("peppol").unwrap(), Some(Path::new(&cache))).unwrap();
+        let r = load_rules(&peppol(), Some(Path::new(&cache))).unwrap();
         let xml = include_str!("../../tests/fixtures/example.xml");
         for (s, v) in [
             (xml.to_owned(), Verdict::Pass),
@@ -573,12 +639,13 @@ mod tests {
             .children()
             .find(|n| n.tag_name().name() == "Invoice")
             .unwrap();
-        let p = load_profile("peppol").unwrap();
+        let p = peppol();
         let r = pin(&p).unwrap();
         let cache = RuleSetCache::at(std::env::var_os("ISPAN_RULES_DIR").unwrap());
         let adapter = Adapter {
             validator: cache.load_rule_set(r).unwrap(),
-            pack: details(r).unwrap(),
+            pack: details(&p, r).unwrap(),
+            profile: p.clone(),
         };
         let mut raw = adapter
             .validator
@@ -589,7 +656,9 @@ mod tests {
             .unwrap();
         assert_eq!(raw.stylesheets.pop().unwrap().name, "PEPPOL-EN16931-UBL");
         assert!(raw.is_complete());
-        let result = adapter.adapt(raw);
+        let Ok(result) = adapter.adapt(raw) else {
+            panic!("no result")
+        };
         assert_eq!(result.checks[2].status, CheckStatus::NotRun);
         assert_eq!(result.checks[2].sha256, None);
     }

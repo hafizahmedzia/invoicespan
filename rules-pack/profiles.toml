@@ -1,13 +1,15 @@
-schema = 1
+# Read only by ispan. Rule hashes stay in the engine's pins (BR-12).
+schema = 2
 
 [[profile]]
 id = "peppol"
 version = "3.0.22"
-default = true
 engine = "einvoice-validator"
 engine_version = "0.4.0"
 engine_rule_set = "peppol-bis-billing-ubl"
 documents = ["UBL_INVOICE"]
+stylesheets = ["CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"]
+fail_closed = true
 mandatory_from = "2026-12-14"
 explanations = "explanations/peppol-3.0.22.toml"
 bt_map = "bt-map/peppol-3.0.22.toml"

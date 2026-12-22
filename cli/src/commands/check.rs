@@ -1,5 +1,5 @@
 use super::*;
-use invoicespan_core::{Disclosure, Input, render_json, render_text, run_check_with_policy};
+use invoicespan_core::{Choice, Disclosure, Input, Request, render_json, render_text};
 use std::io::IsTerminal;
 #[derive(clap::Args)]
 pub struct Args {
@@ -27,7 +27,7 @@ pub fn run(args: Args) -> Output {
             }
         })
         .collect();
-    let policy = if !args.show_values {
+    let disclosure = if !args.show_values {
         Disclosure::Masked
     } else if std::io::stdout().is_terminal()
         && std::io::stderr().is_terminal()
@@ -37,8 +37,14 @@ pub fn run(args: Args) -> Output {
     } else {
         Disclosure::Denied
     };
-    let report =
-        run_check_with_policy(args.profile.as_deref(), &inputs, cache().as_deref(), policy);
+    let dir = cache();
+    let request = Request {
+        profile: args.profile.as_deref(),
+        choice: Choice::today(),
+        rules_dir: dir.as_deref(),
+        disclosure,
+    };
+    let report = invoicespan_core::run(&request, &inputs);
     let color =
         !args.no_color && std::env::var_os("NO_COLOR").is_none() && std::io::stdout().is_terminal();
     match args.format {

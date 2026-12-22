@@ -24,7 +24,7 @@ for case, expected in (("archive",0), ("skeleton",0), ("archive-online",1)):
                               "-o",f"breakpoint set -f {src} -l 452",
                               "-o","breakpoint modify --auto-continue true 1",
                               "-o","run","-o","breakpoint list 1","--",str(binary),
-                              "rules","fetch","peppol","--from-dir",str(folder)],
+                              "rules","fetch","peppol@3.0.22","--from-dir",str(folder)],
                              env=dict(os.environ,ISPAN_RULES_DIR=str(cache)), text=True,
                              capture_output=True,timeout=200)
         log = run.stdout + run.stderr

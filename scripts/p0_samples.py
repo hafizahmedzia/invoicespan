@@ -52,7 +52,7 @@ if __name__ == "__main__":
         print("Example workflow folder verified", summary)
     else:
         for path in files:
-            result = subprocess.run(["target/debug/ispan", "check", path, "--profile", "peppol",
+            result = subprocess.run(["target/debug/ispan", "check", path, "--profile", "peppol@3.0.22",
                                      "--format", "json"], capture_output=True, timeout=60)
             expected = 0 if path.stem in PASS else 1
             assert result.returncode == expected and not result.stderr, path.name

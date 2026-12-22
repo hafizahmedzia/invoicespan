@@ -20,8 +20,7 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
         } else {
             ""
         };
-        let message = e.message.strip_suffix(FETCH_HELP).unwrap_or(&e.message);
-        return format!("error: {message}{code}\nhint: {}\n", e.hint());
+        return format!("error: {}{code}\nhint: {}\n", e.summary(), e.hint());
     }
     for d in &report.documents {
         let verdict = match d.verdict {
@@ -66,15 +65,22 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
                 let _ = write!(out, "  {} ({})", e.message, e.code);
             }
         } else if !d.findings.is_empty() {
-            let count = d.findings.iter().filter(|f| f.severity == "FATAL").count();
+            let count = |sev| d.findings.iter().filter(|f| f.severity == sev).count();
             let _ = write!(
                 out,
-                "  ({count} fatal, {} warnings)",
-                d.findings.len() - count
+                "  ({} fatal, {} warnings",
+                count("FATAL"),
+                count("WARNING")
             );
+            match count("INFO") {
+                0 => out.push(')'),
+                n => {
+                    let _ = write!(out, ", {n} info)");
+                }
+            }
         }
         out.push('\n');
-        for sev in ["FATAL", "WARNING"] {
+        for sev in ["FATAL", "WARNING", "INFO"] {
             for f in d.findings.iter().filter(|f| f.severity == sev) {
                 let id = f.rule_id.as_deref().unwrap_or(if f.source == "SCHEMA" {
                     "schema"
@@ -103,6 +109,9 @@ pub fn render_text(report: &RunReport, color: bool) -> String {
                 }
             }
         }
+    }
+    for n in &report.notices {
+        let _ = writeln!(out, "note: {} ({})", n.message, n.code);
     }
     let s = &report.summary;
     let _ = writeln!(

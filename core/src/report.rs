@@ -1,6 +1,9 @@
 use crate::*;
 use serde::Serialize;
 
+/// Of every JSON object ispan prints (02 "V1: JSON Schema 1").
+pub(crate) const SCHEMA_VERSION: &str = "1";
+
 #[derive(Clone, Debug, Serialize)]
 pub struct Info {
     pub name: &'static str,
@@ -35,6 +38,8 @@ pub struct RulesInfo {
 pub struct ProfileInfo {
     pub id: Option<String>,
     pub version: Option<String>,
+    /// `ARGUMENT`, `RULES_USE` or `DATE`.
+    pub selected_by: Option<&'static str>,
     pub rules: Option<RulesInfo>,
 }
 impl ProfileInfo {
@@ -43,6 +48,7 @@ impl ProfileInfo {
         Self {
             id: pair.map(|x| x.0.into()),
             version: pair.and_then(|x| x.1).map(Into::into),
+            selected_by: None,
             rules: None,
         }
     }
@@ -50,6 +56,7 @@ impl ProfileInfo {
         Self {
             id: Some(p.id.clone()),
             version: Some(p.version.clone()),
+            selected_by: Some(p.selected_by),
             rules,
         }
     }
@@ -60,14 +67,24 @@ pub struct RulesList {
     pub schema_version: &'static str,
     pub tool: Info,
     pub cache_dir: Option<String>,
+    /// What `ispan rules use` recorded.
+    pub selection: Vec<Selected>,
     pub profiles: Vec<Row>,
     pub run_error: Option<Problem>,
+}
+#[derive(Clone, Debug, Serialize)]
+pub struct Selected {
+    pub id: String,
+    pub version: String,
 }
 #[derive(Serialize)]
 pub struct Row {
     pub id: String,
     pub version: String,
     pub status: &'static str,
+    /// Whether `--profile <id>` without a version uses this one today.
+    pub selected: bool,
+    pub mandatory_from: Option<String>,
     pub rules: Option<RulesInfo>,
     pub reason: Option<String>,
 }
@@ -110,10 +127,14 @@ pub struct DocumentReport {
     pub kind: &'static str,
     pub path: Option<String>,
     pub document_type: Option<&'static str>,
+    /// The scenario of the rule set that matched, where the profile has scenarios.
+    pub scenario: Option<String>,
     pub verdict: Verdict,
     pub checks: Vec<CheckRun>,
     pub findings: Vec<Finding>,
     pub error: Option<Problem>,
+    /// The same document under the version of `RunReport::compare`.
+    pub compare: Option<DocumentCompare>,
 }
 impl DocumentReport {
     pub(crate) fn new(input: usize, kind: &'static str) -> Self {
@@ -122,10 +143,12 @@ impl DocumentReport {
             kind,
             path: (kind == "STDIN").then(|| "<stdin>".to_owned()),
             document_type: None,
+            scenario: None,
             verdict: Verdict::InputError,
             checks: vec![],
             findings: vec![],
             error: None,
+            compare: None,
         }
     }
     pub(crate) fn stop(mut self, v: Verdict, e: Problem) -> Self {
@@ -143,6 +166,7 @@ pub struct Summary {
     pub unsupported: usize,
     pub input_error: usize,
     pub findings: usize,
+    pub info: usize,
     pub explained_findings: usize,
     pub exit_code: u8,
 }
@@ -153,6 +177,7 @@ impl Summary {
             s.entries += 1;
             s.exit_code = s.exit_code.max(d.verdict.exit());
             s.findings += d.findings.len();
+            s.info += d.findings.iter().filter(|f| f.severity == "INFO").count();
             s.explained_findings += d
                 .findings
                 .iter()
@@ -169,6 +194,40 @@ impl Summary {
         s
     }
 }
+/// The other version of the profile that this run was compared with.
+#[derive(Debug, Serialize)]
+pub struct CompareInfo {
+    pub version: String,
+    pub mandatory_from: Option<String>,
+    pub rules: Option<RulesInfo>,
+    pub fail_on_next: bool,
+    pub summary: Summary,
+}
+#[derive(Debug, Serialize)]
+pub struct DocumentCompare {
+    pub verdict: Verdict,
+    pub checks: Vec<CheckRun>,
+    pub findings: Vec<Finding>,
+    pub error: Option<Problem>,
+    /// `None`: a check of one side did not run, so the difference is not known.
+    pub changes: Option<Vec<Change>>,
+}
+#[derive(Debug, Serialize)]
+pub struct Change {
+    /// `NEW`, `GONE`, `STRICTER` or `LOOSER`.
+    pub change: &'static str,
+    pub rule_id: Option<String>,
+    pub location: Option<String>,
+    pub bt: Vec<String>,
+    pub base_severity: Option<&'static str>,
+    pub next_severity: Option<&'static str>,
+}
+/// Advice that changes neither a verdict nor the exit code.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct Notice {
+    pub code: &'static str,
+    pub message: String,
+}
 #[derive(Debug, Serialize)]
 pub struct RunReport {
     pub schema_version: &'static str,
@@ -176,6 +235,8 @@ pub struct RunReport {
     pub engine: Info,
     pub profile: ProfileInfo,
     pub masked: bool,
+    pub notices: Vec<Notice>,
+    pub compare: Option<CompareInfo>,
     pub summary: Summary,
     pub documents: Vec<DocumentReport>,
     pub run_error: Option<Problem>,
@@ -194,11 +255,13 @@ impl RunReport {
     ) -> Self {
         let summary = Summary::count(&documents);
         Self {
-            schema_version: "0",
+            schema_version: SCHEMA_VERSION,
             tool: tool(),
             engine,
             profile,
             masked: true,
+            notices: vec![],
+            compare: None,
             summary,
             documents,
             run_error: None,

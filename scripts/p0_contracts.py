@@ -11,7 +11,7 @@ BIN = Path("target/debug/ispan").resolve()
 READY = Path(os.environ["ISPAN_RULES_DIR"]).resolve()
 GOLD = Path("cli/tests/golden")
 GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
-PROFILE = ["--profile", "peppol"]
+PROFILE = ["--profile", "peppol@3.0.22"]
 JSON = ["--format", "json"]
 SENTINEL = "XX00TEST_PRIVATE"
 totals = Counter()
@@ -39,13 +39,14 @@ def check(args, code, cache=READY, data=b"", gold=None, run_error=None):
     p = run(["check", *args, *JSON], code, cache, data)
     assert not p.stderr
     report = json.loads(p.stdout)
-    assert report["masked"] is True and report["schema_version"] == "0"
+    assert report["masked"] is True and report["schema_version"] == "1"
     assert report["tool"]["version"] == json.loads(Path("versions.lock.json").read_text())["workspace"]
     report["tool"]["version"] = "<version>"
     docs = report["documents"]
     summary = Counter(d["verdict"].lower() for d in docs)
     expected = {k: summary[k] for k in ("pass","fail","input_error","incomplete","unsupported")}
     expected.update(entries=len(docs), findings=sum(len(d["findings"]) for d in docs),
+                    info=sum(f["severity"] == "INFO" for d in docs for f in d["findings"]),
                     explained_findings=sum(f['explanation'] is not None for d in docs for f in d['findings']),
                     exit_code=code)
     assert report["summary"] == expected
@@ -134,9 +135,9 @@ def suite(root):
     for cache in [missing, broken]:
         result = run(["check", hidden, *PROFILE], 5, cache)
         assert not result.stdout and len(result.stderr.splitlines()) == 2
-        assert result.stderr.count(b'ispan rules fetch peppol') == 1
+        assert result.stderr.count(b'ispan rules fetch peppol@3.0.22') == 1
         obj = json.loads(run(["check", hidden, *PROFILE, *JSON], 5, cache).stdout)
-        assert "ispan rules fetch peppol" in obj["run_error"]["message"]
+        assert "ispan rules fetch peppol@3.0.22" in obj["run_error"]["message"]
     totals["cache-errors"] += 5
     assert not missing.exists()
     listing(missing,"MISSING","list-missing")
