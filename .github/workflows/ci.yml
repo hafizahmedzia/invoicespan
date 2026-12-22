@@ -109,11 +109,16 @@ jobs:
           export ISPAN_RULES_DIR="$base/cache"
           python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
           python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
-          pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
-          curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
-          tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
-          test -d "$base/rules/unit-UBL-PEPPOL"
-          echo "ISPAN_CONFORMANCE_DIR=$base/rules" >> "$GITHUB_ENV"
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.1.0
+          for key in commit commit_3_1_0; do
+            pin="$(jq -er --arg key "$key" '.peppol[$key] | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
+            mkdir "$base/$key"
+            curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/$key.tar.gz"
+            tar -xzf "$base/$key.tar.gz" -C "$base/$key" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
+            test -d "$base/$key/rules/unit-UBL-PEPPOL"
+          done
+          echo "ISPAN_CONFORMANCE_DIR=$base/commit/rules" >> "$GITHUB_ENV"
+          echo "ISPAN_CONFORMANCE_DIR_3_1_0=$base/commit_3_1_0/rules" >> "$GITHUB_ENV"
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check every Invoice and Credit Note expectation and both negative controls
         run: cargo test --locked -p invoicespan-core -- --include-ignored --nocapture
@@ -201,6 +206,7 @@ jobs:
       - name: Check each synthetic sample with this build
         run: |
           # Reuse the verified cache in the next process.
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.1.0
           python3 -B scripts/p0_samples.py
       - name: Run the published example on the mixed folder and verify its expected rejection
         shell: bash

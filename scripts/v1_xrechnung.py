@@ -38,9 +38,14 @@ def java(*args):
 def mutants(root, files, target):
     sheets = [f"xr{k.lower()}={next(root.glob(f'xrechnung-config/**/XRechnung-{k}-validation.xsl'))}"
               for k in ("UBL", "CII")]
-    target.mkdir()
-    java(root / "xml-mutate.jar", "--mode", "MUTATE", "--target", target,
-         "--schematron", sheets[0], "--schematron", sheets[1], *files)
+    def part(i):
+        folder = target / str(i)
+        folder.mkdir(parents=True)
+        java(root / "xml-mutate.jar", "--mode", "MUTATE", "--target", folder,
+             "--schematron", sheets[0], "--schematron", sheets[1], *files[i::WORKERS])
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        list(pool.map(part, range(WORKERS)))
     return sorted(p for p in target.rglob("*") if p.is_file())
 
 

@@ -42,16 +42,16 @@ impl Choice {
         Self { today: day.into() }
     }
     pub fn today() -> Self {
-        let seconds = std::time::SystemTime::now()
+        let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
-        Self::on(iso_day(seconds / 86_400))
+        Self::on(iso_day(now))
     }
 }
-/// The Gregorian date `days` after 1970-01-01.
-fn iso_day(days: u64) -> String {
+/// The Gregorian date (UTC) `seconds` after 1970-01-01T00:00Z.
+fn iso_day(seconds: u64) -> String {
     let leap = |y: u64| y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400));
-    let (mut year, mut left) = (1970, days);
+    let (mut year, mut left) = (1970, seconds / 86_400);
     while left >= 365 + u64::from(leap(year)) {
         left -= 365 + u64::from(leap(year));
         year += 1;
@@ -216,7 +216,35 @@ mod tests {
             (47_540, "2100-02-28"),
             (47_541, "2100-03-01"),
         ] {
-            assert_eq!(iso_day(days), expected);
+            assert_eq!(iso_day(days * 86_400), expected);
+            assert_eq!(iso_day(days * 86_400 + 86_399), expected);
+        }
+    }
+
+    #[test]
+    fn the_default_and_the_notice_follow_the_calendar() {
+        // 2027-02-21T23:59:59Z and one second later.
+        for (seconds, version) in [(1_803_254_399, "3.0.22"), (1_803_254_400, "3.1.0")] {
+            let choice = Choice::on(iso_day(seconds));
+            let default = load_profile("peppol", &choice).unwrap();
+            assert_eq!(
+                (default.version.as_str(), default.selected_by),
+                (version, "DATE")
+            );
+            assert_eq!(notices(&default, &choice), []);
+            let next = load_profile("peppol@3.1.0", &choice).unwrap();
+            assert_eq!(notices(&next, &choice), []);
+            let old = load_profile("peppol@3.0.22", &choice).unwrap();
+            let expected = (version == "3.1.0").then(|| Notice {
+                code: "RULES_OUTDATED",
+                message: "peppol 3.1.0 is mandatory since 2027-02-22; this run used 3.0.22".into(),
+            });
+            assert_eq!(notices(&old, &choice), Vec::from_iter(expected));
+            let xr = load_profile("xrechnung", &choice).unwrap();
+            assert_eq!(
+                (xr.version.as_str(), notices(&xr, &choice)),
+                ("3.0.2", vec![])
+            );
         }
     }
 

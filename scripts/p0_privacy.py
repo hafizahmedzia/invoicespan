@@ -190,7 +190,7 @@ def precedence(box):
     for args, terminal, code, wanted in [
         ([PRIVATE], False, 2, "BAD_ARGUMENT"),
         ([PRIVATE, "--profile", "xyz"], False, 2, "BAD_ARGUMENT"),
-        ([PRIVATE, "--profile", "peppol@3.1.0"], False, 4, "NOT_SUPPORTED"),
+        ([PRIVATE, "--profile", "en16931"], False, 4, "NOT_SUPPORTED"),
         (["-", "-", "--profile", "peppol@3.0.22"], False, 2, "SHOW_VALUES_NOT_ALLOWED"),
         ([PRIVATE, "--profile", "peppol@3.0.22"], False, 2, "SHOW_VALUES_NOT_ALLOWED"),
         (["-", "-", "--profile", "peppol@3.0.22"], True, 2, "BAD_ARGUMENT"),

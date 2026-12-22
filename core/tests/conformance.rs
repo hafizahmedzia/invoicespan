@@ -93,13 +93,35 @@ fn files(root: &Path) -> Vec<PathBuf> {
     result.sort();
     result
 }
+/// Documents and expectations of one official release, counted from its files.
+struct Release {
+    profile: &'static str,
+    dir: &'static str,
+    counts: (usize, usize, usize, usize),
+}
 #[test]
 #[ignore = "requires the pinned official tests and verified rules; mandatory in conformance CI"]
-fn official_cases() {
-    let dir = PathBuf::from(std::env::var_os("ISPAN_CONFORMANCE_DIR").unwrap());
+fn official_cases_3_0_22() {
+    official_cases(&Release {
+        profile: "peppol@3.0.22",
+        dir: "ISPAN_CONFORMANCE_DIR",
+        counts: (581, 93, 4, 683),
+    });
+}
+#[test]
+#[ignore = "requires the pinned official tests and verified rules; mandatory in conformance CI"]
+fn official_cases_3_1_0() {
+    official_cases(&Release {
+        profile: "peppol@3.1.0",
+        dir: "ISPAN_CONFORMANCE_DIR_3_1_0",
+        counts: (617, 94, 4, 762),
+    });
+}
+fn official_cases(release: &Release) {
+    let dir = PathBuf::from(std::env::var_os(release.dir).unwrap());
     let cache = PathBuf::from(std::env::var_os("ISPAN_RULES_DIR").unwrap());
     let rules = load_rules(
-        &load_profile("peppol@3.0.22", &Choice::today()).unwrap(),
+        &load_profile(release.profile, &Choice::today()).unwrap(),
         Some(&cache),
     )
     .unwrap();
@@ -168,7 +190,10 @@ fn official_cases() {
             }
         }
     }
-    eprintln!("{totals:?} missing_stylesheet_rejected={removed} wrong_severity_rejected={changed}");
+    eprintln!(
+        "{} {totals:?} missing_stylesheet_rejected={removed} wrong_severity_rejected={changed}",
+        release.profile
+    );
     assert!(totals.green() && removed && changed);
     assert_eq!(
         (
@@ -177,7 +202,7 @@ fn official_cases() {
             totals.order,
             totals.expected
         ),
-        (581, 93, 4, 683)
+        release.counts
     );
 }
 #[test]

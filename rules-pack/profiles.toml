@@ -15,6 +15,19 @@ explanations = "explanations/peppol-3.0.22.toml"
 bt_map = "bt-map/peppol-3.0.22.toml"
 
 [[profile]]
+id = "peppol"
+version = "3.1.0"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+engine_rule_set = "peppol-bis-billing-ubl-3.1.0"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+stylesheets = ["CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"]
+fail_closed = true
+mandatory_from = "2027-02-22"
+explanations = "explanations/peppol-3.1.0.toml"
+bt_map = "bt-map/peppol-3.1.0.toml"
+
+[[profile]]
 id = "xrechnung"
 version = "3.0.2"
 engine = "einvoice-validator"
@@ -35,11 +48,6 @@ scenarios = [
 ]
 explanations = "explanations/xrechnung-3.0.2.toml"
 bt_map = "bt-map/xrechnung-3.0.2.toml"
-
-[[unsupported]]
-id = "peppol"
-version = "3.1.0"
-reason = "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
 
 [[unsupported]]
 id = "en16931"

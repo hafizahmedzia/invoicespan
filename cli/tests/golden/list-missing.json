@@ -17,6 +17,15 @@
       "reason": "not fetched; run: ispan rules fetch peppol@3.0.22"
     },
     {
+      "id": "peppol",
+      "version": "3.1.0",
+      "status": "MISSING",
+      "selected": false,
+      "mandatory_from": "2027-02-22",
+      "rules": null,
+      "reason": "not fetched; run: ispan rules fetch peppol@3.1.0"
+    },
+    {
       "id": "xrechnung",
       "version": "3.0.2",
       "status": "MISSING",
@@ -24,15 +33,6 @@
       "mandatory_from": null,
       "rules": null,
       "reason": "not fetched; run: ispan rules fetch xrechnung@3.0.2"
-    },
-    {
-      "id": "peppol",
-      "version": "3.1.0",
-      "status": "UNSUPPORTED",
-      "selected": false,
-      "mandatory_from": null,
-      "rules": null,
-      "reason": "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
     },
     {
       "id": "en16931",

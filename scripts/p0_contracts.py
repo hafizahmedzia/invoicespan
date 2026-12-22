@@ -1,5 +1,6 @@
 """Offline CLI contracts with independent expected results and full JSON snapshots."""
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json
 import os
@@ -74,7 +75,7 @@ def listing(cache, states, name=None):
     else:
         assert Path(result["cache_dir"]).resolve() == cache.resolve()
         result["cache_dir"] = "<cache>"
-        assert [p["status"] for p in result["profiles"]] == [*states, *["UNSUPPORTED"] * 2]
+        assert [p["status"] for p in result["profiles"]] == [*states, "UNSUPPORTED"]
     snapshot(name, result)
 
 
@@ -164,12 +165,29 @@ def xrechnung():
     totals["xrechnung"] += 1
 
 
+def next_release():
+    """The same documents under Peppol 3.1.0."""
+    kvk = GOOD.replace(b'schemeID="0088">0000000000000', b'schemeID="0106">0000')
+    profile = next(line for line in GOOD.splitlines(keepends=True) if b"<cbc:ProfileID>" in line)
+    for version, xml, code, rules in [
+        ("3.1.0", GOOD, 0, {}), ("3.1.0", CREDIT, 0, {}),
+        ("3.0.22", kvk, 0, {"PEPPOL-COMMON-R054": "WARNING"}), ("3.1.0", kvk, 1, {"PEPPOL-COMMON-R054": "FATAL"}),
+        ("3.0.22", GOOD.replace(profile, b""), 1, {"PEPPOL-EN16931-R001": "FATAL", "PEPPOL-EN16931-R007": "FATAL"}),
+        ("3.1.0", GOOD.replace(profile, b""), 1,
+         {"PEPPOL-EN16931-R001": "FATAL", "PEPPOL-EN16931-R007": "FATAL", "PEPPOL-EN16931-R276": "FATAL"}),
+    ]:
+        doc = check(["-", "--profile", "peppol@" + version], code, data=xml, release=version)[0]
+        assert {f["rule_id"]: f["severity"] for f in doc["findings"]} == rules
+        assert len(doc["checks"]) == 3 and all(c["status"] == "RAN" for c in doc["checks"])
+        totals["next-release"] += 1
+
+
 def suite(root):
     missing = root / "none"
     hidden = root / (SENTINEL + ".xml")
     broken = root / "broken"
     shutil.copytree(READY/"rules",broken/"rules")
-    next(broken.glob("rules/peppol-*/xslt/*.xslt")).write_bytes(b"invalid")
+    next(broken.glob("rules/peppol-*-3.0.22/xslt/*.xslt")).write_bytes(b"invalid")
     for args in [["--show-values=yes"],["--unknown"],["--format","bad"],["--profile"]]:
         p = run(["check",hidden,*JSON,*args],2,missing)
         assert not p.stdout and p.stderr
@@ -179,7 +197,7 @@ def suite(root):
         ([hidden,"--profile","xyz"],2,"BAD_ARGUMENT","r2-unknown",missing),
         ([hidden,"--profile","peppol@9.9"],2,"BAD_ARGUMENT","r2-version",missing),
         ([hidden,"--profile","en16931"],4,"NOT_SUPPORTED","r3",missing),
-        ([hidden,"--profile","peppol@3.1.0"],4,"NOT_SUPPORTED","r3-version",missing),
+        ([hidden,"--profile","en16931@1.3.17"],4,"NOT_SUPPORTED","r3-version",missing),
         (["-","-","--profile","en16931"],4,"NOT_SUPPORTED",None,missing),
         (["-","-",*PROFILE],2,"BAD_ARGUMENT","r5",missing),
         ([hidden,*PROFILE],5,"RULES_MISSING","r6-missing",missing),
@@ -197,12 +215,12 @@ def suite(root):
         assert "ispan rules fetch peppol@3.0.22" in obj["run_error"]["message"]
     totals["cache-errors"] += 5
     assert not missing.exists()
-    listing(missing,["MISSING"] * 2,"list-missing")
-    listing(READY,["READY"] * 2,"list-ready")
-    listing(broken,["INVALID", "READY"],"list-invalid")
+    listing(missing,["MISSING"] * 3,"list-missing")
+    listing(READY,["READY"] * 3,"list-ready")
+    listing(broken,["INVALID", "READY", "READY"],"list-invalid")
     listing(None,None,"list-no-cache")
     totals["list"]+=4
-    assert run(["rules","list"],0).stdout.count(b"unsupported")==2
+    assert run(["rules","list"],0).stdout.count(b"unsupported")==1
     for profile,code in [("xyz",2),("en16931",4)]:
         run(["rules","fetch",profile],code,missing)
         totals["fetch-profile"]+=1
@@ -226,9 +244,10 @@ def suite(root):
             assert d["error"]["code"]=="INCOMPLETE"
         totals["whole"]+=1
 
-    explanations()
-    credit_notes()
-    xrechnung()
+    # Each group only reads the verified cache.
+    with ThreadPoolExecutor(4) as pool:
+        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, next_release)]:
+            job.result()
 
     def depth(n):
         return (b'<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">'

@@ -45,6 +45,43 @@
       "reason": null
     },
     {
+      "id": "peppol",
+      "version": "3.1.0",
+      "status": "READY",
+      "selected": false,
+      "mandatory_from": "2027-02-22",
+      "rules": {
+        "release": "3.1.0",
+        "sources": [
+          {
+            "what": "the Peppol BIS Billing 3.1.0 release archive",
+            "file": "peppol-bis-invoice-3-3.1.0.tar.gz",
+            "algorithm": "SHA-256",
+            "digest": "a47bb325ca6681e1f779975e34fab2ad891bd5a29f68f68a589d7af3cd0d3d2f"
+          },
+          {
+            "what": "the ISO Schematron skeleton of ph-schematron-isosch 10.3.1",
+            "file": "ph-schematron-isosch-10.3.1.jar",
+            "algorithm": "SHA-256",
+            "digest": "f87dbacccf4a896ca315851107b2099ee210f83418cda6f65e8b1b87e3720bc0"
+          }
+        ],
+        "stylesheets": [
+          {
+            "name": "CEN-EN16931-UBL",
+            "version": "1.3.17",
+            "sha256": "8084f0a532549a19ca114501701c1976a1d20ec0cec8c2f470d99027a1a50fde"
+          },
+          {
+            "name": "PEPPOL-EN16931-UBL",
+            "version": "3.1.0",
+            "sha256": "4594015a4a2c05715dde9467aa849604ae9e1bd8d83f5522d0cca400413cb64f"
+          }
+        ]
+      },
+      "reason": null
+    },
+    {
       "id": "xrechnung",
       "version": "3.0.2",
       "status": "READY",
@@ -74,15 +111,6 @@
         ]
       },
       "reason": null
-    },
-    {
-      "id": "peppol",
-      "version": "3.1.0",
-      "status": "UNSUPPORTED",
-      "selected": false,
-      "mandatory_from": null,
-      "rules": null,
-      "reason": "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
     },
     {
       "id": "en16931",

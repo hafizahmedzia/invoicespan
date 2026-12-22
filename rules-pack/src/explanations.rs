@@ -25,7 +25,11 @@ macro_rules! embed {
         }
     };
 }
-static PACKS: [Embedded; 2] = [embed!("peppol-3.0.22"), embed!("xrechnung-3.0.2")];
+static PACKS: [Embedded; 3] = [
+    embed!("peppol-3.0.22"),
+    embed!("peppol-3.1.0"),
+    embed!("xrechnung-3.0.2"),
+];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
