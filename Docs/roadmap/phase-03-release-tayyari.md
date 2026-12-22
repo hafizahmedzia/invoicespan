@@ -11,7 +11,7 @@ Sirf kaghaz par. Push, merge, tag, `production` aur GitHub Release mein se kuch 
 | 1 | `production` mein jaane wali files ki list ([neeche](#production-mein-kya-jayega)) | Manzoor karein |
 | 2 | Pehli public release ka number | `0.3.0` ([kyun](#version)) |
 | 3 | Tag kis commit par | `development` ke us commit par jo jaancha gaya ([kyun](#tag-kahan)) |
-| 4 | `.github/workflows/` `production` mein | Nahin: wahan yeh kabhi chalte hi nahin |
+| 4 | `.github/workflows/` `production` mein | Nahin: `ci` aur `web` `development` par chalte hain, `release-build` tag par ([ADR-011](../decisions/ADR-011-do-branches.md)). Default branch `production` hai, is liye haath se ya tareekh se chalane ke liye file wahan chahiye hogi |
 | 5 | GitHub issue ka form jo asal invoice lagane se roke | Haan, release se pehle (chhota kaam) |
 | 6 | Mac aur Windows ki code signing (paid) | Abhi nahin; [muft raasta](#signing) README mein |
 
@@ -87,7 +87,7 @@ Har "Owner" wala qadam alag haan hai. Koi qadam fail ho to wahin rukna.
 3. **Owner:** push. Us se pehle `gitleaks git . --redact`.
 4. CI ki chhe jobs GitHub par, pehli dafa.
 5. README ka install command tag se, saaf container mein; phir `examples/github-actions.yml` ka hissa. CI isay checkout se chalati hai, tag se nahin.
-6. `gh workflow run release-build.yml --ref 0.1.0`: paanch platforms, kuch upload nahin. Windows aur macOS Intel pehli dafa yahin chalenge.
+6. `release-build` tag ke push par khud chalta hai (`0.2.2` se): paanch platforms, kuch upload nahin. Windows aur macOS Intel pehli dafa yahin chalenge.
 
 **B. Aakhri jaanch `development` par** (`staging` branch nahin; tareeqe par owner ki haan `Pending`)
 

@@ -57,7 +57,7 @@ README ke commands jaise likhe hain waise chalte hain? `Docs/architecture` aur a
 2. Wazahat pages (`web/`) bhi `rules-pack/` ki TOML parhte hain: TOML badle to `web/` ke checks bhi chalao. Un ki jaanch ki apni [brief](codex-w0-review-2026-12-22.md) hai.
 3. `gitleaks git . --redact`, phir push, phir saare GitHub CI jobs. `xrechnung` GitHub par pehli dafa chalega, baqi jobs badal chuki hain. Un ke qadam local container mein pass hain (report).
 4. Tag ke baad README ka install command aur `examples/github-actions.yml` tag se chalao; CI misaal ko checkout se chalati hai.
-5. `gh workflow run release-build.yml --ref development`: paanch platforms. Windows aur macOS Intel wahin pehli dafa chalenge. Yeh kuch shaya nahin karta; artifact ya release ka step mat jorna. Release ka raasta alag kaghaz mein: [release ki tayyari](../roadmap/phase-03-release-tayyari.md); us ki jaanch bhi is brief ka hissa hai (files ki list, licenses, rollback).
+5. `release-build` version ke tag ke push par khud chalta hai (haath se nahin: default branch `production` hai): paanch platforms. Windows aur macOS Intel wahin pehli dafa chalenge. Yeh kuch shaya nahin karta; artifact ya release ka step mat jorna. Release ka raasta alag kaghaz mein: [release ki tayyari](../roadmap/phase-03-release-tayyari.md); us ki jaanch bhi is brief ka hissa hai (files ki list, licenses, rollback).
 
 ## Mana
 

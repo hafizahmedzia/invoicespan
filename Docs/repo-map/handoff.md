@@ -2,7 +2,7 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
-**2026-12-22 · Claude, sab kuch `development` mein** — Owner ke kehne par CLI V1 (`0.1.0`, `1850718`) aur wazahat pages (`0.2.0`, `8437ed4`) `development` mein merge, Codex ki jaanch se pehle. Ab sirf do branches: `development` aur `production` ([ADR-011](../decisions/ADR-011-do-branches.md)). Mile hue code ka `core/`, `cli/`, `rules-pack/`, `vendor/`, `scripts/` aur `web/` branches se bilkul wahi hai. **Agla:** Codex `development` par dono briefs chalaye: [CLI](../briefs/codex-cli-v1-review-2026-12-22.md) aur [pages](../briefs/codex-w0-review-2026-12-22.md); findings Claude theek karega. **Phir:** GitHub CI (Windows aur Intel Mac pehli dafa), [release ki tayyari](../roadmap/phase-03-release-tayyari.md) ke owner ke faisle, release. Neeche jahan `claude/cli-v1` ya `claude/w0-wazahat-pages` likha hai woh merge se pehle ka record hai.
+**2026-12-22 · Claude, sab kuch `development` mein** — Owner ke kehne par CLI V1 (`0.1.0`, `1850718`) aur wazahat pages (`0.2.0`, `8437ed4`) `development` mein merge, Codex ki jaanch se pehle. Ab GitHub par bhi sirf do branches: `production` (default, abhi khaali; logon ko yahi nazar aati hai) aur `development` ([ADR-011](../decisions/ADR-011-do-branches.md)). Mile hue code ka `core/`, `cli/`, `rules-pack/`, `vendor/`, `scripts/` aur `web/` branches se bilkul wahi hai. **Agla:** Codex `development` par dono briefs chalaye: [CLI](../briefs/codex-cli-v1-review-2026-12-22.md) aur [pages](../briefs/codex-w0-review-2026-12-22.md); findings Claude theek karega. **Phir:** GitHub CI (Windows aur Intel Mac pehli dafa), [release ki tayyari](../roadmap/phase-03-release-tayyari.md) ke owner ke faisle, release. Neeche jahan `claude/cli-v1` ya `claude/w0-wazahat-pages` likha hai woh merge se pehle ka record hai.
 
 Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
@@ -71,7 +71,8 @@ Aakhri update 2026-12-22, Claude · branch `claude/w0-wazahat-pages`, version au
 
 ## Tay Ho Chuka
 
-- 2026-12-22, owner. Sirf do branches, `development` aur `production`; baqi sab hata do. Codex ki jaanch merge ke baad `development` par, aur us ki findings Claude theek karega (ADR-011).
+- 2026-12-22, owner. `development` poori history aur version tags samet GitHub par jaye. `Docs/` ko logon se chhupane (alag private repo) ka sawal khula hai; faisla `Pending`.
+- 2026-12-22, owner. Sirf do branches, `development` aur `production`; default `production`, kaam `development` par; baqi sab hata di gayin (`staging`, 4 `claude/project-thread-*`, `claude/cli-v1`, `claude/w0-wazahat-pages`). Codex ki jaanch merge ke baad `development` par, aur us ki findings Claude theek karega (ADR-011).
 - 2026-12-22, owner. CLI V1 poora bane, kisi jawab ka intezar nahin. ZUGFeRD PDF, SARIF, German aur crates.io baad mein. Public release OpenPeppol ke license jawab ka intezar nahin karti ("Haan, release karein"; ADR-010 B); is se W0 ka G-01 (install page) bhi band. Un ki files repo ya binary mein phir bhi nahin.
 - 2026-12-17, owner. [ADR-006](../decisions/ADR-006-phase-3-hatana.md) manzoor. Phase 2 mein W0 ki manzoori sirf banane ke liye hai. Public karna alag faisla hai.
 - 2026-12-15, owner. Demand test round 2 mein Germany se 7, Slovakia se 4, Belgium se 6 aur 3 open-source teams. Dono batches par rabtay se pehle alag manzoori. Pehle round ke 8 candidates dobara shamil nahin honge.

@@ -1,10 +1,13 @@
 # Builds ispan for five platforms and uses each archive the way a new user does.
-# Started by hand only. It publishes nothing: no release, and no artifact either, because
+# Started by a version tag, or by hand. It publishes nothing: no release, and no artifact either, because
 # every GitHub user can download the artifacts of a public repository.
 name: Release build
 
 on:
+  # GitHub offers the manual start only for files on the default branch, and that is production.
   workflow_dispatch:
+  push:
+    tags: ["[0-9]*"]
 
 permissions:
   contents: read

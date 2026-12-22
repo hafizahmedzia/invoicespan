@@ -52,6 +52,7 @@ Database aur mobile layer nahin.
 
 ## Commands
 
+- **Test Ki Jagah (owner, 2026-12-16):** Har test aur build pehle OrbStack container mein; jo wahan na chal sake woh owner ko bata kar. Copy, build cache aur test data `~/Documents/<tool>/<kaam>/` mein (Codex, Claude, Antigravity apne apne folder mein); data volume ya database mitane se pehle owner se poocho. Poora rule: Console `AGENTS.md` → "Test, Build Aur Disk".
 - **Run Locally:** `cargo run -p invoicespan -- rules fetch peppol`, phir `cargo run -p invoicespan -- check <file.xml> --profile peppol`.
 - **Checks (Quality Gates, har commit se pehle):**
   - `cargo fmt --all --check`
@@ -61,7 +62,7 @@ Database aur mobile layer nahin.
   - `python3 scripts/check_versions.py` aur `python3 scripts/check_vendor.py`
 - **Conformance (CI job, aur engine ya rules badlein to local):** Peppol 3.0.22 aur 3.1.0 ke official unit tests pinned commits se, aur XRechnung ka KoSIT validator se muqabla (`scripts/v1_xrechnung.py`, Java sirf yahan); ghalat pass, ghalat reject, ghalat darja aur adhoore case 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#testing-ke-do-darje-p0g-01-p0r-02)).
 - **Wazahat:** matan ya rules badlein to `scripts/p0_coverage.py` (har fatal rule ki wazahat, sirf official BT, asal elements).
-- **Binaries:** `.github/workflows/release-build.yml`, sirf haath se; kuch upload nahin karta. Shaya karna Phase 3 aur owner ki haan.
+- **Binaries:** `.github/workflows/release-build.yml`, version ke tag par (haath se sirf tab jab file default branch mein ho); kuch upload nahin karta. Shaya karna Phase 3 aur owner ki haan.
 - **Secrets Scan:** `gitleaks git . --redact` push se pehle (aur CI mein).
 
 ## Environments
@@ -89,7 +90,7 @@ CLI aur library ka release (crates.io waghera) Pending.
 
 - **Commit:** `<type>: <wazahat> (vX.Y.Z)`; types `docs`, `feat`, `fix`, `chore`, `release`.
 - **Tag:** Usi commit par annotated tag `X.Y.Z` (bina `v`); published tag move ya overwrite nahin.
-- **Branches:** Kaam aur test `development` par, live `production`. Koi aur branch nahin (ADR-011).
+- **Branches:** Kaam aur test `development` par, live `production`. GitHub ki default branch `production` hai, is liye clone ke baad pehle `git switch development`. Koi aur branch nahin (ADR-011).
 - **Safety:** Force push nahin; secrets commit nahin; khatarnak commands sirf owner ki manzoori se.
 - **Production Actions:** Jo push, tag ya workflow production badal sakta ho, woh production kaam hai; sirf owner ki manzoori se.
 - **Production Mein Docs Nahin (owner, 2026-12-14):** `production` branch mein sirf code, `README.md`, `LICENSE` aur zaroori public files jayengi. `Docs/` folder aur workflow ki files (handoff, briefs, reports, `AGENTS.md` files) `production` mein kabhi nahin jayengi. Pehle code se pehle `production` mein kuch nahin. Jo agent pehli dafa `production` ke liye kaam ya prompt tayyar kare, woh yeh qaida us mein likhe aur bheji jaane wali files ki list owner se manzoor karwaye.
