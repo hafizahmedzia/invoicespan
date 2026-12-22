@@ -2,11 +2,18 @@ Document Status: In Use (2026-12-22)
 
 # InvoiceSpan ki haalat
 
-## Phase 1 · CLI V1 (2026-12-22, Claude, branch `claude/cli-v1`)
+## Phase 1 · CLI V1 (2026-12-22, `development` mein merge, `0.1.0`)
 
 - **Ho gaya:** engine test 35,347 files par, ghalat PASS 0 aur ghalat reject 0 ([report](../reports/claude-engine-test-v1-2026-12-22.md)); PRD aur architecture ka V1 hissa; [roadmap](../roadmap/phase-01-roadmap.md); [gap-finder](../reports/gap-finder-architecture-2026-12-22.md).
-- **Lock:** owner ne 2026-12-22 ko [ADR-008](../decisions/ADR-008-cli-v1.md), "Product Baseline v1" aur "Architecture Baseline v1" manzoor kiye. V1-01 se V1-10 `claude/cli-v1` par commit hain ([report](../reports/claude-cli-v1-2026-12-22.md)); push nahin. Ab Codex ki [jaanch](../briefs/codex-cli-v1-review-2026-12-22.md), phir merge aur GitHub CI (macOS Intel aur Windows ka pehla run wahin).
+- **Lock:** owner ne 2026-12-22 ko [ADR-008](../decisions/ADR-008-cli-v1.md), "Product Baseline v1" aur "Architecture Baseline v1" manzoor kiye. V1-01 se V1-13 `development` mein hain ([report](../reports/claude-cli-v1-2026-12-22.md)). Codex ki [jaanch](../briefs/codex-cli-v1-review-2026-12-22.md) aur GitHub CI (macOS Intel aur Windows ka pehla run wahin) baqi.
 - **Naya daaira (owner, 2026-12-22; [ADR-010](../decisions/ADR-010-cli-v1-poora.md)):** support report (V1-11), akela EN16931 (V1-12) aur CII (V1-13, [engine test](../reports/claude-engine-test-cii-2026-12-22.md)) bane. Release OpenPeppol ke jawab ka intezar nahin karegi (jawab nahin aaya, ijazat nahin di); neeche ki "Rok" is had tak khatam. Un ki koi file repo ya binary mein nahin.
+
+## Phase 2 · Wazahat Pages (2026-12-22, `development` mein merge, `0.2.0`)
+
+- **Ho gaya:** W0-01, CLI ke poore data par 737 rule pages ([report](../reports/claude-w0-wazahat-pages-2026-12-22.md)). Public nahin.
+- **Baqi:** Codex ki [jaanch](../briefs/codex-w0-review-2026-12-22.md), phir W0-02 (public deploy) owner ki alag haan se.
+
+**Branches:** sirf `development` aur `production` ([ADR-011](../decisions/ADR-011-do-branches.md)).
 
 Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
@@ -14,8 +21,8 @@ Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. 
 
 Phases ab [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md) ke mutabiq hain (0 P0, 1 CLI V1, 2 W0, 3 Release, 4 W1 Deferred, 5 Hosted API Deferred).
 
-- **Phase 1** ka faisla demand test ke nateeje par hoga. Batch A ki 10 teamon se rabtay ke liye owner ki haan baqi hai. OpenPeppol ki license wazahat tak bahari pilot ruka hai. [Issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) ka jawab bhi Pending hai.
-- **Phase 2** mein W0 ke wazahat pages Phase 0 ke baad banane ki manzoori hai. Abhi pages nahin bane. Public karne ke liye owner ki alag haan chahiye. [W0 ki shartein](../roadmap/master-roadmap.md#phase-2-wazahat-pages-w0) dekhein.
+- **Phase 1** ban chuka (upar). Batch A ki 10 teamon se rabtay ke liye owner ki haan baqi hai. [Issue #57](https://github.com/einvoice-validator/einvoice-validator/issues/57) ka jawab Pending hai.
+- **Phase 2** ke pages ban chuke (upar). Public karne ke liye owner ki alag haan chahiye. [W0 ki shartein](../roadmap/master-roadmap.md#phase-2-wazahat-pages-w0) dekhein.
 - **Phase 3** Release hai.
 
 ## Pichla record

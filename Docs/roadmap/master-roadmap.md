@@ -19,7 +19,7 @@ Document Status: Draft (2026-12-14; 2026-12-22 Phase 1 `Approved`, [ADR-008](../
 | 0 Demand Prototype (P0) | `ispan check` sirf Peppol 3.0.22 UBL Invoice, text/JSON, exit codes, masking, ~20 wazahatein, CI misaal | `0.0.x` | P0 ijazat aur D-01–D-08 (ho chuke); code ke liye P0-00 ke baad owner ki haan | `Approved` (P0) |
 | 1 CLI V1 | [phase-01](phase-01-roadmap.md): Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2, EN16931 akela (UBL Invoice, Credit Note; XRechnung aur EN16931 par CII bhi), compare, support report, rules update/use, har fatal rule ki wazahat, binaries ka build | `0.1.0` se | "Product Baseline v1 — Locked", "Architecture Baseline v1 — Locked" (demand test ki shart owner ne 2026-12-22 ko hatayi) | `Approved` (owner, 2026-12-22; ADR-008) |
 | 2 Wazahat Pages (W0) | Sirf static wazahat pages: har wazahat wale rule ID ka page, invoice upload ya engine nahin; neeche [Wazahat Pages](#phase-2-wazahat-pages-w0) | Repo ka agla khaali tag (Phase 1 se pehle bhi aa sakta hai) | P0-06 ke baad; public deploy owner ki alag haan se | `Approved` (owner, 2026-12-17) |
-| 3 Release | Staging, production, privacy test, license review, release. [Tayyari](phase-03-release-tayyari.md) likhi hui, manzoori baqi | `1.0.0` tak | Gap Finder `release`, Production Checklist | `Candidate` |
+| 3 Release | `development` par aakhri jaanch, production, privacy test, license review, release. [Tayyari](phase-03-release-tayyari.md) likhi hui, manzoori baqi | `1.0.0` tak | Gap Finder `release`, Production Checklist | `Candidate` |
 | 4 Browser Checker (W1) | Browser mein invoice ki jaanch (WASM, invoice browser se bahar nahin) | Abhi nahin | Sirf jab demand kamyab ho, aur owner ki haan | `Deferred` |
 | 5 Hosted API | Owner ka server | Abhi nahin | Sirf jab demand barhe; naya design aur us waqt ki ADR | `Deferred` |
 
@@ -37,7 +37,7 @@ Phases ki yeh tarteeb owner ne 2026-12-17 ko di ([ADR-007](../decisions/ADR-007-
 
 `Approved` (owner, 2026-12-17: "Wazahat pages manzoor"). Wajah, sources aur naap: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
 
-**Haalat (2026-12-22):** W0-01 (site, pages, checks) `claude/w0-wazahat-pages` par ban chuka; Codex ki jaanch aur merge baqi. W0-02 (public deploy) owner ki alag haan par. Tafseel: [phase-02-roadmap](phase-02-roadmap.md).
+**Haalat (2026-12-22):** W0-01 (site, pages, checks) `development` mein merge (`0.2.0`); Codex ki jaanch baqi. W0-02 (public deploy) owner ki alag haan par. Tafseel: [phase-02-roadmap](phase-02-roadmap.md).
 
 - **Host:** `invoicespan.ahmedzia.cc` (owner ka khayal, `Candidate`), Cloudflare Pages, muft. Server, Tunnel ya database nahin.
 - **W0 Wazahat pages (2 units):** har wazahat wale rule ID ka ek static page (field, wajah, fix ka ishara), sirf hamara Apache-2.0 matn `rules-pack/explanations/` se; CLI install ki guide ka link. Koi invoice upload nahin, koi engine nahin, koi OpenPeppol file nahin. Kab: P0-06 ke baad, demand ke jawab ke intezar mein bhi. Build manzoor; public deploy (Pages aur subdomain) owner ki alag haan ke baad.

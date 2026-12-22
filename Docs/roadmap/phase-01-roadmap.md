@@ -4,7 +4,7 @@ Document Status: Approved (owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli
 
 - **Maqsad:** `ispan` German ERP developer ke asal kaam ka tool bane: Peppol aur XRechnung ki UBL Invoice aur Credit Note, har lazmi rule ki saaf wazahat, aur agle Peppol version ki pehle se tayyari.
 - **Shuru ki shart:** demand test ki shart owner ne 2026-12-22 ko (chat) Phase 1 shuru karne ke liye hatayi. "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" owner ne 2026-12-22 ko diye (chat).
-- **Kaun:** code aur docs Claude (branch `claude/cli-v1`), jaanch Codex merge se pehle. Version aur tag merge par.
+- **Kaun:** code aur docs Claude , jaanch Codex (merge ke baad, [ADR-011](../decisions/ADR-011-do-branches.md)).
 - **Bunyaad:** [engine test 2](../reports/claude-engine-test-v1-2026-12-22.md), [PRD](../prd/01-prd.md), [architecture](../architecture/01-system-architecture.md#v1-phase-1).
 
 ## Daaira
@@ -22,7 +22,7 @@ Document Status: Approved (owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli
 
 Har unit apne tests ke saath, aur har unit par poore Quality Gates aur ab tak ke saare conformance.
 
-**Haalat (2026-12-22):** V1-01 se V1-13 ban gaye (`claude/cli-v1`, push nahin, GitHub CI abhi nahin chala). Codex ki jaanch aur V1-09 ka Windows aur macOS Intel wala saboot baqi, is liye Phase 1 abhi band nahin.
+**Haalat (2026-12-22):** V1-01 se V1-13 ban gaye aur `development` mein merge (`0.1.0`); GitHub CI abhi nahin chala. Codex ki jaanch aur V1-09 ka Windows aur macOS Intel wala saboot baqi, is liye Phase 1 abhi band nahin.
 
 | Unit | Kya | Pura kab |
 | --- | --- | --- |

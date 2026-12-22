@@ -3,7 +3,7 @@
 ## Project
 
 - **What:** Open-source toolkit jo e-invoices check karta hai aur validation errors saaf zaban mein samjhata hai. Phase 1: Rust core library, `ispan` CLI aur rules pack (Peppol BIS 3.0, XRechnung, EN16931).
-- **Project Type:** Large (`development`, `staging`, `production`).
+- **Project Type:** Large, 2 branches (`development`, `production`; owner, 2026-12-22, [ADR-011](Docs/decisions/ADR-011-do-branches.md)).
 - **Risk:** Medium (owner, 2026-12-14). Invoices mein karobari data hota hai; CLI, wazahat pages (Phase 2) aur baad ka koi bhi browser ya hosted version (Phase 4 aur 5, `Deferred`, [ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)) invoices kabhi save nahin karega.
 - **Customer / Decision Owner:** Hafiz Ahmed Zia (own product).
 - **Repo:** `hafizahmedzia/invoicespan` (public, open source; [ADR-001](Docs/decisions/ADR-001-public-open-source.md)).
@@ -20,9 +20,9 @@ P0 ka dhancha aur versions Stage 7 par tay ho kar ban chuke (0.0.25): structure 
 | --- | --- | --- | --- |
 | Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | V1 bana (Phase 1) |
 | CLI | `cli/` | `ispan` command, terminal aur CI ke liye | V1 bana (Phase 1) |
-| Rules pack | `rules-pack/` | Profiles, wazahat aur BT map (Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2); code se alag versions | V1 bana (Phase 1) |
+| Rules pack | `rules-pack/` | Profiles, wazahat aur BT map (Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2, EN16931; UBL aur CII); code se alag versions | V1 bana (Phase 1) |
 | Engine ki copy | `vendor/` | `einvoice-validator` 0.4.0 aur `einvoice-xpath-eval`, sirf Peppol 3.1.0 ke patch ke saath ([ADR-008](Docs/decisions/ADR-008-cli-v1.md) V1-A); haath se nahin badalna | V1 bana (Phase 1) |
-| Web | `web/` | Static site: wazahat pages (W0); browser checker (W1) baad mein | Phase 2 W0 `Approved`; Phase 4 W1 `Deferred` |
+| Web | `web/` | Static site: wazahat pages (W0); browser checker (W1) baad mein | W0 bana (Phase 2), public nahin; Phase 4 W1 `Deferred` |
 | Hosted API | `server/` (khaali) | Owner ka server, sirf jab demand barhe ([ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)); naam sirf `server/`, `api/` nahin | Phase 5 `Deferred` |
 
 Database aur mobile layer nahin.
@@ -39,7 +39,7 @@ Database aur mobile layer nahin.
 - **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
 - **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
 - **Engineering Rules:** Locked (Console 0.2.11) (owner, 2026-12-14; [ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). CLI par login, API, database, files, email aur mobile ke hisse `Not applicable`.
-- **Dhancha (manzoor, bana):** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)). Engine `einvoice-validator` 0.4.0 (`default-features = false`, `fetch`), `vendor/` ki patch wali copy se (ADR-008 V1-A); Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2. Sab exact versions aur commits `versions.lock.json` mein.
+- **Dhancha (manzoor, bana):** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)). Engine `einvoice-validator` 0.4.0 (`default-features = false`, `fetch`), `vendor/` ki patch wali copy se (ADR-008 V1-A); Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2, akela EN16931. Sab exact versions aur commits `versions.lock.json` mein.
 
 ## Architecture Boundaries
 
@@ -69,7 +69,6 @@ Database aur mobile layer nahin.
 | Environment | Server | Branch / Trigger | URL |
 | --- | --- | --- | --- |
 | Local | MacBook (OrbStack) | — | Pending |
-| Staging | Pending | `staging` branch; trigger Pending | Pending |
 | Production | Pending | `production`; deploy sirf owner manually | Pending |
 
 CLI aur library ka release (crates.io waghera) Pending.
@@ -90,7 +89,7 @@ CLI aur library ka release (crates.io waghera) Pending.
 
 - **Commit:** `<type>: <wazahat> (vX.Y.Z)`; types `docs`, `feat`, `fix`, `chore`, `release`.
 - **Tag:** Usi commit par annotated tag `X.Y.Z` (bina `v`); published tag move ya overwrite nahin.
-- **Branches:** Kaam `development` par, test `staging` par, live `production`.
+- **Branches:** Kaam aur test `development` par, live `production`. Koi aur branch nahin (ADR-011).
 - **Safety:** Force push nahin; secrets commit nahin; khatarnak commands sirf owner ki manzoori se.
 - **Production Actions:** Jo push, tag ya workflow production badal sakta ho, woh production kaam hai; sirf owner ki manzoori se.
 - **Production Mein Docs Nahin (owner, 2026-12-14):** `production` branch mein sirf code, `README.md`, `LICENSE` aur zaroori public files jayengi. `Docs/` folder aur workflow ki files (handoff, briefs, reports, `AGENTS.md` files) `production` mein kabhi nahin jayengi. Pehle code se pehle `production` mein kuch nahin. Jo agent pehli dafa `production` ke liye kaam ya prompt tayyar kare, woh yeh qaida us mein likhe aur bheji jaane wali files ki list owner se manzoor karwaye.

@@ -2,13 +2,15 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-22 · Claude, sab kuch `development` mein** — Owner ke kehne par CLI V1 (`0.1.0`, `1850718`) aur wazahat pages (`0.2.0`, `8437ed4`) `development` mein merge, Codex ki jaanch se pehle. Ab sirf do branches: `development` aur `production` ([ADR-011](../decisions/ADR-011-do-branches.md)). Mile hue code ka `core/`, `cli/`, `rules-pack/`, `vendor/`, `scripts/` aur `web/` branches se bilkul wahi hai. **Agla:** Codex `development` par dono briefs chalaye: [CLI](../briefs/codex-cli-v1-review-2026-12-22.md) aur [pages](../briefs/codex-w0-review-2026-12-22.md); findings Claude theek karega. **Phir:** GitHub CI (Windows aur Intel Mac pehli dafa), [release ki tayyari](../roadmap/phase-03-release-tayyari.md) ke owner ke faisle, release. Neeche jahan `claude/cli-v1` ya `claude/w0-wazahat-pages` likha hai woh merge se pehle ka record hai.
+
 Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
 Phases ab [ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md) ke mutabiq hain (0 P0, 1 CLI V1, 2 W0, 3 Release, 4 W1 Deferred, 5 Hosted API Deferred).
 
-W0 `Approved` hai. Is daur mein web ke pages nahin banaye. [Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
+[Maujooda haalat](status.md#maujooda-faisle) aur [roadmap](../roadmap/master-roadmap.md) dekhein.
 
-README aur GitHub Actions ki misaal dono `0.0.27` install karte hain. Dono tags par README ki 5/5 commands alag saaf containers mein jaanchi gayin. `0.0.27` chuna kyunke rules ghayab hon to JSON mein bhi fetch ki command milti hai.
+2026-12-17 par README aur GitHub Actions ki misaal dono `0.0.27` install karte the (ab `0.1.0`). Dono tags par README ki 5/5 commands alag saaf containers mein jaanchi gayin. `0.0.27` chuna kyunke rules ghayab hon to JSON mein bhi fetch ki command milti hai.
 
 ## Pichla record
 
@@ -69,6 +71,8 @@ Aakhri update 2026-12-22, Claude · branch `claude/w0-wazahat-pages`, version au
 
 ## Tay Ho Chuka
 
+- 2026-12-22, owner. Sirf do branches, `development` aur `production`; baqi sab hata do. Codex ki jaanch merge ke baad `development` par, aur us ki findings Claude theek karega (ADR-011).
+- 2026-12-22, owner. CLI V1 poora bane, kisi jawab ka intezar nahin. ZUGFeRD PDF, SARIF, German aur crates.io baad mein. Public release OpenPeppol ke license jawab ka intezar nahin karti ("Haan, release karein"; ADR-010 B); is se W0 ka G-01 (install page) bhi band. Un ki files repo ya binary mein phir bhi nahin.
 - 2026-12-17, owner. [ADR-006](../decisions/ADR-006-phase-3-hatana.md) manzoor. Phase 2 mein W0 ki manzoori sirf banane ke liye hai. Public karna alag faisla hai.
 - 2026-12-15, owner. Demand test round 2 mein Germany se 7, Slovakia se 4, Belgium se 6 aur 3 open-source teams. Dono batches par rabtay se pehle alag manzoori. Pehle round ke 8 candidates dobara shamil nahin honge.
 - 2026-12-15, owner. 8 candidates ki shortlist se pehli 6 teamon ko ek ek research paigham bhejne ki manzoori di.
@@ -183,4 +187,4 @@ Codex 0.0.24 ki paanch jobs ke baad P0-06 ka audit kare.
 
 ## Agla qadam
 
-Phase 1 ka faisla demand test ke nateeje par hoga. W0 wazahat pages Phase 0 ke baad ban sakte hain. Public karne se pehle owner ki alag haan lein.
+Codex ki dono jaanchein `development` par (upar). Pages public karne aur release se pehle owner ki alag haan lein.

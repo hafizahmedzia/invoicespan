@@ -3,7 +3,7 @@ Document Status: Draft (2026-12-22; owner chalayenge)
 # Codex Ke Liye: W0-01 Ki Jaanch
 
 - **Kis Ke Liye:** Codex
-- **Branch:** `claude/w0-wazahat-pages`, `development` `53883a1` se
+- **Branch:** `development` (owner ne 2026-12-22 ko jaanch se pehle merge karwaya, [ADR-011](../decisions/ADR-011-do-branches.md)). Pages ka diff: `git diff 1850718 8437ed4`
 - **Parho:** [report](../reports/claude-w0-wazahat-pages-2026-12-22.md), [phase-02-roadmap](../roadmap/phase-02-roadmap.md), [ADR-009](../decisions/ADR-009-web-ka-stack.md), `web/AGENTS.md`
 - **Nateeja:** `Docs/reports/codex-w0-review-<tareekh>.md`. Pehle sirf findings (Blocker, Important, Minor); code owner ki haan ke baad.
 
@@ -29,16 +29,9 @@ Document Status: Draft (2026-12-22; owner chalayenge)
 
 ## Poore Data Par Chalao
 
-Branches ko merge kiye baghair, repo se:
-
-```bash
-mkdir -p ~/Documents/Codex/invoicespan-w0-merged
-git archive "$(git merge-tree --write-tree claude/w0-wazahat-pages claude/cli-v1)" | tar -x -C ~/Documents/Codex/invoicespan-w0-merged
-```
-
-Phir us folder ke `web/` mein `web/AGENTS.md` ki commands. Umeed: 737 rule pages, 1,597 UBL aur 736 CII wazahatein, koi test skip nahin. Sirf W0 ki branch par teen browser tests skip hote hain, kyunke un ka data `claude/cli-v1` mein hai.
+`development` mein CLI ka poora data pehle se hai, is liye `web/AGENTS.md` ki commands seedhi poore data par chalti hain. Umeed: 737 rule pages, 1,597 UBL aur 736 CII wazahatein, koi test skip nahin.
 
 ## Merge Par
 
-- Version, tag, `Docs/decisions/README.md` mein ADR-009, `Docs/prd/05-page-inventory.md` mein web pages, `Docs/repo-map/status.md`.
+- Ho gaya: version `0.2.0`, ADR-009 ki line. Baqi: `Docs/prd/05-page-inventory.md` mein web pages.
 - Deploy, DNS aur Cloudflare is brief ka hissa nahin; owner ki alag haan chahiye.

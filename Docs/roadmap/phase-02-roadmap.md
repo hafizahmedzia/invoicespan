@@ -5,7 +5,7 @@ Document Status: Draft (Claude, 2026-12-22). W0 ka scope `Approved` hai (owner, 
 **Maqsad:** developer ko report ya search se rule ID mile (maslan `BR-CO-16`), woh page khole aur foran samajh jaye: masla kya hai, kyun hai, kaunsa XML element theek karna hai.
 **User value:** bina install aur bina invoice diye madad; page se CLI tak ka raasta.
 **Bahar:** invoice upload, engine, tracking, server, database, login, OpenPeppol ya CEN ka matn, German zaban, browser checker (Phase 4).
-**Branch:** `claude/w0-wazahat-pages`, phir Codex ki jaanch ke baad `development`.
+**Branch:** `development` (merge 2026-12-22, `0.2.0`); jaanch Codex ki baqi.
 **Kaun:** is dafa code Claude, jaanch Codex (owner, 2026-12-22).
 
 ## Dhancha

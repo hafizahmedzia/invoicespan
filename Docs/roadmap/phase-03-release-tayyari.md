@@ -82,16 +82,16 @@ Version barhane par teen files badalti hain: `Cargo.toml`, `versions.lock.json`,
 Har "Owner" wala qadam alag haan hai. Koi qadam fail ho to wahin rukna.
 
 **A. Merge (`0.1.0`)**
-1. Codex ki [jaanch](../briefs/codex-cli-v1-review-2026-12-22.md); us ke Blocker aur Important theek.
-2. Pages wali branch ka `RuleId` pattern theek ho ([handoff](../repo-map/handoff.md)); warna doosri branch ke merge par us ka build tootega.
-3. **Owner:** merge, `0.1.0`, push. Us se pehle `gitleaks git . --redact`.
+1. Ho gaya: CLI (`0.1.0`) aur pages (`0.2.0`) `development` mein merge; owner ne jaanch se pehle merge chuna ([ADR-011](../decisions/ADR-011-do-branches.md)).
+2. Codex ki [CLI jaanch](../briefs/codex-cli-v1-review-2026-12-22.md) aur [pages jaanch](../briefs/codex-w0-review-2026-12-22.md); Blocker aur Important theek.
+3. **Owner:** push. Us se pehle `gitleaks git . --redact`.
 4. CI ki chhe jobs GitHub par, pehli dafa.
 5. README ka install command tag se, saaf container mein; phir `examples/github-actions.yml` ka hissa. CI isay checkout se chalati hai, tag se nahin.
 6. `gh workflow run release-build.yml --ref 0.1.0`: paanch platforms, kuch upload nahin. Windows aur macOS Intel pehli dafa yahin chalenge.
 
-**B. Staging**
+**B. Aakhri jaanch `development` par** (`staging` branch nahin; tareeqe par owner ki haan `Pending`)
 
-7. **Owner:** `development` → `staging`.
+7. `development` ka ek commit chuno jis par CI aur `release-build` pass hon; aage sirf wahi.
 8. Haath se, ek asal Windows aur ek Mac par: `rules update`, ek pass, ek fail, `--compare`, `--support-report`, net band kar ke check, `rules update` ke beech mein net band.
 9. Gap Finder `release` aur [checklist](#production-checklist) dobara, taaza saboot ke saath.
 
@@ -143,7 +143,7 @@ Binaries par Apple ya Microsoft ke dastakhat nahin. Browser se utaari file par M
 
 ## Production Checklist
 
-Level: `Source checked`, 2026-12-22, branch `claude/cli-v1`. Release se pehle dobara.
+Level: `Source checked`, 2026-12-22, CLI ki branch par (ab `development`). Release se pehle dobara.
 
 | Item | Status | Saboot ya wajah |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ Level: `Source checked`, 2026-12-22, branch `claude/cli-v1`. Release se pehle do
 | Production mein test data nahin | Pass | Sirf farzi misaalein, README mein likhi hui |
 | Critical rules ke tests | Pass | Official cases aur KoSIT validator se muqabla, ghalat PASS 0, ghalat reject 0 ([report](../reports/claude-cli-v1-2026-12-22.md)) |
 | Break-It, reviewer ke tareeqon samet | Not run | Hamare chale; Codex ke baqi |
-| Staging par haath se | Not run | Qadam 8 |
+| `development` ke chune hue commit par haath se | Not run | Qadam 8 |
 | Autodeploy band | Pass | Koi workflow release ya upload nahin karta |
 | Rollback likha aur aazmaya | Not run | Likha hai; mashq qadam 13 par |
 | Release ka tag | Not run | Qadam 12 |

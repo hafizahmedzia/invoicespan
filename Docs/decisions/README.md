@@ -12,5 +12,6 @@ Document Status: In Use (2026-12-14). Kuch ADRs par 2026-12-14 tak pehli line ka
 | [ADR-006](ADR-006-phase-3-hatana.md) | Accepted (owner, 2026-12-17) | Phase 3 Hosted API hatayi; Release ab Phase 3; web checker sirf static site; W0 wazahat pages manzoor. Hosted API aur W1 ka hissa ADR-007 ne badla |
 | [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) | Accepted (owner, 2026-12-17) | Phases: 0 P0, 1 CLI V1, 2 sirf W0 wazahat pages, 3 Release, 4 W1 browser checker `Deferred`, 5 hosted API `Deferred` |
 | [ADR-008](ADR-008-cli-v1.md) | Accepted (owner, 2026-12-22) | CLI V1: Peppol 3.1.0 ke liye engine ka apna patch, pehle V1 ka daaira, ghalat profile par `FAIL`, default version tareekh se. V1-B (daaira) ADR-010 ne badla |
-| ADR-009 | — | Wazahat pages ka session likhta hai (branch `claude/w0-wazahat-pages`) |
+| [ADR-009](ADR-009-web-ka-stack.md) | Accepted (owner, 2026-12-22) | Wazahat pages ka stack: Astro, TypeScript, saada CSS; React, Tailwind aur shadcn/ui nahin |
 | [ADR-010](ADR-010-cli-v1-poora.md) | Accepted (owner, 2026-12-22) | V1 mein support report, EN16931 akela aur CII (paimane poore hon to); public release OpenPeppol ke jawab ka intezar nahin karti |
+| [ADR-011](ADR-011-do-branches.md) | Accepted (owner, 2026-12-22) | Sirf `development` aur `production`; `staging` hata di. ADR-001 ki teen branches wali baat badli |
