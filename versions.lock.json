@@ -11,6 +11,10 @@
     ],
     "checksum": "36c8aa690ea73e43a4b74991dab223c9cfb229f02e20725770c75b43e2edcab0"
   },
+  "vendor": {
+    "einvoice-validator": "36c8aa690ea73e43a4b74991dab223c9cfb229f02e20725770c75b43e2edcab0",
+    "einvoice-xpath-eval": "9609315646405998d681ae5ddf6f3cd5e740d427b03af342afc78c4e4e171344"
+  },
   "peppol": {
     "version": "3.0.22",
     "commit": "38d693d71d28d813781323a6ca97324edcc4d239",

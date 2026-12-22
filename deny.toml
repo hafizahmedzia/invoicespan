@@ -1,4 +1,5 @@
-# The graph includes development dependencies. All external sources are crates.io.
+# The graph includes development dependencies. External sources are crates.io, plus the
+# two published engine crates in vendor/ (ADR-008; scripts/check_vendor.py).
 [graph]
 exclude-dev = false
 

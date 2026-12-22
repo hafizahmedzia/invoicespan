@@ -39,6 +39,7 @@ jobs:
           echo "$tools" >> "$GITHUB_PATH"
       - run: gitleaks git . --redact
       - run: python3 scripts/check_versions.py
+      - run: python3 scripts/check_vendor.py
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
