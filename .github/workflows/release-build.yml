@@ -1,0 +1,66 @@
+# Builds ispan for five platforms and uses each archive the way a new user does.
+# Started by hand only. It publishes nothing: no release, and no artifact either, because
+# every GitHub user can download the artifacts of a public repository.
+name: Release build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  PYTHONUTF8: 1
+
+jobs:
+  binary:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # musl: one static file for every distribution, containers without glibc included.
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, python: python3 }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, python: python3 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, python: python3 }
+          - { os: macos-15, target: aarch64-apple-darwin, python: python3 }
+          - { os: windows-2025, target: x86_64-pc-windows-msvc, python: python }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Windows would check the expected reports out with other line ends.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ${{ matrix.python }} scripts/check_versions.py
+      - run: rustup target add ${{ matrix.target }}
+      - name: Build
+        run: |
+          # Windows: no Visual C++ runtime to install first.
+          case "${{ matrix.target }}" in *-msvc) export RUSTFLAGS="-C target-feature=+crt-static" ;; esac
+          cargo build --locked --release -p invoicespan --target ${{ matrix.target }}
+      - name: Test on this platform
+        run: cargo test --locked --workspace
+      - name: Pack with licenses
+        run: |
+          bin="target/${{ matrix.target }}/release/ispan"
+          if [ "$RUNNER_OS" = Windows ]; then bin="$bin.exe"; fi
+          ${{ matrix.python }} scripts/v1_package.py "$bin" ${{ matrix.target }} dist | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Only system libraries
+        run: |
+          bin="target/${{ matrix.target }}/release/ispan"
+          case "$RUNNER_OS" in
+            Linux) file "$bin" | grep -E 'statically linked|static-pie linked' ;;
+            macOS) otool -L "$bin"; ! otool -L "$bin" | tail -n +2 | grep -vE '^\s+(/usr/lib/|/System/Library/)' ;;
+            Windows) ! grep -aqi 'vcruntime140' "$bin.exe" ;;
+          esac
+      - name: Use it like a new user
+        run: |
+          for archive in dist/*.tar.gz dist/*.zip; do
+            if [ -f "$archive" ]; then ${{ matrix.python }} -B scripts/v1_binary.py "$archive"; fi
+          done

@@ -18,7 +18,7 @@ pub struct Args {
     /// Text for people, JSON for programs.
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
-    /// Never color the text. NO_COLOR does the same.
+    /// Never color the text. NO_COLOR does the same. There is no color on Windows.
     #[arg(long)]
     no_color: bool,
     /// Show unmasked findings and file paths only on local terminals outside CI.
@@ -57,8 +57,12 @@ pub fn run(args: Args) -> Output {
         disclosure,
     };
     let report = invoicespan_core::run(&request, &inputs);
-    let color =
-        !args.no_color && std::env::var_os("NO_COLOR").is_none() && std::io::stdout().is_terminal();
+    // A Windows console shows color codes as text until a program switches it over, and that
+    // takes unsafe code or another crate. The labels say the same without color.
+    let color = !cfg!(windows)
+        && !args.no_color
+        && std::env::var_os("NO_COLOR").is_none()
+        && std::io::stdout().is_terminal();
     match args.format {
         Format::Json => Output::new(render_json(&report), false, report.exit_code()),
         Format::Text => Output::new(

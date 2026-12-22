@@ -5,7 +5,7 @@ Document Status: In Use (2026-12-22)
 ## Phase 1 · CLI V1 (2026-12-22, Claude, branch `claude/cli-v1`)
 
 - **Ho gaya:** engine test 35,347 files par, ghalat PASS 0 aur ghalat reject 0 ([report](../reports/claude-engine-test-v1-2026-12-22.md)); PRD aur architecture ka V1 hissa; [roadmap](../roadmap/phase-01-roadmap.md); [gap-finder](../reports/gap-finder-architecture-2026-12-22.md).
-- **Lock:** owner ne 2026-12-22 ko [ADR-008](../decisions/ADR-008-cli-v1.md), "Product Baseline v1" aur "Architecture Baseline v1" manzoor kiye. V1-01 se V1-08c ka code `claude/cli-v1` par commit hai (push nahin); baqi V1-09 binaries, V1-10 aakhri jaanch.
+- **Lock:** owner ne 2026-12-22 ko [ADR-008](../decisions/ADR-008-cli-v1.md), "Product Baseline v1" aur "Architecture Baseline v1" manzoor kiye. V1-01 se V1-09 ka code `claude/cli-v1` par commit hai (push nahin); baqi V1-10 aakhri jaanch.
 
 Aakhri update 2026-12-17, Codex · `0.0.28`. Phase 0 ka prototype mukammal hai. Claude ki docs [0.0.27 mein merge huin](https://github.com/hafizahmedzia/invoicespan/commit/b304729e1f3e0d3b08c3ee34bcd20406084df695). [CI ki paanchon jobs](https://github.com/hafizahmedzia/invoicespan/actions/runs/50083828461) pass hain. [P0X-06 se P0X-17](../reports/codex-p0-build-2026-12-17.md#findings) ke 12 hal code se dobara milaye aur band kiye.
 
