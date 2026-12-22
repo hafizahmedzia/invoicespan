@@ -22,7 +22,7 @@ web/
   scripts/check.ts     sab checks ek command se
 ```
 
-- **Matn ka raasta:** build `rules-pack/explanations/*.toml` aur `rules-pack/bt-map/*.toml` parhta hai aur `profile` + `version` se jorta hai. `web/` mein matn ki copy nahin. Kharab ya adhoori file (anjaana field, khaali matn, jori ghayab, IDs alag, ek hi profile aur version do dafa) par build ruk jata hai aur file ka naam batata hai.
+- **Matn ka raasta:** build `rules-pack/explanations/*.toml` aur `rules-pack/bt-map/*.toml` parhta hai (neeche ke folder samet: `cii/` CII hai, baqi UBL) aur `profile` + `version` + format se jorta hai. `web/` mein matn ki copy nahin. Kharab ya adhoori file (anjaana field, khaali matn, jori ghayab, IDs alag, ek hi profile, version aur format do dafa, anjaana folder) par build ruk jata hai aur file ka naam batata hai.
 - **Rang aur font:** root `design.tokens.json` se; CSS mein seedha hex nahin.
 - **Install ki commands:** build `README.md` ke code blocks se uthata hai. README badle to page khud badle; command na mile to build fail.
 
@@ -34,7 +34,7 @@ web/
 | Ek rule | `/rules/br-co-16/` |
 | CLI install | `/install/` |
 
-Ek rule ID ka hamesha ek hi page. Wahi rule kai profiles ya versions mein ho to page par "Applies to" ki list; matn alag ho to usi page par alag hissa. Wajah: link kabhi nahin badalta, aur Google ko ek jaise do page nahin milte. Public hone ke baad yeh shakal badalna mushkil hai.
+Ek rule ID ka hamesha ek hi page. Wahi rule kai profiles ya versions mein ho to page par "Applies to" ki list; sirf fix alag ho (UBL aur CII) to ek wajah ke neeche dono fix, apne label ke saath; wajah bhi alag ho to usi page par alag hissa, upar us ka link. Wajah: link kabhi nahin badalta, aur Google ko ek jaise do page nahin milte. Public hone ke baad yeh shakal badalna mushkil hai.
 
 ## Dependencies
 
@@ -75,6 +75,10 @@ Sab container mein, aur nayi `.github/workflows/web.yml` mein: `prettier --check
 | Khaali `why`, anjaana field, ghalat `BT-0`, TOML ki ghalti | Build fail, file aur rule ID |
 | Wahi rule doosre version mein, matn wahi | Ek page, do versions |
 | Wahi rule doosre version mein, matn alag | Ek page, do hisse, naya version pehle |
+| Wahi rule UBL aur CII mein, sirf fix alag | Ek page, ek wajah, "In UBL" aur "In CII" |
+| CII file UBL ke folder mein, anjaana folder, ya `.toml` ke siwa file | Build fail, file ka naam |
+| ID ke aakhir mein chhota harf (`BR-DE-23-a`) | Page, search aur bade harf wala URL, teeno sahi |
+| Do IDs jin ka URL ek ho | Build fail, dono IDs |
 | Matn mein `<script>` ya `&` | Matn ki tarah dikhe, chale nahin |
 | Search mein chhote harf, space, `br co 16`, kuch na mile | Sahi rule mile; na mile to saaf paigham aur agla qadam |
 | JavaScript band | Poori list aur sab links phir bhi |

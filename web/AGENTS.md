@@ -19,6 +19,8 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 - Rang, font aur faasle root `design.tokens.json` se; CSS mein hex ya naya size nahin.
 - Public host sirf `astro.config.ts` ke `site` mein. `tests/dist.test.ts` usi se milata hai.
 - Naya profile aaye to us ka dikhne wala naam `src/lib/rules.ts` ke `PROFILES` mein; us ke baghair build ruk jata hai.
+- XML format folder se: `explanations/` aur `bt-map/` mein seedhi file UBL, `cii/` mein CII. Koi aur folder, `.toml` ke siwa koi file, ya `stylesheet` ke aakhir mein doosra format ho to build ruk jata hai; `src/lib/rules.ts` ke `SYNTAXES` mein pehle jorna hoga.
+- Masla, wajah aur fields ek jaise hon to page par ek hi wajah aur har format ka apna fix, "In UBL" aur "In CII" ke label ke saath. Wajah alag ho to usi page par alag hissa, aur upar us ka link.
 
 ## Code Ki Jagah
 

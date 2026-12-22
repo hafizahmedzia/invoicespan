@@ -1,5 +1,5 @@
 ---
-import { targetName, type Explanation } from "../lib/rules.ts";
+import { fixLabel, reviewedOn, targetNames, targetsOf, type Explanation } from "../lib/rules.ts";
 import { longDate, names } from "../lib/text.ts";
 import Text from "./Text.astro";
 
@@ -11,7 +11,10 @@ interface Props {
 
 const { explanation, level } = Astro.props;
 const Heading = `h${level}` as "h2" | "h3";
-const { title, why, fix, terms, reviewed, targets } = explanation;
+const Format = `h${level + 1}` as "h3" | "h4";
+const { title, why, terms, fixes } = explanation;
+const targets = targetsOf([explanation]);
+const reviewed = reviewedOn(explanation);
 const ruleSets = [...new Set(targets.map((target) => target.stylesheet))];
 ---
 
@@ -41,17 +44,22 @@ const ruleSets = [...new Set(targets.map((target) => target.stylesheet))];
 
 <section class="fix">
   <Heading>How to fix it</Heading>
-  <p>
-    <Text text={fix} />
-  </p>
+  {fixes.map((fix) => (
+    <div>
+      <Format>{fixLabel(fix, fixes)}</Format>
+      <p>
+        <Text text={fix.text} />
+      </p>
+    </div>
+  ))}
 </section>
 
 <dl class="facts">
   <div>
     <dt>Applies to</dt>
     <dd>
-      {targets.map((target) => (
-        <span class="target">{targetName(target)}</span>
+      {targetNames(targets).map((name) => (
+        <span class="target">{name}</span>
       ))}
     </dd>
   </div>

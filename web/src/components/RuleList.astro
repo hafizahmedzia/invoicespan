@@ -3,18 +3,32 @@ import type { Rule } from "../lib/rules.ts";
 
 interface Props {
   rules: Rule[];
+  /** Adds what the search on the home page looks through. */
+  searchable?: boolean;
+}
+
+const { rules, searchable = false } = Astro.props;
+
+/** Search looks for one word at a time, so each word is needed only once. */
+function words({ explanations }: Rule): string {
+  const texts = explanations.flatMap(({ title, why, fixes }) => [
+    title,
+    why,
+    ...fixes.map(({ text }) => text),
+  ]);
+  return [...new Set(texts.join(" ").toLowerCase().split(" "))].join(" ");
 }
 ---
 
 <ul class="rules">
-  {Astro.props.rules.map(({ id, slug, explanations }) => {
-    const terms = [...new Set(explanations.flatMap((explanation) => explanation.terms))];
-    const text = explanations.map(({ title, why, fix }) => `${title} ${why} ${fix}`).join(" ");
+  {rules.map((rule) => {
+    const { id, slug, explanations } = rule;
+    const terms = [...new Set(explanations.flatMap((explanation) => explanation.terms))].join(" ");
     return (
-      <li data-id={id} data-terms={terms.join(" ")} data-text={text}>
+      <li data-words={searchable ? words(rule) : undefined}>
         <a href={`/rules/${slug}/`}>{id}</a>
         <span>{explanations[0].title}</span>
-        <span class="terms">{terms.join(" ")}</span>
+        <span class="terms">{terms}</span>
       </li>
     );
   })}

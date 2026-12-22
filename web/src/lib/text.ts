@@ -3,9 +3,16 @@ export interface Segment {
   code: boolean;
 }
 
-// UBL element paths, the two attributes the explanations name, and URN values.
-const CODE =
-  /((?:cac|cbc):[A-Za-z]+(?:\/(?:cac|cbc):[A-Za-z]+)*|\b(?:currencyID|schemeID)\b|\burn:[\w:.-]*\w)/;
+// What a reader copies exactly as written. None of these patterns allows an HTML character.
+const ELEMENT = /(?:cac|cbc|ram|rsm|udt|qdt):[A-Za-z]+/.source;
+const CODE = new RegExp(
+  `(${[
+    `${ELEMENT}(?:/${ELEMENT})*`,
+    /\b[a-z]+(?:[A-Z][a-z]+)*(?:ID|URI|Code|Name)\b/.source, // attributes, such as schemeID
+    /\burn:[\w:.#-]*\w/.source,
+    /#+[A-Z][A-Z0-9.=|#]*#/.source, // fixed texts, such as #AAI#
+  ].join("|")})`,
+);
 
 /** Splits a sentence so XML names can be set as code. The joined text is always unchanged. */
 export function segments(sentence: string): Segment[] {

@@ -4,20 +4,23 @@ import Page from "../layouts/Page.astro";
 import { REPO } from "../lib/links.ts";
 import { readmeCommand } from "../lib/readme.ts";
 import { readRepoFile } from "../lib/repo.ts";
+import { allRules, targetsOf } from "../lib/rules.ts";
 
 const readme = readRepoFile("README.md");
 const { rust } = JSON.parse(readRepoFile("versions.lock.json")) as { rust: string };
+const targets = targetsOf(allRules().flatMap(({ explanations }) => explanations));
+const profiles = [...new Set(targets.map(({ profile }) => profile))];
 ---
 
 <Page
   title="Install the ispan CLI | InvoiceSpan"
-  description="Install ispan, fetch the validation rules once, and check Peppol e-invoices on your own computer. Invoices are never uploaded."
+  description="Install ispan, fetch the validation rules once, and check e-invoices on your own computer. Invoices are never uploaded."
   path="/install/"
 >
   <h1>Install the ispan CLI</h1>
   <p class="lead">
-    ispan checks invoices on your own computer and explains common failures in plain English.
-    Invoices are never uploaded.
+    ispan checks invoices on your own computer and explains failures in plain English. Invoices are
+    never uploaded.
   </p>
 
   <section>
@@ -27,12 +30,12 @@ const { rust } = JSON.parse(readRepoFile("versions.lock.json")) as { rust: strin
   </section>
 
   <section>
-    <h2>2. Fetch the rules once</h2>
+    <h2>2. Download the rules</h2>
     <p>
       This downloads the validation rules and verifies them. They are not part of InvoiceSpan and
       have their own terms. After this step, checking works offline.
     </p>
-    <Command command={readmeCommand(readme, "ispan rules fetch")} />
+    <Command command={readmeCommand(readme, "ispan rules ")} />
   </section>
 
   <section>
@@ -43,6 +46,12 @@ const { rust } = JSON.parse(readRepoFile("versions.lock.json")) as { rust: strin
       own XML file.
     </p>
     <Command command={readmeCommand(readme, "ispan check")} />
+    {profiles.length > 1 && (
+      <p>
+        --profile says which rules to use:{" "}
+        {new Intl.ListFormat("en", { type: "disjunction" }).format(profiles)}.
+      </p>
+    )}
     <p>This sample fails on purpose, so you can see an explanation:</p>
     <Command command={readmeCommand(readme, "ispan check", "fail-")} />
     <p>For CI, ask for a JSON report:</p>

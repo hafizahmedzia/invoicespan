@@ -1,6 +1,7 @@
 export interface Searchable {
   id: string;
   terms: string[];
+  /** In small letters. */
   text: string;
 }
 
@@ -14,17 +15,20 @@ export function search<T extends Searchable>(rules: T[], query: string): T[] {
   const needle = compact(query);
   if (!needle) return rules;
 
-  const pasted = new Set(query.toUpperCase().split(/[^A-Z0-9-]+/));
-  const exact = rules.filter((rule) => pasted.has(rule.id));
-  if (exact.length > 0) return exact;
-
-  const byCode = rules.filter(
+  // Whole codes, as pasted or without their hyphens. An ID counts more than a field.
+  const pasted = new Set([needle, ...query.split(/[^A-Za-z0-9-]+/).map(compact)]);
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const kinds: ((rule: T) => boolean)[] = [
+    (rule) => pasted.has(compact(rule.id)),
+    (rule) => rule.terms.some((term) => pasted.has(compact(term))),
     (rule) =>
       compact(rule.id).includes(needle) ||
       rule.terms.some((term) => compact(term).startsWith(needle)),
-  );
-  if (byCode.length > 0) return byCode;
-
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return rules.filter((rule) => words.every((word) => rule.text.toLowerCase().includes(word)));
+    (rule) => words.every((word) => rule.text.includes(word)),
+  ];
+  for (const kind of kinds) {
+    const found = rules.filter(kind);
+    if (found.length > 0) return found;
+  }
+  return [];
 }

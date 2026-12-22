@@ -8,8 +8,15 @@ const paths = globSync("**/*.html", { cwd: "dist" })
 const RULES = paths.filter((path) => path.startsWith("/rules/")).length;
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-for (const path of paths) {
-  test(`${path} is accessible and fits`, async ({ page }) => {
+// Every page is checked. Sharing one browser tab between some of them saves most of the time.
+const PAGES_PER_TEST = 20;
+const groups = Array.from({ length: Math.ceil(paths.length / PAGES_PER_TEST) }, (_, index) =>
+  paths.slice(index * PAGES_PER_TEST, (index + 1) * PAGES_PER_TEST),
+);
+
+for (const group of groups) {
+  test(`${group[0]} to ${group.at(-1)}: accessible, and everything fits`, async ({ page }) => {
+    test.setTimeout(group.length * 10_000);
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
@@ -17,30 +24,35 @@ for (const path of paths) {
       if (new URL(request.url()).hostname !== "127.0.0.1") problems.push(request.url());
     });
 
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
+    for (const path of group) {
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-      expect(violations, `${path} ${colorScheme}`).toEqual([]);
-    }
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        // Legacy mode only leaves out frames, and the pages have none.
+        const axe = new AxeBuilder({ page }).setLegacyMode().withTags(WCAG);
+        const { violations } = await axe.analyze();
+        expect(violations, `${path} ${colorScheme}`).toEqual([]);
+      }
 
-    // 320 px, then 200% text, then both: nothing may be cut off or scroll sideways.
-    for (const [width, size] of [
-      [320, "100%"],
-      [1280, "200%"],
-      [320, "200%"],
-    ] as const) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.evaluate((value) => (document.documentElement.style.fontSize = value), size);
-      const cut = await page.evaluate(() =>
-        [...document.querySelectorAll("body *")]
-          .filter((element) => !element.closest(".skip"))
-          .filter((element) => element.getBoundingClientRect().right > innerWidth + 0.5)
-          .map((element) => element.outerHTML.slice(0, 80)),
-      );
-      expect(cut, `${path} at ${width}px, ${size} text`).toEqual([]);
+      // 320 px, then 200% text, then both: nothing may be cut off or scroll sideways.
+      for (const [width, size] of [
+        [320, "100%"],
+        [1280, "200%"],
+        [320, "200%"],
+      ] as const) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.evaluate((value) => (document.documentElement.style.fontSize = value), size);
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll("body *")]
+            .filter((element) => !element.closest(".skip"))
+            .filter((element) => element.getBoundingClientRect().right > innerWidth + 0.5)
+            .map((element) => element.outerHTML.slice(0, 80)),
+        );
+        expect(cut, `${path} at ${width}px, ${size} text`).toEqual([]);
+      }
+      expect(problems, path).toEqual([]);
     }
-    expect(problems).toEqual([]);
   });
 }
 
@@ -101,6 +113,39 @@ test("a wrong address leads back to the rule", async ({ page }) => {
   await expect(page).toHaveURL("/rules/br-co-16/");
   await page.goto("/rules/");
   await expect(page).toHaveURL("/");
+});
+
+test("a rule ID that ends in a small letter is found and opened", async ({ page }) => {
+  test.skip(!paths.includes("/rules/br-de-23-a/"), "needs the XRechnung rules in rules-pack");
+  await page.goto("/");
+  const search = page.getByLabel("Rule ID, field or word");
+  const rows = page.locator(".rules li:visible");
+  await search.fill("BR-DE-23");
+  await expect(rows).toHaveCount(2);
+  await search.fill("FATAL BR-DE-23-A");
+  await expect(rows).toHaveCount(1);
+  await search.press("Enter");
+  await expect(page).toHaveURL("/rules/br-de-23-a/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("BR-DE-23-a");
+  await expect(page.getByRole("heading", { name: "In UBL" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "In CII" })).toBeVisible();
+});
+
+test("a CII element name leads to the rules that fix it", async ({ page }) => {
+  test.skip(!paths.includes("/rules/cii-sr-009/"), "needs the CII rules in rules-pack");
+  await page.goto("/?q=ram:DuePayableAmount");
+  await expect(page.locator(".rules li:visible").filter({ hasText: "BR-CO-16" })).toHaveCount(1);
+});
+
+test("a rule that differs between UBL and CII leads each reader to their part", async ({
+  page,
+}) => {
+  test.skip(!paths.includes("/rules/cii-sr-009/"), "needs the CII rules in rules-pack");
+  await page.goto("/rules/br-03/");
+  const choices = page.getByRole("navigation", { name: "The explanation depends on" });
+  await choices.getByRole("link", { name: /^CII: / }).click();
+  await expect(page.getByRole("heading", { name: /^CII: / })).toBeInViewport();
+  await expect(page.getByText("written as YYYYMMDD")).toBeVisible();
 });
 
 test("install commands can be copied", async ({ page, context }) => {

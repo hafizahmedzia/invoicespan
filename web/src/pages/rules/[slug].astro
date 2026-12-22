@@ -3,7 +3,14 @@ import Explanation from "../../components/Explanation.astro";
 import RuleList from "../../components/RuleList.astro";
 import Page from "../../layouts/Page.astro";
 import { NEW_ISSUE } from "../../lib/links.ts";
-import { allRules, relatedRules, targetName, type Rule } from "../../lib/rules.ts";
+import {
+  allRules,
+  relatedRules,
+  syntaxesOf,
+  targetsOf,
+  wordingName,
+  type Rule,
+} from "../../lib/rules.ts";
 
 export function getStaticPaths() {
   const rules = allRules();
@@ -20,12 +27,13 @@ interface Props {
 
 const { rule, related } = Astro.props;
 const [latest, ...others] = rule.explanations;
+const formats = syntaxesOf(targetsOf(rule.explanations)).join(" and ");
 const report = `${NEW_ISSUE}?title=${encodeURIComponent(`${rule.id}: explanation`)}`;
 ---
 
 <Page
   title={`${rule.id}: ${latest.title} | InvoiceSpan`}
-  description={`${latest.why} ${latest.fix}`}
+  description={`${latest.why} How to fix ${rule.id} in ${formats}.`}
   path={`/rules/${rule.slug}/`}
 >
   <article>
@@ -35,13 +43,25 @@ const report = `${NEW_ISSUE}?title=${encodeURIComponent(`${rule.id}: explanation
     {others.length === 0 ? (
       <Explanation explanation={latest} level={2} />
     ) : (
-      rule.explanations.map((explanation) => (
-        <section class="variant">
-          <h2>{explanation.targets.map(targetName).join(", ")}</h2>
-          {explanation.title !== latest.title && <p class="problem">{explanation.title}</p>}
-          <Explanation explanation={explanation} level={3} />
-        </section>
-      ))
+      <>
+        <nav class="wordings" aria-labelledby="wordings">
+          <p id="wordings">The explanation depends on your format and profile. Choose yours:</p>
+          <ul>
+            {rule.explanations.map((explanation, index) => (
+              <li>
+                <a href={`#wording-${index + 1}`}>{wordingName(explanation)}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {rule.explanations.map((explanation, index) => (
+          <section class="variant" id={`wording-${index + 1}`}>
+            <h2>{wordingName(explanation)}</h2>
+            {explanation.title !== latest.title && <p class="problem">{explanation.title}</p>}
+            <Explanation explanation={explanation} level={3} />
+          </section>
+        ))}
+      </>
     )}
   </article>
 

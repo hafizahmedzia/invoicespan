@@ -37,8 +37,27 @@ it("has exactly one page for every rule ID in the TOML files", () => {
   console.log(`${built.length} rule pages for ${ids.size} rule IDs`);
 });
 
-it("shows every sentence of the TOML files unchanged", () => {
-  for (const { text } of readRepoFolder("rules-pack/explanations", ".toml")) {
+it("reads every rules file there is, in both formats", () => {
+  // Found without readRepoFolder: by looking on the disk, and as ispan itself lists them.
+  const read = ["explanations", "bt-map"]
+    .flatMap((folder) => readRepoFolder(`rules-pack/${folder}`, ".toml"))
+    .map(({ name }) => name)
+    .sort();
+  const onDisk = globSync("../rules-pack/{explanations,bt-map}/**/*.toml").map((file) =>
+    file.replace("../", ""),
+  );
+  const profiles = readFileSync("../rules-pack/profiles.toml", "utf8");
+  const used = [...profiles.matchAll(/^(?:explanations|bt_map) = "(.+)"$/gm)].map(
+    ([, file]) => `rules-pack/${file}`,
+  );
+  assert.deepEqual(read, onDisk.sort());
+  assert.deepEqual(read, used.sort());
+});
+
+it("shows every sentence of the TOML files unchanged, each fix under its own format", () => {
+  const count = { UBL: 0, CII: 0 };
+  for (const { name, text } of readRepoFolder("rules-pack/explanations", ".toml")) {
+    const format = name.includes("/cii/") ? "CII" : "UBL";
     for (const block of text.split(/^\[rule\."/m).slice(1)) {
       const id = block.slice(0, block.indexOf('"'));
       const page = pages.find(({ path }) => path === `/rules/${id.toLowerCase()}/`)!;
@@ -46,8 +65,20 @@ it("shows every sentence of the TOML files unchanged", () => {
       for (const [, sentence] of block.matchAll(/^(?:title|why|fix) = "(.+)"$/gm)) {
         assert.ok(words.includes(sentence!), `${id}: ${sentence}`);
       }
+      const fix = block.match(/^fix = "(.+)"$/m)![1]!;
+      const labels = [...page.html.matchAll(/<h[34][^>]*>(In [^<]+)<\/h[34]>\s*<p>(.*?)<\/p>/gs)]
+        .filter(([, , shown]) => decode(shown!.replace(/<[^>]+>/g, "")).trim() === fix)
+        .map(([, label]) => label!);
+      assert.ok(
+        labels.some((label) => label.includes(format)),
+        `${name}: the fix of ${id} is not labelled ${format}`,
+      );
+      const foreign = format === "CII" ? /\b(?:cac|cbc):/ : /\b(?:ram|rsm|udt|qdt):/;
+      assert.doesNotMatch(fix, foreign, `${name}: ${id} names elements of the other format`);
+      count[format] += 1;
     }
   }
+  console.log(`${count.UBL} UBL and ${count.CII} CII explanations shown`);
 });
 
 it("has no broken internal links or files", () => {

@@ -2,13 +2,12 @@
 import RuleList from "../components/RuleList.astro";
 import Page from "../layouts/Page.astro";
 import { NEW_ISSUE } from "../lib/links.ts";
-import { allRules, targetName } from "../lib/rules.ts";
+import { allRules, targetNames, targetsOf } from "../lib/rules.ts";
 
 const rules = allRules();
-const covered = new Set(
-  rules.flatMap((rule) => rule.explanations.flatMap((e) => e.targets.map(targetName))),
+const coverage = new Intl.ListFormat("en").format(
+  targetNames(targetsOf(rules.flatMap(({ explanations }) => explanations))),
 );
-const coverage = new Intl.ListFormat("en").format(covered);
 ---
 
 <Page
@@ -40,7 +39,7 @@ const coverage = new Intl.ListFormat("en").format(covered);
   <p class="count" role="status">
     {rules.length} rules
   </p>
-  <RuleList rules={rules} />
+  <RuleList rules={rules} searchable />
   <div class="empty" hidden>
     <h2>No explanation for this yet</h2>
     <p>
@@ -60,9 +59,9 @@ const coverage = new Intl.ListFormat("en").format(covered);
   const empty = document.querySelector<HTMLElement>(".empty")!;
   const rows = [...document.querySelectorAll<HTMLElement>(".rules li")].map((row) => ({
     row,
-    id: row.dataset["id"] ?? "",
-    terms: (row.dataset["terms"] ?? "").split(" ").filter(Boolean),
-    text: row.dataset["text"] ?? "",
+    id: row.querySelector("a")?.textContent ?? "",
+    terms: (row.querySelector(".terms")?.textContent ?? "").split(" ").filter(Boolean),
+    text: row.dataset["words"] ?? "",
   }));
 
   function show() {
