@@ -25,7 +25,6 @@ const coverage = new Intl.ListFormat("en").format(
     <div>
       <input
         id="q"
-        name="q"
         type="text"
         placeholder="BR-CO-16"
         autocomplete="off"
@@ -50,7 +49,7 @@ const coverage = new Intl.ListFormat("en").format(
 </Page>
 
 <script>
-  import { search } from "../lib/search.ts";
+  import { address, search } from "../lib/search.ts";
 
   const form = document.querySelector<HTMLFormElement>(".search")!;
   const input = form.querySelector("input")!;
@@ -72,11 +71,16 @@ const coverage = new Intl.ListFormat("en").format(
     count.textContent = query ? `${hits.length} of ${rows.length} rules` : `${rows.length} rules`;
     empty.hidden = hits.length > 0;
     clear.hidden = !query;
-    history.replaceState(null, "", query ? `/?q=${encodeURIComponent(query)}` : "/");
+    // The address goes to the host with a reload, and to the next page as the referrer. A
+    // pasted report line may name somebody, so only an ID or a field of the list gets there.
+    history.replaceState({ query }, "", address(rows, query));
     return hits;
   }
 
-  input.value = new URLSearchParams(location.search).get("q") ?? "";
+  // This browser alone keeps the words for a reload or the way back.
+  const kept: unknown = history.state?.query;
+  input.value =
+    typeof kept === "string" ? kept : (new URLSearchParams(location.search).get("q") ?? "");
   show();
   input.addEventListener("input", show);
   form.addEventListener("reset", (event) => {

@@ -43,11 +43,21 @@ pub struct ProfileInfo {
     pub rules: Option<RulesInfo>,
 }
 impl ProfileInfo {
+    /// What a refused `--profile` asked for, as far as this ispan knows it. Anything else is
+    /// only what somebody typed or pasted, and stays out of the report.
     pub(crate) fn requested(spec: Option<&str>) -> Self {
-        let pair = spec.map(parts);
+        let (id, version) = spec.map(parts).unwrap_or_default();
+        let known = |v: Option<&str>| {
+            catalogue().is_ok_and(|c| {
+                c.profile
+                    .iter()
+                    .any(|p| p.id == id && v.is_none_or(|v| p.version == v))
+                    || (v.is_none() && c.unsupported.iter().any(|p| p.id == id))
+            })
+        };
         Self {
-            id: pair.map(|x| x.0.into()),
-            version: pair.and_then(|x| x.1).map(Into::into),
+            id: known(None).then(|| id.into()),
+            version: version.filter(|v| known(Some(v))).map(Into::into),
             selected_by: None,
             rules: None,
         }

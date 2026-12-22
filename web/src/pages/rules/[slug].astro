@@ -5,6 +5,7 @@ import Page from "../../layouts/Page.astro";
 import { NEW_ISSUE } from "../../lib/links.ts";
 import {
   allRules,
+  headings,
   relatedRules,
   syntaxesOf,
   targetsOf,
@@ -28,17 +29,24 @@ interface Props {
 const { rule, related } = Astro.props;
 const [latest, ...others] = rule.explanations;
 const formats = syntaxesOf(targetsOf(rule.explanations)).join(" and ");
-const report = `${NEW_ISSUE}?title=${encodeURIComponent(`${rule.id}: explanation`)}`;
+const titles = headings(rule);
+const same = titles.length === 1;
+const problem = same ? latest.title : "The cause depends on your invoice";
+const title = same ? latest.title : `${titles.length} different causes`;
+const description = same
+  ? latest.why
+  : titles.map(({ label, title }) => `${label}: ${title}.`).join(" ");
+const report = `${NEW_ISSUE}&title=${encodeURIComponent(`${rule.id}: explanation`)}`;
 ---
 
 <Page
-  title={`${rule.id}: ${latest.title} | InvoiceSpan`}
-  description={`${latest.why} How to fix ${rule.id} in ${formats}.`}
+  title={`${rule.id}: ${title} | InvoiceSpan`}
+  description={`${description} How to fix ${rule.id} in ${formats}.`}
   path={`/rules/${rule.slug}/`}
 >
   <article>
     <h1>
-      <span class="id">{rule.id}</span> <span class="problem">{latest.title}</span>
+      <span class="id">{rule.id}</span> <span class="problem">{problem}</span>
     </h1>
     {others.length === 0 ? (
       <Explanation explanation={latest} level={2} />
@@ -57,7 +65,7 @@ const report = `${NEW_ISSUE}?title=${encodeURIComponent(`${rule.id}: explanation
         {rule.explanations.map((explanation, index) => (
           <section class="variant" id={`wording-${index + 1}`}>
             <h2>{wordingName(explanation)}</h2>
-            {explanation.title !== latest.title && <p class="problem">{explanation.title}</p>}
+            {!same && <p class="problem">{explanation.title}</p>}
             <Explanation explanation={explanation} level={3} />
           </section>
         ))}

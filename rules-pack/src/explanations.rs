@@ -51,6 +51,8 @@ pub struct Entry {
     pub why: String,
     pub fix: String,
     reviewed: String,
+    /// Only ever `false`: the publisher ships the rule without a test, so it never fails.
+    active: Option<bool>,
 }
 
 pub struct Pack {
@@ -65,15 +67,29 @@ fn text(value: &str, limit: usize) -> bool {
         && value.bytes().all(|b| b.is_ascii_graphic() || b == b' ')
 }
 
+/// `YYYY-MM-DD`, a day that exists.
 pub(crate) fn iso_date(value: &str) -> bool {
-    value.len() == 10
+    let shape = value.len() == 10
         && value.bytes().enumerate().all(|(i, b)| {
             if i == 4 || i == 7 {
                 b == b'-'
             } else {
                 b.is_ascii_digit()
             }
-        })
+        });
+    let part = |range: std::ops::Range<usize>| value.get(range).and_then(|s| s.parse::<u32>().ok());
+    let (true, Some(year), Some(month), Some(day)) = (shape, part(0..4), part(5..7), part(8..10))
+    else {
+        return false;
+    };
+    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+    let last = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => 28 + u32::from(leap),
+        _ => return false,
+    };
+    (1..=last).contains(&day)
 }
 
 /// Upper case parts joined by '-', and at most one lower case letter as the last part
@@ -129,6 +145,7 @@ impl Pack {
                 || !text(&e.why, 200)
                 || !text(&e.fix, 200)
                 || !iso_date(&e.reviewed)
+                || e.active == Some(true)
             {
                 return Err("invalid explanation");
             }
@@ -227,6 +244,54 @@ mod tests {
         assert!(!valid(&a, &b.replace("06", "07")));
         assert!(!valid(&a.replace("BR", "br"), &b.replace("BR", "br")));
     }
+    #[derive(Deserialize)]
+    struct Contract {
+        explanations: String,
+        bt_map: String,
+        case: Vec<Case>,
+    }
+    #[derive(Deserialize)]
+    struct Case {
+        what: String,
+        r#in: String,
+        old: String,
+        new: String,
+    }
+    /// The web pages run the same cases (web/tests/unit.test.ts).
+    #[test]
+    fn the_cases_shared_with_the_pages() {
+        let c: Contract = toml::from_str(include_str!("../contract-cases.toml")).unwrap();
+        assert!(valid(&c.explanations, &c.bt_map) && c.case.len() > 20);
+        for case in &c.case {
+            let change = |text: &str, name| {
+                if case.r#in != name && case.r#in != "both" {
+                    return text.to_owned();
+                }
+                assert!(text.contains(&case.old), "{}", case.what);
+                text.replace(&case.old, &case.new)
+            };
+            let a = change(&c.explanations, "explanations");
+            let b = change(&c.bt_map, "bt_map");
+            assert!(!valid(&a, &b), "{}", case.what);
+        }
+    }
+
+    #[test]
+    fn rules_without_a_test() {
+        let a = format!("{HEADER}{EX}");
+        let b = format!("{HEADER}{BT}");
+        assert!(valid(&format!("{a}active=false"), &b));
+        assert!(!valid(&format!("{a}active=true"), &b));
+        let mut counts = vec![];
+        for p in catalogue().unwrap().profile {
+            for s in &p.rule_set {
+                let entries = explanations(&p, s).entries.values();
+                counts.push(entries.filter(|e| e.active.is_some()).count());
+            }
+        }
+        assert_eq!(counts, [4, 4, 4, 6, 4, 6]);
+    }
+
     #[test]
     fn rule_ids() {
         for good in [
@@ -253,7 +318,14 @@ mod tests {
         }
         assert!(!valid(&format!("{a}unknown=1"), &b));
         assert!(!valid(&a.replace("CEN-EN16931-UBL", "other"), &b));
-        for date in ["", "2026-2-10", "2026/12/10", "YYYY-MM-DD"] {
+        for date in [
+            "",
+            "2026-2-10",
+            "2026/12/10",
+            "YYYY-MM-DD",
+            "2026-00-10",
+            "2026-02-29",
+        ] {
             assert!(!valid(&a.replace("2026-12-15", date), &b));
         }
         for bad in [

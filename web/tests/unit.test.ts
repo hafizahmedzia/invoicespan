@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { readmeCommand } from "../src/lib/readme.ts";
+import { parse } from "smol-toml";
+import { readmeCommand, readmeTag } from "../src/lib/readme.ts";
 import { readRepoFile, readRepoFolder } from "../src/lib/repo.ts";
 import {
   allRules,
   buildRules,
+  checkProfiles,
   fixLabel,
+  headings,
+  neverFails,
   relatedRules,
   reviewedOn,
   targetNames,
   targetsOf,
   wordingName,
 } from "../src/lib/rules.ts";
-import { search } from "../src/lib/search.ts";
+import { address, search } from "../src/lib/search.ts";
 import { names, segments } from "../src/lib/text.ts";
 
 const header = (version: string, profile = "peppol") =>
@@ -165,6 +169,29 @@ describe("rules", () => {
     assert.equal(reviewedOn(explanation), "2026-12-15");
   });
 
+  it("says for which format a rule can never fail", () => {
+    const terms = '[rule]\n"BR-1" = ["BT-1"]\n';
+    const never = (ubl: string, cii: string) =>
+      neverFails(
+        buildRules(
+          [
+            explain(header("3.0.2", "xrechnung") + entry("BR-1") + ubl, "x.toml"),
+            explain(
+              header("3.0.2", "xrechnung") + entry("BR-1", { syntax: "CII", fix: "C." }) + cii,
+              "cii/x.toml",
+            ),
+          ],
+          [
+            map(header("3.0.2", "xrechnung") + terms, "x.toml"),
+            map(header("3.0.2", "xrechnung") + terms, "cii/x.toml"),
+          ],
+        )[0]!.explanations[0],
+      );
+    assert.equal(never("", ""), "");
+    assert.match(never("", "active = false\n"), /without a test in CII, so/);
+    assert.match(never("active = false\n", "active = false\n"), /without a test, so/);
+  });
+
   it("names the versions when one format has two fixes, and joins formats with the same fix", () => {
     const terms = '[rule]\n"BR-1" = ["BT-1"]\n';
     const build = (files: [string, string, string, object][]) =>
@@ -236,6 +263,77 @@ describe("rules", () => {
       ["BR-3", "BR-2"],
     );
     assert.equal(relatedRules(rules[0]!, rules, 1).length, 1);
+  });
+});
+
+describe("contract with ispan", () => {
+  // rules-pack/src/explanations.rs runs the same cases.
+  const contract = parse(readRepoFile("rules-pack/contract-cases.toml")) as unknown as {
+    explanations: string;
+    bt_map: string;
+    case: { what: string; in: string; old: string; new: string }[];
+  };
+  const profiles = (path = "explain.toml") =>
+    `[[profile]]\nid = "peppol"\nversion = "3.0.22"\n[[profile.rule_set]]\n` +
+    `stylesheets = ["CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"]\n` +
+    `explanations = "explanations/${path}"\nbt_map = "bt-map/map.toml"\n`;
+  const load = (explanations: string, terms: string, path?: string) => {
+    const texts = [explain(explanations)];
+    const maps = [map(terms)];
+    checkProfiles(profiles(path), texts, maps);
+    return buildRules(texts, maps);
+  };
+
+  it("accepts the good texts", () => {
+    assert.equal(load(contract.explanations, contract.bt_map)[0]?.id, "BR-06");
+    assert.ok(contract.case.length > 20);
+  });
+
+  for (const { what, in: where, old, new: other } of contract.case) {
+    it(`rejects ${what}`, () => {
+      const change = (text: string, name: string) => {
+        if (where !== name && where !== "both") return text;
+        assert.ok(text.includes(old));
+        return text.replaceAll(old, other);
+      };
+      const explanations = change(contract.explanations, "explanations");
+      const terms = change(contract.bt_map, "bt_map");
+      assert.throws(() => load(explanations, terms), /(?:explain|map)\.toml/);
+    });
+  }
+
+  it("rejects a file that profiles.toml does not have, or has under another name", () => {
+    const { explanations, bt_map } = contract;
+    assert.throws(() => load(explanations, bt_map, "other.toml"), /other\.toml is missing/);
+    assert.throws(
+      () =>
+        checkProfiles(
+          profiles(),
+          [explain(explanations), explain(explanations, "x.toml")],
+          [map(bt_map)],
+        ),
+      /x\.toml is not in profiles\.toml/,
+    );
+  });
+});
+
+describe("headings", () => {
+  const rule = (id: string) => allRules().find((rule) => rule.id === id)!;
+
+  it("gives one title without a label when every format has the same", () => {
+    const [first, ...rest] = headings(rule("BR-CO-16"));
+    assert.equal(first.label, "");
+    assert.equal(rest.length, 0);
+  });
+
+  it("names the format or the version of each title when they differ", () => {
+    assert.deepEqual(
+      headings(rule("BR-03")).map(({ label }) => label),
+      ["UBL", "CII"],
+    );
+    const labels = headings(rule("BR-CO-09")).map(({ label }) => label);
+    assert.ok(labels.length === 2 && labels[0]!.includes("3.1.0"), labels.join(" / "));
+    assert.ok(labels[1]!.includes("3.0.22") && !labels[1]!.includes("3.1.0"));
   });
 });
 
@@ -337,6 +435,29 @@ describe("search", () => {
   });
 });
 
+describe("address", () => {
+  const rules = [{ id: "BR-DE-23-a", terms: ["BT-115", "BG-6"], text: "" }];
+
+  it("has a whole rule ID or field in the spelling of the list, and nothing else", () => {
+    for (const query of ["BR-DE-23-a", "br de 23 a"]) {
+      assert.equal(address(rules, query), "/?q=BR-DE-23-a");
+    }
+    assert.equal(address(rules, "bt115"), "/?q=BT-115");
+    for (const query of [
+      "",
+      "  ",
+      "ReviewCanary",
+      "ReviewCanary BR-DE-23-a",
+      "BR-DE-23",
+      "BT-1",
+      "BR-CO-99",
+      "\u00fc",
+    ]) {
+      assert.equal(address(rules, query), "/", query);
+    }
+  });
+});
+
 describe("repository", () => {
   it("refuses a folder with a file it would have to ignore", () => {
     assert.throws(() => readRepoFolder("rules-pack", ".toml"), /is not a \.toml file/);
@@ -347,6 +468,13 @@ describe("repository", () => {
     assert.equal(readmeCommand(readme, "ispan check"), "ispan check a.xml");
     assert.match(readmeCommand(readme, "ispan check", "json"), /b\.xml/);
     assert.throws(() => readmeCommand(readme, "cargo install"), /README\.md/);
+  });
+
+  it("takes the tag for links from the clone command, and every place names the same one", () => {
+    assert.equal(readmeTag("```sh\ngit clone --branch 1.2.3 https://x\n```\n"), "1.2.3");
+    assert.throws(() => readmeTag("```sh\ngit clone https://x\n```\n"), /no version tag/);
+    const example = readRepoFile("examples/github-actions.yml").match(/--tag (\S+) /)?.[1];
+    assert.equal(example, readmeTag(readRepoFile("README.md")));
   });
 
   it("pins the versions in versions.lock.json", () => {

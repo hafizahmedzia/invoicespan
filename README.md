@@ -14,10 +14,12 @@ ZUGFeRD and Factur-X PDF files are not supported yet. The XML inside them is CII
 
 ## Install from source
 
-Use Rust 1.100.1 and Cargo.
+Use Rust 1.100.1 and Cargo. This gets one version of the source, with the sample invoices for the examples below, and installs it.
 
 ```sh
-cargo install --git https://github.com/hafizahmedzia/invoicespan --tag 0.1.0 --locked invoicespan
+git clone --depth 1 --branch 0.2.4 https://github.com/hafizahmedzia/invoicespan
+cd invoicespan
+cargo install --path cli --locked
 ```
 
 Then download the rules. `ispan` uses the network for nothing else.
@@ -30,7 +32,7 @@ It gets the pinned packages from their publishers (OpenPeppol, KoSIT, and an ISO
 
 ## Check an invoice
 
-The examples use [the synthetic invoices](examples/invoices) of this repository. The first two pass. The third fails with exit code **1** and explains BR-CO-16, the amount due.
+Stay in the folder from the first step: the examples use [its synthetic invoices](examples/invoices). The first two pass. The third fails with exit code **1** and explains BR-CO-16, the amount due.
 
 ```sh
 ispan check examples/invoices/pass-de-to-de.xml --profile peppol
@@ -39,7 +41,7 @@ ispan check examples/invoices/fail-BR-CO-16.xml --profile peppol
 ```
 
 - **Profile:** always say which rules to use. `ispan` does not guess them from the invoice. A document that does not declare XRechnung 3.0 fails under `--profile xrechnung`, also when it is a correct EN 16931 invoice. The other way round, `--profile en16931` takes any of these invoices, but a pass there says nothing about the extra rules of Peppol or XRechnung.
-- **Input:** files, folders (the XML files directly inside, in filename order), or one `-` for standard input. The limit is 20 MiB per document. Use UTF-8 without a DOCTYPE.
+- **Input:** regular files, folders (the XML files directly inside, in filename order), or one `-` for standard input. The limit is 20 MiB per document. Use UTF-8 without a DOCTYPE.
 - **Output:** text for people, or one JSON object with `--format json`. Text is colored on a terminal, except on Windows; `--no-color` or `NO_COLOR` turns that off.
 
 ## Prepare for the next Peppol version
@@ -74,7 +76,7 @@ To ask somebody for help, send a support report:
 ispan check examples/invoices/fail-BR-CO-16.xml --profile peppol --support-report
 ```
 
-It lists the program and rules with their checksums, the command to repeat the check, and for each finding the rule, the field and its place in the document. It leaves out the original messages, everything written in the invoice, and file names. Nothing is sent: you copy the text yourself.
+It lists the program and rules with their checksums, the command to repeat the check, and for each finding the rule, the field and its place in the document. It leaves out the original messages, everything written in the invoice, and file names. An element or attribute that is not in the UBL or CII schemas is shown as `*`, because somebody may have made its name up. Nothing is sent: you copy the text yourself.
 
 ## Exit codes
 
@@ -88,6 +90,10 @@ It lists the program and rules with their checksums, the command to repeat the c
 | 5 | Rules missing, damaged or mismatched, or a download failed |
 
 For a batch, the highest code wins. An error in the command itself stops the run before any document is read.
+
+## Help and contributing
+
+Report a problem or an unclear explanation as an [issue](https://github.com/hafizahmedzia/invoicespan/issues), without real invoice data. [SECURITY.md](SECURITY.md) says how to report a security problem in private, [CONTRIBUTING.md](CONTRIBUTING.md) how to run the checks, and [CHANGELOG.md](CHANGELOG.md) what changed.
 
 ## License
 

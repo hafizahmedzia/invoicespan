@@ -40,9 +40,11 @@ jobs:
       - run: gitleaks git . --redact
       - run: python3 scripts/check_versions.py
       - run: python3 scripts/check_vendor.py
+      - run: python3 scripts/check_docs.py
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
+      - run: python3 -B scripts/v1_names.py
       - run: cargo deny --locked check
 
   fetch-smoke:
@@ -235,6 +237,8 @@ jobs:
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check each synthetic sample with this build
         run: python3 -B scripts/p0_samples.py  # with the verified cache of the step before
+      - name: Take the steps of a fix and see the rule go away
+        run: python3 -B scripts/v1_fixes.py
       - name: Run the published example on the mixed folder and verify its expected rejection
         shell: bash
         env:

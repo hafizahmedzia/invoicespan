@@ -1,4 +1,4 @@
-Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
 
 # Data Model (P0)
 
@@ -188,7 +188,7 @@ reason = "not in this version"
 
 ## rules-pack/explanations/peppol-3.0.22.toml
 
-Matn Claude likhta hai (P0-04a), Apache-2.0, English. Rule ka asal Schematron matn copy nahin; apni zaban. Pehla round 2026-12-15 (22 rules, [Claude ki report](../reports/claude-p0-04a-explanations-2026-12-15.md)).
+Hamara apna matn, Apache-2.0, English. Rule ka asal Schematron matn copy nahin.
 
 ```toml
 schema = 1
@@ -210,7 +210,7 @@ reviewed = "2026-12-15"
 | Upar ke keys | Sirf `schema`, `profile`, `version`, `rule`. `schema` = 1 | Load fail |
 | `profile`, `version` | `profiles.toml` ki usi profile se bilkul milen | Load fail |
 | `[rule."<ID>"]` | Engine ki rule ID bilkul waisi (bade harf, `-` samet). Ek ID ek dafa (TOML parser duplicate par khud fail kare; loader is par bharosa na kare, apna test rakhe) | Load fail |
-| Fields | Har entry mein bilkul yeh paanch: `stylesheet`, `title`, `why`, `fix`, `reviewed`. Koi aur field (`deny_unknown_fields`) ya koi kam | Load fail |
+| Fields | Har entry mein yeh paanch: `stylesheet`, `title`, `why`, `fix`, `reviewed`. Chhata `active = false` sirf us rule par jis ki shart publisher ne hamesha sach rakhi hai, yaani woh kabhi fail nahin hota (`active = true` mana; `coverage` asal shart se milata hai). Koi aur field (`deny_unknown_fields`) ya koi kam | Load fail |
 | `stylesheet` | `checks[].name` jaisa naam: `CEN-EN16931-UBL` ya `PEPPOL-EN16931-UBL`. Rule isi stylesheet ki ho | Load fail (naam); `coverage` fail (galat stylesheet) |
 | `title`, `why`, `fix` | Khaali nahin, ek line, aage peeche space nahin, sirf ASCII. Had: `title` 80, `why` 200, `fix` 200 characters | Load fail |
 | `reviewed` | `YYYY-MM-DD` | Load fail |
@@ -277,11 +277,11 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 | --- | --- |
 | `schema_version`, `tool`, `engine`, `notices`, `summary`, `run_error` | `check` ki JSON jaise |
 | `platform` | `{ "os", "arch" }`, binary kis ke liye bani |
-| `profile` | `{ id, version, selected_by, rules }`; supported profile na mila ho to sab `null` (user ka likha hua lafz kuch bhi ho sakta hai) |
+| `profile` | `{ id, version, selected_by, rules }`; supported profile na mila ho to sab `null` (user ka likha hua lafz kuch bhi ho sakta hai). `check` ki JSON mein bhi `profile.id` aur `version` sirf woh jo `ispan` jaanta hai, warna `null` |
 | `compare` | `null`, ya `{ version, rules, fail_on_next, summary }` |
 | `documents[]` | `{ input, kind, document_type, scenario, verdict, checks, findings, error, compare }`; `path` nahin. `compare` = `null` ya `{ verdict, checks, findings, error }` |
 | `findings[]` | `{ source, rule_id, severity, stylesheet, location, line, column, bt, title }`; `message` nahin. `title` hamari wazahat ka, na ho to `null` |
-| `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, CII par `/rsm:CrossIndustryInvoice/rsm:ExchangedDocument[1]`, ya XSD par element ka naam. Anjaane namespace ka element `*`; kisi aur shakal par `null` |
+| `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, CII par `/rsm:CrossIndustryInvoice/rsm:ExchangedDocument[1]`, ya XSD par element ka naam. Jo element ya attribute UBL ya CII ke schemas mein nahin (`core/src/names.txt`, `scripts/v1_names.py` se bani) woh `*`, kyunke naam kisi ne khud banaya ho sakta hai; masked `check` report mein bhi. Kisi aur shakal par `null` |
 
 ### profiles.toml, Schema 3
 
@@ -328,6 +328,12 @@ CII ka rule set usi profile mein doosra `[[profile.rule_set]]` hai: `engine_rule
 - **CII ke element:** har raasta official CII schema (D16B) mein maujood ho; `cbc:`/`cac:` naam CII ki wazahat mein ho to job fail.
 - **Coverage:** Peppol 3.0.22 420, 3.1.0 548, XRechnung 348, EN16931 281; CII par XRechnung 401, EN16931 335 fatal rules; ginti Schematron se nikalti hai, haath se nahin likhi jati.
 
+- **Do parhne wale, ek contract:** `ispan` (Rust) aur pages (`web/src/lib/rules.ts`) dono `rules-pack/contract-cases.toml` ke wohi kharab namoone radd karte hain.
+- **"Bilkul ek" wale rules** (`count(…) = 1`): title mein kami aur dohrana dono, aur fix "exactly one" kahe; `coverage` jaanchta hai.
+
 ### `rules use` Ki File
 
-`<cache folder>/ispan-selection.toml`: `schema = 1` aur `[selected]` mein `peppol = "3.0.22"`. Invoice ka kuch nahin. Pehle usi folder mein nayi file, phir rename.
+`<cache folder>/ispan-selection.toml`: `schema = 1` aur `[selected]` mein `peppol = "3.0.22"`. Invoice ka kuch nahin. Had 65,536 bytes, parhne aur likhne dono par.
+
+- **Likhna:** parhne se rename tak `ispan-selection.lock` par taala, is liye do `rules use` ek saath ek doosre ka chunao nahin mitate. Nayi file usi folder mein, phir rename.
+- **Kharab file:** parhi na jaye, aam file na ho, tooti hui link, had se bari, anjaana profile ya unsupported version ho to `check` ruk jata hai (`RULES_SELECTION`, exit 5). Default version par chupke se kabhi nahin jata.

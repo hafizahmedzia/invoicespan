@@ -2,6 +2,11 @@ Document Status: In Use (2026-12-22)
 
 # InvoiceSpan ki haalat
 
+## Abhi (2026-12-22, `0.2.4`)
+
+- **Ho gaya:** CLI V1 aur W0 pages; Codex ki jaanch ke 31 mein se 28 nukte theek, baqi 3 ki tayyari.
+- **Baqi:** release ke [faisle](../roadmap/phase-03-release-tayyari.md#owner-se-chahiye) owner se; phir Phase 3. Neeche ka hissa usi din ka pichla record hai.
+
 ## Phase 1 · CLI V1 (2026-12-22, `development` mein merge, `0.1.0`)
 
 - **Ho gaya:** engine test 35,347 files par, ghalat PASS 0 aur ghalat reject 0 ([report](../reports/claude-engine-test-v1-2026-12-22.md)); PRD aur architecture ka V1 hissa; [roadmap](../roadmap/phase-01-roadmap.md); [gap-finder](../reports/gap-finder-architecture-2026-12-22.md).

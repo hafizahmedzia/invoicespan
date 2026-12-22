@@ -21,6 +21,7 @@ GOOD = Path("core/tests/fixtures/example.xml").read_bytes()
 # The last two come from one package.
 PACKS = ("peppol@3.0.22", "peppol@3.1.0", "xrechnung@3.0.2", "en16931@1.3.16")
 CHOICE = "ispan-selection.toml"
+LOCK = "ispan-selection.lock"
 STEP = 0.04  # seconds between two moments at which an update is killed
 
 
@@ -128,6 +129,41 @@ def killed(cache, root):
     return 12
 
 
+def both_choices(cache):
+    """Two profiles at the same moment: neither choice may get lost, and the verdict shows it."""
+    kvk = GOOD.replace(b'schemeID="0088">0000000000000', b'schemeID="0106">0000')
+    assert kvk != GOOD
+    for _ in range(25):
+        run(cache, "rules", "use", "peppol")
+        run(cache, "rules", "use", "xrechnung")
+        with ThreadPoolExecutor(2) as pool:
+            for d in [pool.submit(run, cache, "rules", "use", p) for p in ("peppol@3.1.0", "xrechnung@3.0.2")]:
+                d.result()
+        assert listing(cache)["selection"] == [{"id": "peppol", "version": "3.1.0"}, {"id": "xrechnung", "version": "3.0.2"}]
+    # 3.0.22 accepts this invoice. With the choice lost, this would be a wrong PASS.
+    run(cache, "check", "-", "--profile", "peppol@3.0.22", data=kvk)
+    run(cache, "check", "-", "--profile", "peppol", code=1, data=kvk)
+
+
+def boundaries(cache):
+    """The whole file counts, up to its limit. Broken links and unknown names are not "no choice"."""
+    file, choice = cache / CHOICE, b'schema = 1\n[selected]\npeppol = "3.1.0"\n'
+    for size, good in ((65_535, True), (65_536, True), (65_537, False)):
+        file.write_bytes(b"#" * (size - len(choice) - 1) + b"\n" + choice)
+        assert file.stat().st_size == size
+        seen = check(cache, "--profile", "peppol", code=0 if good else 5)
+        assert seen[2] == (None if good else "RULES_SELECTION") and (not good or seen[0] == "3.1.0")
+        listing(cache, 0 if good else 5)
+    file.write_bytes(choice.replace(b"peppol", b"pepol"))
+    assert check(cache, "--profile", "peppol", code=5)[2] == "RULES_SELECTION"
+    file.unlink()
+    file.symlink_to(cache / "nowhere")
+    assert check(cache, "--profile", "peppol", code=5)[2] == "RULES_SELECTION"
+    listing(cache, 5)
+    run(cache, "rules", "use", "peppol@3.1.0")
+    assert not file.is_symlink() and check(cache, "--profile", "peppol")[0] == "3.1.0"
+
+
 def use(cache):
     default = check(cache, "--profile", "peppol")
     assert default[1:] == ("DATE", None)
@@ -146,20 +182,24 @@ def use(cache):
         assert check(cache, "--profile", "peppol", code=5)[2] == "RULES_SELECTION"
         assert check(cache, "--profile", "peppol@3.0.22")[2] is None
         run(cache, "rules", "fetch", "peppol", code=5)
-        if "3.0.21" not in text:
-            assert listing(cache, 5)["run_error"]["code"] == "RULES_SELECTION"
+        assert listing(cache, 5)["run_error"]["code"] == "RULES_SELECTION"
         run(cache, "rules", "use", "peppol")
         assert check(cache, "--profile", "peppol") == default
     for name, code in (("peppol@9.9", 2), ("other", 2), ("", 2), ("zugferd", 4)):
         run(cache, "rules", "use", name, code=code)
-    # Two at once: the file is always whole, and one of them wins.
+    # Two at once: the file is always whole, and one of them wins. Every result is read:
+    # a future that nobody asks keeps its failure to itself.
     with ThreadPoolExecutor(4) as pool:
-        for i in range(40):
-            pool.submit(run, cache, "rules", "use", ("peppol@3.1.0", "peppol@3.0.22")[i % 2])
-            pool.submit(check, cache, "--profile", "peppol")
-        done = [pool.submit(check, cache, "--profile", "peppol") for _ in range(10)]
-        assert all(d.result()[1] == "RULES_USE" for d in done)
-    assert [p.name for p in cache.iterdir() if p.name.startswith(CHOICE)] == [CHOICE]
+        uses = [pool.submit(run, cache, "rules", "use", ("peppol@3.1.0", "peppol@3.0.22")[i % 2]) for i in range(40)]
+        checks = [pool.submit(check, cache, "--profile", "peppol") for _ in range(50)]
+        for d in uses:
+            assert d.result().stdout.startswith(b"peppol now means peppol@3.")
+        for d in checks:
+            version, by, error = d.result()
+            assert error is None and (by == "RULES_USE" or (version, by) == default[:2]), d.result()
+    both_choices(cache)
+    boundaries(cache)
+    assert sorted(p.name for p in cache.iterdir() if p.name.startswith("ispan-selection")) == [LOCK, CHOICE]
     before = (cache / CHOICE).read_bytes()
     cache.chmod(0o500)
     try:
@@ -167,7 +207,7 @@ def use(cache):
         assert (cache / CHOICE).read_bytes() == before
     finally:
         cache.chmod(0o700)
-    return 24
+    return 33
 
 
 if __name__ == "__main__":

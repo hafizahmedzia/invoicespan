@@ -347,9 +347,9 @@ reviewed = "2026-12-22"
 
 [rule."BR-53"]
 stylesheet = "EN16931-CII"
-title = "VAT total (BT-111) in the accounting currency (BT-6) is missing"
+title = "No VAT total (BT-111) in an accounting currency (BT-6) of its own"
 why = "When the invoice names a currency for VAT accounting (BT-6), that must differ from the invoice currency, and the VAT total must also be given in it."
-fix = "Add a second ram:TaxTotalAmount with currencyID equal to ram:TaxCurrencyCode, or remove ram:TaxCurrencyCode if it is the same as ram:InvoiceCurrencyCode."
+fix = "Give a ram:TaxTotalAmount with currencyID equal to ram:TaxCurrencyCode, or remove ram:TaxCurrencyCode if it is the same as ram:InvoiceCurrencyCode."
 reviewed = "2026-12-22"
 
 [rule."BR-54"]
@@ -435,6 +435,7 @@ title = "Reason text (BT-97) and code (BT-98) of a document allowance must agree
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-06"]
 stylesheet = "EN16931-CII"
@@ -442,6 +443,7 @@ title = "Reason text (BT-104) and code (BT-105) of a document charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-07"]
 stylesheet = "EN16931-CII"
@@ -449,6 +451,7 @@ title = "Reason text (BT-139) and code (BT-140) of a line allowance must agree"
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-08"]
 stylesheet = "EN16931-CII"
@@ -456,6 +459,7 @@ title = "Reason text (BT-144) and code (BT-145) of a line charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-09"]
 stylesheet = "EN16931-CII"
@@ -966,14 +970,14 @@ reviewed = "2026-12-22"
 [rule."BR-O-13"]
 stylesheet = "EN16931-CII"
 title = "Category O is used, but an allowance or charge has another VAT category"
-why = "An invoice that is not subject to VAT cannot contain document-level allowances of any other VAT category."
+why = "An invoice that is not subject to VAT cannot contain a document-level allowance or charge of any other VAT category."
 fix = "Set ram:CategoryTradeTax/ram:CategoryCode to O in every ram:SpecifiedTradeAllowanceCharge, or bill the other items in a separate invoice."
 reviewed = "2026-12-22"
 
 [rule."BR-O-14"]
 stylesheet = "EN16931-CII"
 title = "Category O is used, but a charge or allowance has another VAT category"
-why = "An invoice that is not subject to VAT cannot contain document-level charges of any other VAT category."
+why = "An invoice that is not subject to VAT cannot contain a document-level allowance or charge of any other VAT category."
 fix = "Set ram:CategoryTradeTax/ram:CategoryCode to O in every ram:SpecifiedTradeAllowanceCharge, or bill the other items in a separate invoice."
 reviewed = "2026-12-22"
 
@@ -1249,6 +1253,7 @@ title = "VAT amount for IGIC items (BT-117) does not match amount and rate"
 why = "The VAT of a category L entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
 fix = "Recalculate ram:CalculatedAmount of that ram:ApplicableTradeTax from its ram:BasisAmount and ram:RateApplicablePercent."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-AF-10"]
 stylesheet = "EN16931-CII"
@@ -1319,6 +1324,7 @@ title = "VAT amount for IPSI items (BT-117) does not match amount and rate"
 why = "The VAT of a category M entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
 fix = "Recalculate ram:CalculatedAmount of that ram:ApplicableTradeTax from its ram:BasisAmount and ram:RateApplicablePercent."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-AG-10"]
 stylesheet = "EN16931-CII"

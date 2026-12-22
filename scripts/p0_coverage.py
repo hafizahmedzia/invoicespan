@@ -204,6 +204,12 @@ def normalized(text):
     return " ".join(re.findall(r"[a-z0-9]+", text.casefold()))
 
 
+# A test that is always true, and one that asks for exactly one of something.
+ALWAYS = re.compile(r"\(*(?:true\(\)|1 ?= ?1)\)*")
+EXACTLY_ONE = re.compile(r"\(*count\([^()]+\)\s*=\s*1\)*")
+ONE = re.compile(r"exactly one|repeated|more than one")
+
+
 def verify(entries, mapping, rules, bindings, known):
     require(entries and entries.keys() == mapping.keys(), "different keys")
     for rid, entry in entries.items():
@@ -211,6 +217,7 @@ def verify(entries, mapping, rules, bindings, known):
         require(key in rules, f"{rid}: unknown ID or stylesheet")
         rule = rules[key]
         require(rule["flag"] == "fatal", f"{rid}: not fatal")
+        require((entry.get("active") is False) == bool(ALWAYS.fullmatch(rule["test"])), f"{rid}: active or not")
         message, terms = rule["message"], set(mapping[rid])
         require(terms <= bindings.get(rid, set()) | set(TERM.findall(message)), f"{rid}: unbound BT/BG")
         text = " ".join(entry[k] for k in ("title", "why", "fix"))
@@ -233,6 +240,8 @@ def verify(entries, mapping, rules, bindings, known):
                 require(wrong not in text, f"{rid}: {wrong} is of the other document")
             else:
                 require(one not in text or other in text, f"{rid}: {one} without {other}")
+        if EXACTLY_ONE.fullmatch(rule["test"]):
+            require(ONE.search(entry["title"]) and "exactly one" in entry["fix"].lower(), f"{rid}: zero or several, but the text says one of them")
     return len(entries), sum(map(len, mapping.values()))
 
 
@@ -242,6 +251,7 @@ def negative_tests(schema, rules, bindings, known):
     warning = next(k for k, r in rules.items() if r["flag"] == "warning")
     invoice = next((k for k, r in rules.items() if r["flag"] == "fatal"
                     and set(re.findall(r":(Invoice|CreditNote)\b", r["context"])) == {"Invoice"}), None)
+    single = next(k for k, r in rules.items() if r["flag"] == "fatal" and EXACTLY_ONE.fullmatch(r["test"]))
     entry = {"title": "Example", "why": "Example reason", "fix": "Example suggestion"}
     controls = [
         ((sheet, "XX-FAKE"), [], {}, "unknown ID"),
@@ -254,6 +264,8 @@ def negative_tests(schema, rules, bindings, known):
         ((sheet, rid), [], {"fix": "Fill cac:PaymentMeans/cbc:RegistrationName"}, "no such path"),
         ((sheet, rid), [], {"fix": "Fill cac:InvoiceLine/cbc:ID"}, "without cac:CreditNoteLine"),
         (invoice, [], {"fix": "Fill cac:CreditNoteLine/cbc:ID"}, "of the other document"),
+        ((sheet, rid), [], {"active": False}, "active or not"),
+        (single, [], {"title": "Example is missing"}, "zero or several"),
     ]
     if schema == "cii-d16b":
         name = "EN16931-CII", "CII-SR-009"
@@ -261,7 +273,7 @@ def negative_tests(schema, rules, bindings, known):
             (name, ["BT-23"], {}, "unbound"),
             ((sheet, rid), [], {"fix": "Fill cbc:ID"}, "no such path"),
             ((sheet, rid), [], {"fix": "Fill ram:SellerTradeParty/ram:IBANID"}, "no such path"),
-        ]
+        ] + controls[-2:]
     for (style, rule), terms, changes, error in controls:
         try:
             verify({rule: dict(entry, stylesheet=style, **changes)}, {rule: terms}, rules, bindings, known)
@@ -334,5 +346,6 @@ if __name__ == "__main__":
         fatal = {rid for (_, rid), rule in official.items() if rule["flag"] == "fatal"}
         missing = sorted(fatal - texts[spec].keys())
         require(not missing, f"{spec}: no explanation for {missing}")
-        print(f"{' '.join(spec)}: {count} of {len(fatal)} fatal rules explained, {linked} BT/BG links, {len(official)} rules")
+        idle = sum("active" in e for e in texts[spec].values())
+        print(f"{' '.join(spec)}: {count} of {len(fatal)} fatal rules explained ({idle} of them have no test and never fail), {linked} BT/BG links, {len(official)} rules")
     print(f"{same_text(texts, sources)} entries checked for one text per rule and test")

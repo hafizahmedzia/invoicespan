@@ -29,3 +29,27 @@ fn missing_pack_neither_echoes_nor_writes() {
         .stderr(predicate::str::contains("private-test").not());
     assert_eq!(dir.path().read_dir().unwrap().count(), 0);
 }
+
+#[test]
+fn a_mistake_names_our_flag_and_never_what_was_typed() {
+    let general = "invalid arguments; use ispan --help";
+    for (args, named) in [
+        ("check XX00TEST.xml --format XX00TEST", "--format"),
+        ("check XX00TEST.xml --profile", "--profile"),
+        ("check XX00TEST.xml --profil XX00TEST", "--profile"),
+        ("check XX00TEST.xml --show-values=XX00TEST", "--show-values"),
+        ("check", "<PATH>"),
+        ("chek XX00TEST.xml", "check"),
+        ("check a --XX00TEST", general),
+        ("check a -XX00TEST", general),
+        ("XX00TEST", general),
+    ] {
+        cargo_bin_cmd!("ispan")
+            .args(args.split(' '))
+            .assert()
+            .code(2)
+            .stdout("")
+            .stderr(predicate::str::contains(named))
+            .stderr(predicate::str::contains("XX00TEST").not());
+    }
+}

@@ -83,12 +83,14 @@ fn severity(name: &str, color: bool) -> String {
 }
 /// The differences first, then what the version in use reports in any case.
 fn compared(out: &mut String, d: &DocumentReport, next: &DocumentCompare, color: bool) {
-    let mut shown = vec![];
+    let mut shown = vec![false; d.findings.len()];
     if next.changes.is_none() {
         out.push_str("  not compared: a check did not finish\n");
     } else {
         for (change, i, j) in differences(&d.findings, &next.findings) {
-            shown.extend(i);
+            if let Some(i) = i {
+                shown[i] = true;
+            }
             let (old, new) = (i.map(|i| &d.findings[i]), j.map(|j| &next.findings[j]));
             let label = match (old, new) {
                 (Some(old), Some(new)) => format!(
@@ -107,10 +109,11 @@ fn compared(out: &mut String, d: &DocumentReport, next: &DocumentCompare, color:
     }
     findings(out, &d.findings, &shown, color);
 }
-fn findings(out: &mut String, all: &[Finding], skip: &[usize], color: bool) {
+/// `skip` is empty, or says for each finding whether it has been shown.
+fn findings(out: &mut String, all: &[Finding], skip: &[bool], color: bool) {
     for sev in ["FATAL", "WARNING", "INFO"] {
         for (i, f) in all.iter().enumerate() {
-            if f.severity == sev && !skip.contains(&i) {
+            if f.severity == sev && !skip.get(i).is_some_and(|s| *s) {
                 finding(out, &severity(sev, color), f);
             }
         }

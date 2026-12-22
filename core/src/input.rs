@@ -84,6 +84,17 @@ fn expand(inputs: &[Input]) -> Vec<Entry<'_>> {
     }
     entries
 }
+/// Opening a named pipe waits until somebody writes to it, so only regular files are opened.
+/// A link counts as what it leads to.
+fn open(path: &Path) -> Result<fs::File, Problem> {
+    if !fs::metadata(path).map_err(|_| unreadable())?.is_file() {
+        return Err(Problem::new(
+            "READ_FAILED",
+            "input is not a regular file; use - to read standard input",
+        ));
+    }
+    fs::File::open(path).map_err(|_| unreadable())
+}
 fn read(reader: impl Read) -> Result<Vec<u8>, Problem> {
     let mut bytes = Vec::new();
     reader
@@ -114,15 +125,16 @@ fn parse(bytes: &[u8]) -> Result<Document<'_>, Problem> {
     {
         return Err(encoding_error());
     }
-    if text.contains("<!DOCTYPE") {
-        return Err(Problem::new(
-            "DOCTYPE_NOT_ALLOWED",
-            "DOCTYPE is not allowed",
-        ));
-    }
-    let doc = Document::parse(text).map_err(|e| {
-        let pos = e.pos();
-        Problem::new("NOT_XML", format!("invalid XML at {}:{}", pos.row, pos.col))
+    // The parser knows a declaration from the same text in a comment, and stops there: it
+    // never reads a DTD or an entity.
+    let doc = Document::parse(text).map_err(|e| match e {
+        roxmltree::Error::DtdDetected => {
+            Problem::new("DOCTYPE_NOT_ALLOWED", "DOCTYPE is not allowed")
+        }
+        e => {
+            let pos = e.pos();
+            Problem::new("NOT_XML", format!("invalid XML at {}:{}", pos.row, pos.col))
+        }
     })?;
     for node in doc.descendants().filter(|n| n.is_element()) {
         if node.ancestors().take(258).count() > 257 {
@@ -240,12 +252,22 @@ fn evaluate(rules: &Rules, set: usize, bytes: &[u8], mask: Option<&Mask>) -> Out
     let mut findings = out.findings;
     if let Some(mask) = mask {
         for f in &mut findings {
+            if f.source == "SCHEMA" {
+                // The message is ours, and names the element at its end.
+                if let Some(name) = f.location.take() {
+                    let shown = crate::location::known(&name);
+                    if let Some(text) = f.message.strip_suffix(&name) {
+                        f.message = format!("{text}{shown}");
+                    }
+                    f.location = Some(shown.to_owned());
+                }
+            }
             f.message = mask.apply(std::mem::take(&mut f.message));
             f.location = f
                 .location
                 .take()
                 .filter(|s| !s.is_empty())
-                .map(|s| mask.apply(s));
+                .map(|s| crate::location::masked(mask.apply(s)));
         }
     }
     crate::explain::attach(&mut findings, &rules.profile, set);
@@ -280,10 +302,7 @@ pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions<'_>) -> RunRep
             let (kind, data) = match entry {
                 Entry::Buffered(bytes) => ("STDIN", read(bytes)),
                 Entry::Stdin => ("STDIN", read(std::io::stdin().lock())),
-                Entry::File(p) => (
-                    "FILE",
-                    fs::File::open(p).map_err(|_| unreadable()).and_then(read),
-                ),
+                Entry::File(p) => ("FILE", open(&p).and_then(read)),
                 Entry::FolderError(_, e) => ("FOLDER", Err(e)),
             };
             let mut doc = process(rules, i + 1, kind, data, opts);
@@ -362,6 +381,28 @@ mod tests {
             profile: load_profile(&format!("peppol@{version}"), &Choice::default()).unwrap(),
             info,
             engines: vec![Box::new(Fixed(says))],
+        }
+    }
+
+    #[test]
+    fn only_a_real_doctype_is_refused() {
+        let code = |xml: &str| parse(xml.as_bytes()).err().map(|e| e.code);
+        for allowed in [
+            "<!-- <!DOCTYPE a> --><a/>",
+            "<a><!-- <!DOCTYPE a> --></a>",
+            "<a><![CDATA[<!DOCTYPE a>]]></a>",
+            "<?note <!DOCTYPE a>?><a/>",
+        ] {
+            assert_eq!(code(allowed), None, "{allowed}");
+        }
+        for refused in [
+            "<!DOCTYPE a><a/>",
+            "<!DOCTYPE a><",
+            "<?xml version='1.0'?><!-- x -->\n<!DOCTYPE a><a/>",
+            "<!DOCTYPE a [<!ENTITY x 'XX'>]><a>&x;</a>",
+            "<!DOCTYPE a [<!ENTITY x SYSTEM 'file:///nonexistent'>]><a>&x;</a>",
+        ] {
+            assert_eq!(code(refused), Some("DOCTYPE_NOT_ALLOWED"), "{refused}");
         }
     }
 

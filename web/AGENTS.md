@@ -28,6 +28,10 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 
 ## Qaiday
 
+- Search ke lafz URL, server ya storage mein nahin jate; sirf poora rule ID ya BT/BG URL mein aa sakta hai.
+- Font ke licenses `/licenses.txt` par; naya font aaye to us ka bhi.
+- `package.json` ke `overrides` mein `css-select` aur `css-what` security ke liye hain; `svgo` naya aaye to hata do.
+
 - Site kisi doosre host se kuch nahin uthati (font bhi apna). Bahar ki cheez jorne se pehle owner ki haan.
 - JavaScript band ho to list, pages aur links phir bhi chalen.
 - Pages ki zaban English. "Official" ya certification ka daawa nahin.

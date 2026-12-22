@@ -1,5 +1,12 @@
 ---
-import { fixLabel, reviewedOn, targetNames, targetsOf, type Explanation } from "../lib/rules.ts";
+import {
+  fixLabel,
+  neverFails,
+  reviewedOn,
+  targetNames,
+  targetsOf,
+  type Explanation,
+} from "../lib/rules.ts";
 import { longDate, names } from "../lib/text.ts";
 import Text from "./Text.astro";
 
@@ -15,6 +22,7 @@ const Format = `h${level + 1}` as "h3" | "h4";
 const { title, why, terms, fixes } = explanation;
 const targets = targetsOf([explanation]);
 const reviewed = reviewedOn(explanation);
+const advice = neverFails(explanation);
 const ruleSets = [...new Set(targets.map((target) => target.stylesheet))];
 ---
 
@@ -35,8 +43,10 @@ const ruleSets = [...new Set(targets.map((target) => target.stylesheet))];
   )}
 </div>
 
+{advice && <p class="advice">{advice}</p>}
+
 <section>
-  <Heading>Why it fails</Heading>
+  <Heading>{fixes.some((fix) => fix.active) ? "Why it fails" : "What it asks"}</Heading>
   <p>
     <Text text={why} />
   </p>

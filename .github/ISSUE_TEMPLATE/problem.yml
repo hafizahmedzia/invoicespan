@@ -1,0 +1,42 @@
+name: Problem or wrong explanation
+description: ispan gives a wrong result, or an explanation is wrong or unclear
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public. Do not paste or attach a real invoice**, and no names, addresses, account numbers or tax IDs.
+        Make the smallest invented invoice that shows the problem, or use the output of `ispan check … --support-report`, and read it before you send it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+      description: Name the rule ID if there is one, for example BR-CO-16.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `ispan --version`. Leave it empty for a problem on the website.
+  - type: input
+    id: profile
+    attributes:
+      label: Profile and format
+      placeholder: peppol@3.1.0, UBL credit note
+  - type: input
+    id: exit
+    attributes:
+      label: Exit code
+      placeholder: "1"
+  - type: textarea
+    id: example
+    attributes:
+      label: Support report or invented example
+      render: text
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: Nothing here comes from a real invoice, person or company.
+          required: true

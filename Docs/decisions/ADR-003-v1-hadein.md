@@ -14,7 +14,7 @@ Codex ke `gap-finder quick` (2026-12-14) ne product design mein 6 High kamiyan p
 - ADR-001 poore rules pack ko Apache-2.0 kehta hai, lekin CEN rules EUPL-1.2 hain, OpenPeppol ki license Pending hai, aur `einvoice-validator` ka package sirf MIT nahin.
 - Exit codes adhoore the.
 
-[Engine test](../reports/engine-test-2026-12-14.md) mein Peppol 3.1.0 `einvoice-validator` par bina tabdeeli load nahin hua.
+[Engine test](../architecture/validation-evidence.md) mein Peppol 3.1.0 `einvoice-validator` par bina tabdeeli load nahin hua.
 
 ## Decision
 

@@ -3,16 +3,16 @@ Document Status: Approved (owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli
 # Phase 1 Roadmap: CLI V1
 
 - **Maqsad:** `ispan` German ERP developer ke asal kaam ka tool bane: Peppol aur XRechnung ki UBL Invoice aur Credit Note, har lazmi rule ki saaf wazahat, aur agle Peppol version ki pehle se tayyari.
-- **Shuru ki shart:** demand test ki shart owner ne 2026-12-22 ko (chat) Phase 1 shuru karne ke liye hatayi. "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" owner ne 2026-12-22 ko diye (chat).
+- **Shuru ki shart:** demand test ki shart owner ne 2026-12-22 ko Phase 1 shuru karne ke liye hatayi. "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked" owner ne 2026-12-22 ko diye.
 - **Kaun:** code aur docs Claude , jaanch Codex (merge ke baad, [ADR-011](../decisions/ADR-011-do-branches.md)).
-- **Bunyaad:** [engine test 2](../reports/claude-engine-test-v1-2026-12-22.md), [PRD](../prd/01-prd.md), [architecture](../architecture/01-system-architecture.md#v1-phase-1).
+- **Bunyaad:** [engine test 2](../architecture/validation-evidence.md), [PRD](../prd/01-prd.md), [architecture](../architecture/01-system-architecture.md#v1-phase-1).
 
 ## Daaira
 
 | Andar | Baad mein |
 | --- | --- |
 | Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2, EN16931 akela (CEN 1.3.16); UBL Invoice aur Credit Note | ZUGFeRD aur Factur-X PDF |
-| CII: XRechnung aur EN16931 ([paimane poore](../reports/claude-engine-test-cii-2026-12-22.md)) | |
+| CII: XRechnung aur EN16931 ([paimane poore](../architecture/validation-evidence.md)) | |
 | `--compare`, `--fail-on-next`, support report | |
 | `rules update`, `rules use` | crates.io, Homebrew |
 | Har fatal rule ki English wazahat | German, SARIF |
@@ -22,7 +22,7 @@ Document Status: Approved (owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli
 
 Har unit apne tests ke saath, aur har unit par poore Quality Gates aur ab tak ke saare conformance.
 
-**Haalat (2026-12-22):** V1-01 se V1-13 ban gaye aur `development` mein merge (`0.1.0`); GitHub CI abhi nahin chala. Codex ki jaanch aur V1-09 ka Windows aur macOS Intel wala saboot baqi, is liye Phase 1 abhi band nahin.
+**Haalat (2026-12-22):** V1-01 se V1-13 ban gaye aur `development` mein (`0.1.0`). GitHub CI aur paanchon platforms ka build chala (`0.2.2`). Doosri nazar ki jaanch ki kamiyan `0.2.4` mein theek; owner ki aakhri haan baqi.
 
 | Unit | Kya | Pura kab |
 | --- | --- | --- |
@@ -83,8 +83,8 @@ P0 ke [saare tests](phase-00-roadmap.md) aur Break-It qaim. Naye:
 ## Mukammal Kab
 
 - Upar ke saare units ban gaye; Quality Gates aur conformance pass; ghalat PASS aur ghalat reject 0.
-- Wazahat ki coverage har profile par gini hui: 420, 548, 347.
-- [Gap-finder](../reports/gap-finder-architecture-2026-12-22.md) ki har finding band ya owner ka faisla.
+- Wazahat ki coverage har pack par gini hui, 6 packs, kul 2,333: UBL Peppol 3.0.22 420, 3.1.0 548, XRechnung 348, EN16931 281; CII XRechnung 401, EN16931 335. In mein 28 rules kabhi fail nahin hote ([saboot](../architecture/validation-evidence.md#hudood)).
+- Gap-finder ki har finding band ya owner ka faisla.
 - Docs, handoff aur report update; Codex ki review brief `Docs/briefs/` mein.
 - Test ke folders aur cache volumes saaf, hisab report mein.
 

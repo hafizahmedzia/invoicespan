@@ -509,6 +509,7 @@ title = "Reason text (BT-97) and code (BT-98) of a document allowance must agree
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-06"]
 stylesheet = "EN16931-UBL"
@@ -516,6 +517,7 @@ title = "Reason text (BT-104) and code (BT-105) of a document charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-07"]
 stylesheet = "EN16931-UBL"
@@ -523,6 +525,7 @@ title = "Reason text (BT-139) and code (BT-140) of a line allowance must agree"
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-08"]
 stylesheet = "EN16931-UBL"
@@ -530,6 +533,7 @@ title = "Reason text (BT-144) and code (BT-145) of a line charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-09"]
 stylesheet = "EN16931-UBL"

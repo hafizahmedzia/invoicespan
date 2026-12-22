@@ -6,9 +6,8 @@ on:
     branches: [development]
     paths:
       - "web/**"
-      - "rules-pack/explanations/**"
-      - "rules-pack/bt-map/**"
-      - "rules-pack/profiles.toml"
+      - "rules-pack/**"
+      - "examples/invoices/**"
       - "README.md"
       - "design.tokens.json"
       - "versions.lock.json"
@@ -17,9 +16,8 @@ on:
     branches: [development]
     paths:
       - "web/**"
-      - "rules-pack/explanations/**"
-      - "rules-pack/bt-map/**"
-      - "rules-pack/profiles.toml"
+      - "rules-pack/**"
+      - "examples/invoices/**"
       - "README.md"
       - "design.tokens.json"
       - "versions.lock.json"

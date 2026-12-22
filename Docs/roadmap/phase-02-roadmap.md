@@ -1,4 +1,4 @@
-Document Status: Draft (Claude, 2026-12-22). W0 ka scope `Approved` hai (owner, 2026-12-17). Rang, font, layout, packages aur stack bhi `Approved` (owner, 2026-12-22); W0-01 ban chuka, Codex ki jaanch baqi ([report](../reports/claude-w0-wazahat-pages-2026-12-22.md)); W0-02 `Pending`. [Master roadmap](master-roadmap.md#phase-2-wazahat-pages-w0) ke taabe.
+Document Status: Draft (Claude, 2026-12-22). W0 ka scope `Approved` hai (owner, 2026-12-17). Rang, font, layout, packages aur stack bhi `Approved` (owner, 2026-12-22); W0-01 ban chuka, jaanch ho chuki; W0-02 `Pending`. [Master roadmap](master-roadmap.md#phase-2-wazahat-pages-w0) ke taabe.
 
 # Phase 2: Wazahat Pages (W0)
 
@@ -114,4 +114,4 @@ Mode `phase`, Claude, 2026-12-22. Console ka qaida hai ke banane wala khud jaanc
 
 ## Done (W0-01)
 
-Upar ki acceptance; Console Definition of Done; report `Docs/reports/claude-w0-wazahat-pages-2026-12-22.md`; Codex ki [review brief](../briefs/codex-w0-review-2026-12-22.md); handoff mein apna hissa. Public deploy is ka hissa nahin.
+Upar ki acceptance; Console Definition of Done; report `Docs/reports/claude-w0-wazahat-pages-2026-12-22.md`; Codex ki review brief; handoff mein apna hissa. Public deploy is ka hissa nahin.

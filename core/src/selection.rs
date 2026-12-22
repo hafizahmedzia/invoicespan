@@ -4,11 +4,12 @@ use crate::{engine::cache_dir, *};
 use std::{
     collections::BTreeMap,
     fs,
-    io::{ErrorKind, Read},
+    io::{Error, ErrorKind, Read},
     path::Path,
 };
 
 const FILE: &str = "ispan-selection.toml";
+const LOCK: &str = "ispan-selection.lock";
 const MAX: u64 = 64 * 1024;
 
 fn broken(text: &str) -> Problem {
@@ -21,23 +22,57 @@ pub(crate) fn read(dir: Option<&Path>) -> Result<BTreeMap<String, String>, Probl
     let Ok(folder) = cache_dir(dir) else {
         return Ok(BTreeMap::new());
     };
-    let damaged = || broken("cannot read ispan-selection.toml, the file of \"ispan rules use\"");
-    let file = match fs::File::open(folder.join(FILE)) {
-        Ok(file) => file,
-        Err(e) if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => {
-            return Ok(BTreeMap::new());
-        }
-        Err(_) => return Err(damaged()),
-    };
+    let path = folder.join(FILE);
+    match load(&path) {
+        Ok(Some(selected)) => Ok(selected),
+        // A link that leads nowhere is a file somebody expects to be there.
+        Ok(None) if fs::symlink_metadata(&path).is_err() => Ok(BTreeMap::new()),
+        _ => Err(broken(
+            "cannot read ispan-selection.toml, the file of \"ispan rules use\"",
+        )),
+    }
+}
+/// `None`: there is no file.
+fn load(path: &Path) -> Result<Option<BTreeMap<String, String>>, ()> {
+    let absent = |e: &Error| matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory);
+    match fs::metadata(path) {
+        Ok(data) if data.is_file() => {}
+        Err(e) if absent(&e) => return Ok(None),
+        _ => return Err(()),
+    }
     let mut text = String::new();
-    file.take(MAX)
-        .read_to_string(&mut text)
-        .map_err(|_| damaged())?;
-    invoicespan_rules::selection(&text).map_err(|_| damaged())
+    fs::File::open(path)
+        .and_then(|file| file.take(MAX + 1).read_to_string(&mut text))
+        .map_err(|_| ())?;
+    // Half a file could hide a choice.
+    if text.len() as u64 > MAX {
+        return Err(());
+    }
+    let selected = invoicespan_rules::selection(&text).map_err(|_| ())?;
+    let known = catalogue().map_err(|_| ())?.profile;
+    let all = selected.keys().all(|id| known.iter().any(|p| p.id == *id));
+    all.then_some(Some(selected)).ok_or(())
 }
 
-/// The only place where ispan itself writes to disk. A new file, then a rename: readers
-/// see the old choice or the new one, never half of one.
+/// One `ispan rules use` at a time, from reading the old choices to writing the new ones.
+/// The system releases the lock when the file is closed, also after a crash.
+#[allow(clippy::disallowed_methods)]
+fn lock(folder: &Path) -> std::io::Result<fs::File> {
+    let path = folder.join(LOCK);
+    if fs::symlink_metadata(&path).is_ok_and(|data| !data.is_file()) {
+        return Err(ErrorKind::AlreadyExists.into());
+    }
+    let file = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(path)?;
+    file.lock()?;
+    Ok(file)
+}
+
+/// With [`lock`], the only place where ispan itself writes to disk. A new file, then a
+/// rename: readers see the old choice or the new one, never half of one.
 #[allow(clippy::disallowed_methods)]
 fn write(folder: &Path, selected: &BTreeMap<String, String>) -> std::io::Result<()> {
     use std::io::Write;
@@ -45,13 +80,20 @@ fn write(folder: &Path, selected: &BTreeMap<String, String>) -> std::io::Result<
     for (id, version) in selected {
         text.push_str(&format!("{id} = \"{version}\"\n"));
     }
-    fs::create_dir_all(folder)?;
-    let draft = folder.join(format!("{FILE}.{}.tmp", std::process::id()));
-    let result = fs::File::create(&draft)
-        .and_then(|mut file| {
-            file.write_all(text.as_bytes())?;
-            file.sync_all()
-        })
+    // `create_new` never opens what is already there, a link included. Whatever is there is
+    // not ours, so it stays and the next name is tried.
+    let mut names = (0..100).map(|n| folder.join(format!("{FILE}.{}-{n}.tmp", std::process::id())));
+    let (draft, mut file) = loop {
+        let draft = names.next().ok_or(ErrorKind::AlreadyExists)?;
+        match fs::File::create_new(&draft) {
+            Ok(file) => break (draft, file),
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    };
+    let result = file
+        .write_all(text.as_bytes())
+        .and_then(|()| file.sync_all())
         .and_then(|()| fs::rename(&draft, folder.join(FILE)));
     if result.is_err() {
         let _ = fs::remove_file(&draft);
@@ -72,6 +114,15 @@ pub fn use_rules(spec: &str, today: &str, dir: Option<&Path>) -> Result<Used, Ru
     let profile = load_profile(spec, &Choice::on(today))?;
     let refused = || broken("cannot write ispan-selection.toml in the rules cache");
     let folder = cache_dir(dir).map_err(|_| refused())?;
+    // Nothing recorded and nothing to record: no folder is made for that.
+    if profile.selected_by != "ARGUMENT" && !folder.exists() {
+        return Ok(Used {
+            profile,
+            repaired: false,
+        });
+    }
+    fs::create_dir_all(&folder).map_err(|_| refused())?;
+    let _lock = lock(&folder).map_err(|_| refused())?;
     let before = read(dir);
     let repaired = before.is_err();
     let mut selected = before.unwrap_or_default();
@@ -90,6 +141,12 @@ mod tests {
     use super::*;
 
     const DAY: &str = "2026-12-22";
+    fn files(dir: &Path) -> Vec<String> {
+        let names = fs::read_dir(dir).unwrap().map(|f| f.unwrap().file_name());
+        let mut names: Vec<_> = names.map(|n| n.into_string().unwrap()).collect();
+        names.sort();
+        names
+    }
     fn resolve(spec: &str, dir: &Path) -> Result<(String, &'static str), &'static str> {
         resolve_profile(spec, DAY, Some(dir))
             .map(|(p, _)| (p.version.clone(), p.selected_by))
@@ -121,7 +178,7 @@ mod tests {
             resolve("xrechnung", &dir),
             Ok(("3.0.2".into(), "RULES_USE"))
         );
-        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        assert_eq!(files(&dir), [LOCK, FILE]);
         for (spec, code) in [
             ("", "BAD_ARGUMENT"),
             ("peppol@9.9", "BAD_ARGUMENT"),
@@ -145,6 +202,8 @@ mod tests {
             // Well-formed, but this ispan does not have the version.
             "schema = 1\n[selected]\npeppol = \"3.0.21\"\n",
             "schema = 1\n[selected]\npeppol = \"\"\n",
+            // A choice that this ispan would not notice.
+            "schema = 1\n[selected]\npepol = \"3.1.0\"\n",
         ] {
             fs::write(&file, text).unwrap();
             assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"), "{text}");
@@ -167,7 +226,75 @@ mod tests {
         assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"));
         let e = use_rules("peppol@3.1.0", DAY, Some(dir)).unwrap_err();
         assert_eq!((e.code, e.exit()), ("RULES_SELECTION", 5));
-        assert_eq!(fs::read_dir(dir).unwrap().count(), 1);
+        assert_eq!(files(dir), [LOCK, FILE]);
+    }
+
+    #[test]
+    fn the_whole_file_counts_and_nothing_longer_than_the_limit() {
+        let temp = tempfile::tempdir().unwrap();
+        let (dir, file) = (temp.path(), temp.path().join(FILE));
+        let choice = "schema = 1\n[selected]\npeppol = \"3.1.0\"\n";
+        for (length, expected) in [
+            (MAX - 1, Ok(("3.1.0".into(), "RULES_USE"))),
+            (MAX, Ok(("3.1.0".into(), "RULES_USE"))),
+            (MAX + 1, Err("RULES_SELECTION")),
+        ] {
+            let padding = "#".repeat(length as usize - choice.len() - 1);
+            fs::write(&file, format!("{padding}\n{choice}")).unwrap();
+            assert_eq!(fs::metadata(&file).unwrap().len(), length);
+            assert_eq!(resolve("peppol", dir), expected);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_to_nowhere_and_a_foreign_draft() {
+        use std::os::unix::fs::symlink;
+        let temp = tempfile::tempdir().unwrap();
+        let (dir, other) = (temp.path().join("cache"), temp.path().join("other"));
+        fs::create_dir(&dir).unwrap();
+        symlink(&other, dir.join(FILE)).unwrap();
+        assert_eq!(resolve("peppol", &dir), Err("RULES_SELECTION"));
+        assert!(list_rules(Some(&dir), DAY).run_error.is_some());
+        // Somebody else's file under the name of our draft is neither used nor removed.
+        fs::write(&other, "keep").unwrap();
+        let draft = dir.join(format!("{FILE}.{}-0.tmp", std::process::id()));
+        symlink(&other, &draft).unwrap();
+        assert!(use_rules("peppol@3.1.0", DAY, Some(&dir)).unwrap().repaired);
+        assert_eq!(fs::read_to_string(&other).unwrap(), "keep");
+        assert!(fs::symlink_metadata(&draft).unwrap().is_symlink());
+        assert_eq!(resolve("peppol", &dir), Ok(("3.1.0".into(), "RULES_USE")));
+        // A lock that is not a file of its own is refused.
+        fs::remove_file(dir.join(LOCK)).unwrap();
+        symlink(&other, dir.join(LOCK)).unwrap();
+        let e = use_rules("peppol", DAY, Some(&dir)).unwrap_err();
+        assert_eq!(e.code, "RULES_SELECTION");
+    }
+
+    #[test]
+    fn two_choices_at_once_are_both_kept() {
+        for _ in 0..50 {
+            let temp = tempfile::tempdir().unwrap();
+            let dir = temp.path().join("cache");
+            std::thread::scope(|s| {
+                for spec in ["peppol@3.1.0", "xrechnung@3.0.2", "en16931@1.3.16"] {
+                    let dir = &dir;
+                    s.spawn(move || use_rules(spec, DAY, Some(dir)).unwrap());
+                }
+            });
+            let selected = read(Some(&dir)).unwrap();
+            assert_eq!(selected.len(), 3, "{selected:?}");
+        }
+    }
+
+    #[test]
+    fn a_choice_that_is_not_supported_shows_in_the_list() {
+        let temp = tempfile::tempdir().unwrap();
+        let text = "schema = 1\n[selected]\npeppol = \"3.0.21\"\n";
+        fs::write(temp.path().join(FILE), text).unwrap();
+        let list = list_rules(Some(temp.path()), DAY);
+        assert_eq!(list.run_error.unwrap().code, "RULES_SELECTION");
+        assert!(!list.profiles.is_empty());
     }
 
     #[test]

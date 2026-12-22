@@ -139,6 +139,25 @@ def documents():
     assert b"PEPPOL-EN16931-R008  /Invoice/*[1]\n" in raw.stdout
 
 
+def made_up_names():
+    """A name of somebody's own in a namespace of the standard, in both formats and both reports."""
+    global done
+    canary = b"ReviewCanary"
+    for xml, end, tag, namespace in [
+        (GOOD, b"</Invoice>", b"cbc:", SPACES["cbc"]), (GOOD, b"</Invoice>", b"cac:", SPACES["cac"]),
+        (CII, b"</rsm:CrossIndustryInvoice>", b"ram:", SPACES["ram"]),
+    ]:
+        name, space = tag + canary, b" xmlns:" + tag[:-1] + b"='" + namespace.encode() + b"'"
+        assert xml.count(end) == 1
+        for data in (xml.replace(end, b"<" + name + space + b">x</" + name + b">" + end),
+                     xml.replace(end, b"<" + name + space + b"/>" + end)):
+            for args in (["--support-report"], []):
+                for form in ("json", "text"):
+                    p = run(["check", "-", "--profile", "en16931", *args, "--format", form], 1, data=data)
+                    assert canary not in p.stdout + p.stderr and b"*" in p.stdout, (tag, args, form)
+            done += 1
+
+
 def refusals(root):
     """Runs that stop early, and documents that never reach the rules."""
     global done
@@ -173,6 +192,7 @@ def refusals(root):
 if __name__ == "__main__":
     assert READY.is_dir()
     documents()
+    made_up_names()
     with tempfile.TemporaryDirectory() as temp:
         refusals(Path(temp))
     print("Support report cases", done)

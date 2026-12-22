@@ -18,3 +18,10 @@ export function readmeCommand(markdown: string, start: string, contains = ""): s
   }
   return found;
 }
+
+/** The tag that the README tells a new user to install. */
+export function readmeTag(markdown: string): string {
+  const tag = readmeCommand(markdown, "git clone").match(/ --branch (\d+\.\d+\.\d+) /)?.[1];
+  if (!tag) throw new Error("README.md: the git clone command names no version tag");
+  return tag;
+}

@@ -3,12 +3,12 @@ Document Status: Locked (ADR; owner, 2026-12-22)
 # ADR-008: CLI V1 Ka Daaira Aur Faisle
 
 - **Date:** 2026-12-22
-- **Status:** Accepted (owner, 2026-12-22, chat: "Manzoor, lock karo"). Isi haan se "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked".
-- **Bunyaad:** [engine test 2](../reports/claude-engine-test-v1-2026-12-22.md), [phase-01 roadmap](../roadmap/phase-01-roadmap.md).
+- **Status:** Accepted (owner, 2026-12-22). Isi haan se "Product Baseline v1 — Locked" aur "Architecture Baseline v1 — Locked".
+- **Bunyaad:** [engine test 2](../architecture/validation-evidence.md), [phase-01 roadmap](../roadmap/phase-01-roadmap.md).
 
 ## Context
 
-Owner ne 2026-12-22 ko (chat) tay kiya ke CLI V1 aur wazahat pages abhi, do alag Claude sessions mein banen, demand test ke jawab ka intezar kiye baghair. Is kaam ka code Claude likhta hai; Codex merge se pehle jaanchega. PRD aur architecture ke lock maaf nahin hue. Yeh ADR woh baatein tay karta hai jo code se pehle owner ki thin.
+Owner ne 2026-12-22 ko tay kiya ke CLI V1 aur wazahat pages abhi banen, demand test ke jawab ka intezar kiye baghair. PRD aur architecture ke lock maaf nahin hue. Yeh ADR woh baatein tay karta hai jo code se pehle owner ki thin.
 
 ## V1-A: Peppol 3.1.0 Ka Raasta
 

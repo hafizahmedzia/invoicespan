@@ -1,4 +1,4 @@
-Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. V1 ke qaide BR-14 se BR-22.
+Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. V1 ke qaide BR-14 se BR-22.
 
 # Qaiday Aur Statuses
 

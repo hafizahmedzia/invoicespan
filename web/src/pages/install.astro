@@ -1,7 +1,7 @@
 ---
 import Command from "../components/Command.astro";
 import Page from "../layouts/Page.astro";
-import { REPO } from "../lib/links.ts";
+import { repoFile } from "../lib/links.ts";
 import { readmeCommand } from "../lib/readme.ts";
 import { readRepoFile } from "../lib/repo.ts";
 import { allRules, targetsOf } from "../lib/rules.ts";
@@ -25,7 +25,10 @@ const profiles = [...new Set(targets.map(({ profile }) => profile))];
 
   <section>
     <h2>1. Install from source</h2>
-    <p>You need Rust {rust} and Cargo.</p>
+    <p>You need Rust {rust}, Cargo and Git. Get the source, which has sample invoices too:</p>
+    <Command command={readmeCommand(readme, "git clone")} />
+    <p>Go to its folder, and install ispan from there:</p>
+    <Command command={readmeCommand(readme, "cd ")} />
     <Command command={readmeCommand(readme, "cargo install")} />
   </section>
 
@@ -41,9 +44,8 @@ const profiles = [...new Set(targets.map(({ profile }) => profile))];
   <section>
     <h2>3. Check an invoice</h2>
     <p>
-      Run these from a copy of the repository, which has{" "}
-      <a href={`${REPO}/tree/HEAD/examples/invoices`}>sample invoices</a>, or use the path of your
-      own XML file.
+      Stay in that folder to use its <a href={repoFile("examples/invoices")}>sample invoices</a>, or
+      give the path of your own XML file.
     </p>
     <Command command={readmeCommand(readme, "ispan check")} />
     {profiles.length > 1 && (
@@ -61,8 +63,8 @@ const profiles = [...new Set(targets.map(({ profile }) => profile))];
   <section>
     <h2>Before you rely on it</h2>
     <p>
-      The <a href={`${REPO}#readme`}>README</a> lists what this version supports, the exit codes for
-      CI and how reports mask personal data.
+      The <a href={repoFile("README.md")}>README</a> lists what this version supports, the exit
+      codes for CI and how reports mask personal data.
     </p>
   </section>
 </Page>

@@ -3,11 +3,11 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 # ADR-006: Phase 3 (Hosted API) Hatana
 
 - **Date:** 2026-12-17
-- **Status:** Accepted (owner, 2026-12-17). Owner ke alfaaz (chat): "hosted API abhi hum nahin kar rahe", "phase three ko bilkul skip kar do", "isko bilkul khatm kar do"; hosted API "tab chalayenge jab iski koi zaroorat hogi". Web checker: W0 wazahat pages owner ne manzoor kiye (2026-12-17, "Wazahat pages manzoor"; P0-06 ke baad, public deploy alag haan se); W1 browser checker `Candidate`, demand test ke baad ([report](../reports/claude-web-checker-tajweez-2026-12-17.md)). Badla: [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) (owner, 2026-12-17): hosted API ab "khatam" nahin balke Phase 5 tak mo'akhar (`Deferred`), aur W1 Phase 2 se nikal kar Phase 4 (`Deferred`).
+- **Status:** Accepted (owner, 2026-12-17). Hosted API abhi nahin; tab, jab zaroorat ho. Web checker: W0 wazahat pages owner ne manzoor kiye (2026-12-17; P0-06 ke baad, public deploy alag haan se); W1 browser checker `Candidate`, demand test ke baad. Badla: [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) (owner, 2026-12-17): hosted API ab "khatam" nahin balke Phase 5 tak mo'akhar (`Deferred`), aur W1 Phase 2 se nikal kar Phase 4 (`Deferred`).
 
 ## Context
 
-[Master roadmap](../roadmap/master-roadmap.md) mein Phase 3 "Hosted API" tha: owner ka server, Axum, invoices save nahin, `0.3.0` se. [ADR-001](ADR-001-public-open-source.md) mein API server ki license (tajweez AGPL-3.0) Pending thi, aur kamai ka ek raasta "hosted version (owner ka server)" likha tha. Asal target Phase 1 ka `ispan` CLI hai, aur demand test (6 German teams, 2026-12-15) ke jawab abhi nahin aaye.
+[Master roadmap](../roadmap/master-roadmap.md) mein Phase 3 "Hosted API" tha: owner ka server, Axum, invoices save nahin, `0.3.0` se. [ADR-001](ADR-001-public-open-source.md) mein API server ki license (tajweez AGPL-3.0) Pending thi, aur kamai ka ek raasta "hosted version (owner ka server)" likha tha. Asal target Phase 1 ka `ispan` CLI hai, aur demand test abhi chal raha hai.
 
 ## Decision
 

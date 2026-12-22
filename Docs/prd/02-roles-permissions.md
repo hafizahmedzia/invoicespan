@@ -1,4 +1,4 @@
-Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. V1 mein koi naya role nahin; R1 ka naya haq: apne rules version ka chunao (`rules use`).
+Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. V1 mein koi naya role nahin; R1 ka naya haq: apne rules version ka chunao (`rules use`).
 
 # Roles Aur Ikhtiyarat
 

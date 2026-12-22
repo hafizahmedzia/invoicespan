@@ -1,0 +1,24 @@
+# Changelog
+
+There is no public release yet. The versions below are tags on the way to it.
+
+## 0.2.4 (2026-12-22)
+
+Fixes from a complete second review.
+
+- A damaged or unreadable choice of `ispan rules use` stops the check. It no longer falls back to the default version. Two commands at once cannot lose a choice.
+- Masked and support reports show `*` for element and attribute names that are not in the UBL or CII schemas, and leave out unknown profile names.
+- Only regular files and `-` are read. The word DOCTYPE in a comment is no longer an error.
+- 102 explanations for Peppol 3.1.0 now also cover a field that is given twice. Corrected: `BR-O-13`, `BR-O-14` and `BR-53` for CII, `GR-R-006`.
+- 28 explanations are marked as advice, because their publisher ships the rule without a test.
+- Large downloads say that they started, and an unknown option is answered with the options that exist.
+- Website: a search stays out of the address and the server log, rules with several causes say so, and the font licenses are included.
+- Release archives are the same, byte for byte, each time they are packed.
+
+## 0.2.0 to 0.2.3 (2026-12-22)
+
+- Static website with one page for each rule.
+
+## 0.1.0 (2026-12-22)
+
+- `ispan` for Peppol BIS Billing 3.0.22 and 3.1.0, XRechnung 3.0.2 and EN 16931, in UBL and CII, with an explanation for every fatal rule, comparison of versions, and a support report.

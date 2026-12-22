@@ -84,7 +84,7 @@ Koi tool yeh teen kaam ek saath nahin karta: (1) official rules par saaf zaban k
 
 ### Engine Test (2026-12-14)
 
-`Pakka`, poori report: [engine test](../reports/engine-test-2026-12-14.md).
+`Pakka`, poori report: [engine test](../architecture/validation-evidence.md).
 
 - **Peppol 3.0.22 (UBL):** 678 official unit cases aur 3,435 mutation files par Saxon-HE jaisa nateeja; ghalat PASS 0, ghalat reject 0.
 - **Peppol 3.1.0:** bina tabdeeli load nahin hota (`format-integer()` function nahin). Ek line badal kar 4,150 cases mein farq zero. Upstream fix ya hamara patch aane tak `UNSUPPORTED`; 22 Feb 2027 se pehle hal zaroori.
@@ -236,16 +236,12 @@ Risk darja: Medium (owner, 2026-12-14), kyunke hosted version mein karobari data
 5. **Wazahat:** saaf zaban ki wazahat ghalat fix nahin sujhayegi. `Pending` (test).
 6. **Waqt:** har chhe mahine rules update ke liye maintainer ka waqt. `Owner se tasdeeq`.
 
-### 30 Din Ka Demand Test (Codex ki tajweez, owner manzoor)
+### 30 Din Ka Demand Test (manzoor)
 
-Hafta 1–2 bina code (baat cheet aur haath se banayi namoona report); hafta 3–4 ke liye chhota prototype chahiye.
+Char hafte: baat cheet, namoona wazahat, chhota prototype, ek CI trial.
 
-- **Hafta 1:** 5 German billing/ERP teams se baat: aakhri rejection, aaj ka validator, waqt kitna laga.
-- **Hafta 2:** 3 teams ke banaye hue (asal data ke baghair) cases par unka validator aur hamari report ki namoona wazahat.
-- **Hafta 3:** 2 teams naye sample par bina samjhaye dobara chalayein.
-- **Hafta 4:** kam az kam 1 team apni CI mein pilot chalaye.
-- **Aage barhne ki shart:** 3 dohraye gaye asal masle, 2 dobara istemal karne wale, 1 CI trial, koi ghalat pass nahin. Na mile to bara build rok kar sirf wazahat layer.
-- Logon se rabta owner ki ijazat se.
+- **Aage barhne ki shart:** 3 dohraye gaye asal masle, 2 dobara istemal karne wale, 1 CI trial, koi ghalat pass nahin.
+- **Badla (2026-12-22, [ADR-008](../decisions/ADR-008-cli-v1.md)):** Phase 1 shuru karne ke liye yeh shart hata di gayi. Rabte ka record is repo mein nahin.
 
 ### Demand Prototype (P0)
 
@@ -253,7 +249,6 @@ Hafta 1–2 bina code (baat cheet aur haath se banayi namoona report); hafta 3�
 
 - **Scope:** `ispan check` sirf Peppol 3.0.22 UBL Invoice; text aur JSON report; exit codes 0–5; masked values; hafta 1–2 mein sab se zyada aane wale taqreeban 20 fatal rules ki wazahat; ek CI misaal (GitHub Actions).
 - **Nahin:** compare, XRechnung, CII, web, hosted API.
-- **Zimmedar:** Codex code; Claude brief aur wazahat ka matn; owner manzoori.
 - **Waqt:** taqreeban 1 hafta. `Andaza`.
 
 ## 12. Idea Ke Nukte → Kahan
@@ -290,5 +285,5 @@ Sab 2026-12-14 ko dekhe gaye.
 - [hupe1980/en16931](https://github.com/hupe1980/en16931)
 - [phive-rules](https://github.com/phax/phive-rules), [KoSIT validator](https://github.com/itplr-kosit/validator)
 - [einvoice-validator 0.4.0 on crates.io](https://crates.io/crates/einvoice-validator)
-- [Engine test](../reports/engine-test-2026-12-14.md)
+- [Engine test](../architecture/validation-evidence.md)
 - Codex, Gemini aur Claude ki research reports, Codex ki engine report aur gap-finder report (2026-12-14), repo se bahar; un ke baqi sources wahin.

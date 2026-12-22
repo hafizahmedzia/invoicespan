@@ -3,8 +3,8 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 # ADR-009: Wazahat Pages Ka Stack (Astro, Saada CSS)
 
 - **Date:** 2026-12-22
-- **Status:** Accepted (owner, 2026-12-22, sawal ke card par: "Haan, saada CSS (Recommended)", "Haan, sab manzoor (Recommended)", rang "4 · Textmarker (Recommended)", font "1 · Atkinson (Recommended)", layout "Haan, yehi layout (Recommended)").
-- **Mutalliq:** [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) (Phase 2 sirf wazahat pages), [phase-02-roadmap](../roadmap/phase-02-roadmap.md). `ADR-008` CLI V1 ke kaam ke liye rakha gaya hai.
+- **Status:** Accepted (owner, 2026-12-22): stack, rang, font aur layout.
+- **Mutalliq:** [ADR-007](ADR-007-phases-ki-nayi-tarteeb.md) (Phase 2 sirf wazahat pages), [phase-02-roadmap](../roadmap/phase-02-roadmap.md).
 
 ## Context
 

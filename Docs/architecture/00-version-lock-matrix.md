@@ -1,4 +1,4 @@
-Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. Exact versions ka akela owner root `versions.lock.json` hai; yeh file sirf qaida aur wajah.
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. Exact versions ka akela owner root `versions.lock.json` hai; yeh file sirf qaida aur wajah.
 
 # Version Lock Matrix
 

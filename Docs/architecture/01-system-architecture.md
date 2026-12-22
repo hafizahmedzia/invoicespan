@@ -1,4 +1,4 @@
-Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 aur P0S-01 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 aur P0S-01 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
 
 # System Architecture (P0)
 
@@ -170,7 +170,7 @@ Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `prod
 
 ## Aage: Phase 2 Wazahat Pages (W0)
 
-`Approved` (owner, 2026-12-17); P0 ka hissa nahin. Tafseel aur sources: [report](../reports/claude-web-checker-tajweez-2026-12-17.md).
+`Approved` (owner, 2026-12-17); P0 ka hissa nahin.
 
 - **Dhancha:** `web/` mein Astro static site, Cloudflare Pages par (`invoicespan.ahmedzia.cc`, `Candidate`). Koi backend, Tunnel, database ya log nahin.
 - **W0:** pages sirf `rules-pack/explanations/` aur `bt-map/` se build hon; invoice ya engine nahin.
@@ -186,7 +186,7 @@ Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `prod
 
 ## V1 (Phase 1)
 
-`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). Upar ka P0 dhancha qaim; sirf yeh badalta hai. Units: [phase-01](../roadmap/phase-01-roadmap.md). Saboot: [engine test 2](../reports/claude-engine-test-v1-2026-12-22.md).
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). Upar ka P0 dhancha qaim; sirf yeh badalta hai. Units: [phase-01](../roadmap/phase-01-roadmap.md). Saboot: [engine test 2](validation-evidence.md).
 
 ### Nayi Aur Badli Files
 

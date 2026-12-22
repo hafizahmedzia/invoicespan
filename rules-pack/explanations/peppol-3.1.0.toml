@@ -586,6 +586,7 @@ title = "Reason text (BT-97) and code (BT-98) of a document allowance must agree
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-06"]
 stylesheet = "CEN-EN16931-UBL"
@@ -593,6 +594,7 @@ title = "Reason text (BT-104) and code (BT-105) of a document charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-07"]
 stylesheet = "CEN-EN16931-UBL"
@@ -600,6 +602,7 @@ title = "Reason text (BT-139) and code (BT-140) of a line allowance must agree"
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-08"]
 stylesheet = "CEN-EN16931-UBL"
@@ -607,6 +610,7 @@ title = "Reason text (BT-144) and code (BT-145) of a line charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-11"]
 stylesheet = "CEN-EN16931-UBL"
@@ -2155,7 +2159,7 @@ reviewed = "2026-12-22"
 stylesheet = "PEPPOL-EN16931-UBL"
 title = "The invoice does not have exactly one VAT total with a breakdown (BG-23)"
 why = "All VAT categories and rates belong in one breakdown."
-fix = "Put every cac:TaxSubtotal in one cac:TaxTotal. A second cac:TaxTotal is only for the accounting currency and has no cac:TaxSubtotal."
+fix = "Put every cac:TaxSubtotal in exactly one cac:TaxTotal. A second cac:TaxTotal is only for the accounting currency and has no cac:TaxSubtotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R054"]
@@ -2532,7 +2536,7 @@ reviewed = "2026-12-22"
 stylesheet = "PEPPOL-EN16931-UBL"
 title = "Greek invoice does not have exactly one MARK number"
 why = "The MARK is the registration number that the myDATA platform gives to the invoice, and it must appear once."
-fix = "Add one cac:AdditionalDocumentReference with the MARK in cbc:ID and the text ##M.AR.K## in cbc:DocumentDescription."
+fix = "Give exactly one cac:AdditionalDocumentReference with the MARK in cbc:ID and the text ##M.AR.K## in cbc:DocumentDescription."
 reviewed = "2026-12-22"
 
 [rule."GR-R-004-2"]
@@ -2551,9 +2555,9 @@ reviewed = "2026-12-22"
 
 [rule."GR-R-006"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT ID of the Greek buyer is missing or not valid"
+title = "VAT ID of the Greek buyer is missing, repeated or not valid"
 why = "When seller and buyer are both Greek, the buyer needs exactly one VAT ID: EL followed by a valid nine-digit tax number."
-fix = "Fill cac:PartyTaxScheme/cbc:CompanyID of the buyer with EL and the nine digits, and set cac:TaxScheme/cbc:ID to VAT."
+fix = "Give exactly one cac:PartyTaxScheme/cbc:CompanyID of the buyer, with EL and the nine digits, and set cac:TaxScheme/cbc:ID to VAT."
 reviewed = "2026-12-22"
 
 [rule."GR-R-008-2"]
@@ -3051,16 +3055,16 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R141"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Party block of the buyer is missing"
+title = "Party block of the buyer is missing or repeated"
 why = "The name, address and identifiers of the buyer are given in this block."
-fix = "Add a cac:Party with the details of the buyer to cac:AccountingCustomerParty."
+fix = "Give exactly one cac:Party with the details of the buyer in cac:AccountingCustomerParty."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R210"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Party block of the buyer is missing"
+title = "Party block of the buyer is missing or repeated"
 why = "The name, address and identifiers of the buyer are given in this block."
-fix = "Add a cac:Party with the details of the buyer to cac:AccountingCustomerParty."
+fix = "Give exactly one cac:Party with the details of the buyer in cac:AccountingCustomerParty."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R142"]
@@ -3079,114 +3083,114 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R143"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Legal name of the buyer (BT-44) is missing"
+title = "Legal name of the buyer (BT-44) is missing or repeated"
 why = "Every invoice must state the legal name of the buyer."
-fix = "Fill cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
+fix = "Give exactly one cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R212"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Legal name of the buyer (BT-44) is missing"
+title = "Legal name of the buyer (BT-44) is missing or repeated"
 why = "Every invoice must state the legal name of the buyer."
-fix = "Fill cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
+fix = "Give exactly one cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R144"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the buyer does not say for which tax it is"
+title = "Tax registration of the buyer does not name exactly one tax"
 why = "The number can only be understood together with the tax that it belongs to."
-fix = "Fill cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingCustomerParty/cac:Party; the value is VAT for a VAT ID."
+fix = "Give exactly one cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingCustomerParty/cac:Party; the value is VAT for a VAT ID."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R213"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the buyer does not say for which tax it is"
+title = "Tax registration of the buyer does not name exactly one tax"
 why = "The number can only be understood together with the tax that it belongs to."
-fix = "Fill cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingCustomerParty/cac:Party; the value is VAT for a VAT ID."
+fix = "Give exactly one cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingCustomerParty/cac:Party; the value is VAT for a VAT ID."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R145"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the buyer has no number (BT-48)"
+title = "Tax registration of the buyer does not have exactly one number (BT-48)"
 why = "A tax registration without its number says nothing."
-fix = "Fill cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingCustomerParty/cac:Party, or remove the block if there is no number."
+fix = "Give exactly one cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingCustomerParty/cac:Party, or remove the block if there is no number."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R214"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the buyer has no number (BT-48)"
+title = "Tax registration of the buyer does not have exactly one number (BT-48)"
 why = "A tax registration without its number says nothing."
-fix = "Fill cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingCustomerParty/cac:Party, or remove the block if there is no number."
+fix = "Give exactly one cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingCustomerParty/cac:Party, or remove the block if there is no number."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R146"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Postal address of the buyer (BG-8) is missing"
+title = "Postal address of the buyer (BG-8) is missing or repeated"
 why = "The buyer's address, with at least its country, is part of every invoice."
-fix = "Add cac:PostalAddress to cac:AccountingCustomerParty/cac:Party and fill in at least the country code."
+fix = "Give exactly one cac:PostalAddress in cac:AccountingCustomerParty/cac:Party and fill in at least the country code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R215"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Postal address of the buyer (BG-8) is missing"
+title = "Postal address of the buyer (BG-8) is missing or repeated"
 why = "The buyer's address, with at least its country, is part of every invoice."
-fix = "Add cac:PostalAddress to cac:AccountingCustomerParty/cac:Party and fill in at least the country code."
+fix = "Give exactly one cac:PostalAddress in cac:AccountingCustomerParty/cac:Party and fill in at least the country code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R148"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the buyer has no country"
+title = "Address of the buyer does not have exactly one country"
 why = "The address of the buyer must say in which country it is."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:AccountingCustomerParty/cac:Party/cac:PostalAddress."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:AccountingCustomerParty/cac:Party/cac:PostalAddress."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R217"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the buyer has no country"
+title = "Address of the buyer does not have exactly one country"
 why = "The address of the buyer must say in which country it is."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:AccountingCustomerParty/cac:Party/cac:PostalAddress."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:AccountingCustomerParty/cac:Party/cac:PostalAddress."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R149"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the buyer (BT-55) is missing"
+title = "Country code of the buyer (BT-55) is missing or repeated"
 why = "The address of the buyer must say in which country it is."
-fix = "Fill cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R218"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the buyer (BT-55) is missing"
+title = "Country code of the buyer (BT-55) is missing or repeated"
 why = "The address of the buyer must say in which country it is."
-fix = "Fill cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R150"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Electronic address of the buyer (BT-49) is missing"
+title = "Electronic address of the buyer (BT-49) is missing or repeated"
 why = "Peppol delivers the invoice to this address."
-fix = "Add cac:AccountingCustomerParty/cac:Party/cbc:EndpointID with the buyer's Peppol ID, and its schemeID from the EAS code list."
+fix = "Give exactly one cac:AccountingCustomerParty/cac:Party/cbc:EndpointID with the buyer's Peppol ID, and its schemeID from the EAS code list."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R219"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Electronic address of the buyer (BT-49) is missing"
+title = "Electronic address of the buyer (BT-49) is missing or repeated"
 why = "Peppol delivers the invoice to this address."
-fix = "Add cac:AccountingCustomerParty/cac:Party/cbc:EndpointID with the buyer's Peppol ID, and its schemeID from the EAS code list."
+fix = "Give exactly one cac:AccountingCustomerParty/cac:Party/cbc:EndpointID with the buyer's Peppol ID, and its schemeID from the EAS code list."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R151"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Party block of the seller is missing"
+title = "Party block of the seller is missing or repeated"
 why = "The name, address and identifiers of the seller are given in this block."
-fix = "Add a cac:Party with the details of the seller to cac:AccountingSupplierParty."
+fix = "Give exactly one cac:Party with the details of the seller in cac:AccountingSupplierParty."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R220"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Party block of the seller is missing"
+title = "Party block of the seller is missing or repeated"
 why = "The name, address and identifiers of the seller are given in this block."
-fix = "Add a cac:Party with the details of the seller to cac:AccountingSupplierParty."
+fix = "Give exactly one cac:Party with the details of the seller in cac:AccountingSupplierParty."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R152"]
@@ -3205,100 +3209,100 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R153"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Legal name of the seller (BT-27) is missing"
+title = "Legal name of the seller (BT-27) is missing or repeated"
 why = "Every invoice must state the legal name of the seller."
-fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
+fix = "Give exactly one cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R222"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Legal name of the seller (BT-27) is missing"
+title = "Legal name of the seller (BT-27) is missing or repeated"
 why = "Every invoice must state the legal name of the seller."
-fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
+fix = "Give exactly one cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R154"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the seller does not say for which tax it is"
+title = "Tax registration of the seller does not name exactly one tax"
 why = "The number can only be understood together with the tax that it belongs to."
-fix = "Fill cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingSupplierParty/cac:Party; the value is VAT for a VAT ID."
+fix = "Give exactly one cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingSupplierParty/cac:Party; the value is VAT for a VAT ID."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R223"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the seller does not say for which tax it is"
+title = "Tax registration of the seller does not name exactly one tax"
 why = "The number can only be understood together with the tax that it belongs to."
-fix = "Fill cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingSupplierParty/cac:Party; the value is VAT for a VAT ID."
+fix = "Give exactly one cac:PartyTaxScheme/cac:TaxScheme/cbc:ID in cac:AccountingSupplierParty/cac:Party; the value is VAT for a VAT ID."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R155"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the seller has no number (BT-31 or BT-32)"
+title = "Tax registration of the seller does not have exactly one number (BT-31 or BT-32)"
 why = "A tax registration without its number says nothing."
-fix = "Fill cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingSupplierParty/cac:Party, or remove the block if there is no number."
+fix = "Give exactly one cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingSupplierParty/cac:Party, or remove the block if there is no number."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R224"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the seller has no number (BT-31 or BT-32)"
+title = "Tax registration of the seller does not have exactly one number (BT-31 or BT-32)"
 why = "A tax registration without its number says nothing."
-fix = "Fill cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingSupplierParty/cac:Party, or remove the block if there is no number."
+fix = "Give exactly one cbc:CompanyID in that cac:PartyTaxScheme of cac:AccountingSupplierParty/cac:Party, or remove the block if there is no number."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R156"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Postal address of the seller (BG-5) is missing"
+title = "Postal address of the seller (BG-5) is missing or repeated"
 why = "The seller's address, with at least its country, is part of every invoice."
-fix = "Add cac:PostalAddress to cac:AccountingSupplierParty/cac:Party and fill in at least the country code."
+fix = "Give exactly one cac:PostalAddress in cac:AccountingSupplierParty/cac:Party and fill in at least the country code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R225"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Postal address of the seller (BG-5) is missing"
+title = "Postal address of the seller (BG-5) is missing or repeated"
 why = "The seller's address, with at least its country, is part of every invoice."
-fix = "Add cac:PostalAddress to cac:AccountingSupplierParty/cac:Party and fill in at least the country code."
+fix = "Give exactly one cac:PostalAddress in cac:AccountingSupplierParty/cac:Party and fill in at least the country code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R158"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the seller has no country"
+title = "Address of the seller does not have exactly one country"
 why = "The address of the seller must say in which country it is."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:AccountingSupplierParty/cac:Party/cac:PostalAddress."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:AccountingSupplierParty/cac:Party/cac:PostalAddress."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R227"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the seller has no country"
+title = "Address of the seller does not have exactly one country"
 why = "The address of the seller must say in which country it is."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:AccountingSupplierParty/cac:Party/cac:PostalAddress."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:AccountingSupplierParty/cac:Party/cac:PostalAddress."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R159"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the seller (BT-40) is missing"
+title = "Country code of the seller (BT-40) is missing or repeated"
 why = "The address of the seller must say in which country it is."
-fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R228"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the seller (BT-40) is missing"
+title = "Country code of the seller (BT-40) is missing or repeated"
 why = "The address of the seller must say in which country it is."
-fix = "Fill cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R160"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Electronic address of the seller (BT-34) is missing"
+title = "Electronic address of the seller (BT-34) is missing or repeated"
 why = "Peppol needs the seller's electronic address to identify the sender."
-fix = "Add cac:AccountingSupplierParty/cac:Party/cbc:EndpointID with the seller's Peppol ID, and its schemeID from the EAS code list."
+fix = "Give exactly one cac:AccountingSupplierParty/cac:Party/cbc:EndpointID with the seller's Peppol ID, and its schemeID from the EAS code list."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R229"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Electronic address of the seller (BT-34) is missing"
+title = "Electronic address of the seller (BT-34) is missing or repeated"
 why = "Peppol needs the seller's electronic address to identify the sender."
-fix = "Add cac:AccountingSupplierParty/cac:Party/cbc:EndpointID with the seller's Peppol ID, and its schemeID from the EAS code list."
+fix = "Give exactly one cac:AccountingSupplierParty/cac:Party/cbc:EndpointID with the seller's Peppol ID, and its schemeID from the EAS code list."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R193"]
@@ -3331,86 +3335,86 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R195"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the tax representative does not say for which tax it is"
+title = "Tax registration of the tax representative does not name exactly one tax"
 why = "The number can only be understood together with the tax that it belongs to."
-fix = "Set cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID to VAT."
+fix = "Give exactly one cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R263"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Tax registration of the tax representative does not say for which tax it is"
+title = "Tax registration of the tax representative does not name exactly one tax"
 why = "The number can only be understood together with the tax that it belongs to."
-fix = "Set cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID to VAT."
+fix = "Give exactly one cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R196"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT ID of the seller's tax representative (BT-63) is missing"
+title = "VAT ID of the seller's tax representative (BT-63) is missing or repeated"
 why = "A tax representative acts for the seller towards the tax office, so its VAT ID must be given."
-fix = "Fill cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID with the VAT ID of the representative."
+fix = "Give exactly one cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID, with the VAT ID of the representative."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R264"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT ID of the seller's tax representative (BT-63) is missing"
+title = "VAT ID of the seller's tax representative (BT-63) is missing or repeated"
 why = "A tax representative acts for the seller towards the tax office, so its VAT ID must be given."
-fix = "Fill cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID with the VAT ID of the representative."
+fix = "Give exactly one cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID, with the VAT ID of the representative."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R197"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the seller's tax representative (BG-12) is missing"
+title = "Address of the seller's tax representative (BG-12) is missing or repeated"
 why = "An invoice that names a tax representative must also give the representative's address."
-fix = "Add cac:PostalAddress to cac:TaxRepresentativeParty and fill in at least the country code."
+fix = "Give exactly one cac:PostalAddress in cac:TaxRepresentativeParty and fill in at least the country code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R265"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the seller's tax representative (BG-12) is missing"
+title = "Address of the seller's tax representative (BG-12) is missing or repeated"
 why = "An invoice that names a tax representative must also give the representative's address."
-fix = "Add cac:PostalAddress to cac:TaxRepresentativeParty and fill in at least the country code."
+fix = "Give exactly one cac:PostalAddress in cac:TaxRepresentativeParty and fill in at least the country code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R199"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the tax representative has no country"
+title = "Address of the tax representative does not have exactly one country"
 why = "The address of the tax representative must say in which country it is."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:TaxRepresentativeParty/cac:PostalAddress."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:TaxRepresentativeParty/cac:PostalAddress."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R267"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Address of the tax representative has no country"
+title = "Address of the tax representative does not have exactly one country"
 why = "The address of the tax representative must say in which country it is."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:TaxRepresentativeParty/cac:PostalAddress."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:TaxRepresentativeParty/cac:PostalAddress."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R200"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the tax representative (BT-69) is missing"
+title = "Country code of the tax representative (BT-69) is missing or repeated"
 why = "The address of the tax representative must say in which country it is."
-fix = "Fill cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R268"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the tax representative (BT-69) is missing"
+title = "Country code of the tax representative (BT-69) is missing or repeated"
 why = "The address of the tax representative must say in which country it is."
-fix = "Fill cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R161"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Link to an external document (BT-124) is missing"
+title = "Link to an external document (BT-124) is missing or repeated"
 why = "A reference to a document outside the invoice must give its web address."
-fix = "Fill cac:Attachment/cac:ExternalReference/cbc:URI of that cac:AdditionalDocumentReference, or remove cac:ExternalReference."
+fix = "Give exactly one cac:Attachment/cac:ExternalReference/cbc:URI of that cac:AdditionalDocumentReference, or remove cac:ExternalReference."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R230"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Link to an external document (BT-124) is missing"
+title = "Link to an external document (BT-124) is missing or repeated"
 why = "A reference to a document outside the invoice must give its web address."
-fix = "Fill cac:Attachment/cac:ExternalReference/cbc:URI of that cac:AdditionalDocumentReference, or remove cac:ExternalReference."
+fix = "Give exactly one cac:Attachment/cac:ExternalReference/cbc:URI of that cac:AdditionalDocumentReference, or remove cac:ExternalReference."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R162"]
@@ -3429,79 +3433,79 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R164"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category of a document allowance or charge does not name the tax"
+title = "VAT category of a document allowance or charge does not name exactly one tax"
 why = "The category code can only be understood together with the tax that it belongs to."
-fix = "Set cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:AllowanceCharge to VAT."
+fix = "Give exactly one cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:AllowanceCharge, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R233"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category of a document allowance or charge does not name the tax"
+title = "VAT category of a document allowance or charge does not name exactly one tax"
 why = "The category code can only be understood together with the tax that it belongs to."
-fix = "Set cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:AllowanceCharge to VAT."
+fix = "Give exactly one cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:AllowanceCharge, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R165"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category code of an allowance (BT-95) or charge (BT-102) is missing"
+title = "VAT category of an allowance (BT-95) or charge (BT-102) is missing or repeated"
 why = "An allowance or charge on the whole invoice changes the VAT base, so it must say which VAT category it belongs to."
-fix = "Fill cac:TaxCategory/cbc:ID of that cac:AllowanceCharge, for example with S for the standard rate."
+fix = "Give exactly one cac:TaxCategory/cbc:ID of that cac:AllowanceCharge, for example with S for the standard rate."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R234"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category code of an allowance (BT-95) or charge (BT-102) is missing"
+title = "VAT category of an allowance (BT-95) or charge (BT-102) is missing or repeated"
 why = "An allowance or charge on the whole invoice changes the VAT base, so it must say which VAT category it belongs to."
-fix = "Fill cac:TaxCategory/cbc:ID of that cac:AllowanceCharge, for example with S for the standard rate."
+fix = "Give exactly one cac:TaxCategory/cbc:ID of that cac:AllowanceCharge, for example with S for the standard rate."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R166"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Reference to an earlier invoice is empty"
+title = "Reference block does not name exactly one earlier invoice"
 why = "A reference to an earlier invoice must say which invoice is meant."
-fix = "Add cac:InvoiceDocumentReference, with the invoice number in cbc:ID, to that cac:BillingReference, or remove the block."
+fix = "Give exactly one cac:InvoiceDocumentReference, with the invoice number in cbc:ID, in that cac:BillingReference, or remove the block."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R235"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Reference to an earlier invoice is empty"
+title = "Reference block does not name exactly one earlier invoice"
 why = "A reference to an earlier invoice must say which invoice is meant."
-fix = "Add cac:InvoiceDocumentReference, with the invoice number in cbc:ID, to that cac:BillingReference, or remove the block."
+fix = "Give exactly one cac:InvoiceDocumentReference, with the invoice number in cbc:ID, in that cac:BillingReference, or remove the block."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R167"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Object reference of a line (BT-128) has no type code"
+title = "Object reference of a line (BT-128) does not have exactly one type code"
 why = "On a line, a document reference can only name the object that is billed, and type code 130 says so."
-fix = "Set cbc:DocumentTypeCode in the cac:DocumentReference of the line to 130, or remove the reference."
+fix = "Give exactly one cbc:DocumentTypeCode in the cac:DocumentReference of the line, with the value 130, or remove the reference."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R240"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Object reference of a line (BT-128) has no type code"
+title = "Object reference of a line (BT-128) does not have exactly one type code"
 why = "On a line, a document reference can only name the object that is billed, and type code 130 says so."
-fix = "Set cbc:DocumentTypeCode in the cac:DocumentReference of the line to 130, or remove the reference."
+fix = "Give exactly one cbc:DocumentTypeCode in the cac:DocumentReference of the line, with the value 130, or remove the reference."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R168"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Line has no item (BG-31)"
+title = "Line does not have exactly one item (BG-31)"
 why = "Every line must say what is being billed."
-fix = "Add cac:Item, with cbc:Name and cac:ClassifiedTaxCategory, to the line."
+fix = "Give exactly one cac:Item, with cbc:Name and cac:ClassifiedTaxCategory, in the line."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R169"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Item attribute has no value (BT-161)"
+title = "Item attribute does not have exactly one value (BT-161)"
 why = "An item attribute, such as size or material, is only useful when both its name and its value are given."
-fix = "Fill cbc:Value of that cac:AdditionalItemProperty, or remove it."
+fix = "Give exactly one cbc:Value of that cac:AdditionalItemProperty, or remove it."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R241"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Item attribute has no value (BT-161)"
+title = "Item attribute does not have exactly one value (BT-161)"
 why = "An item attribute, such as size or material, is only useful when both its name and its value are given."
-fix = "Fill cbc:Value of that cac:AdditionalItemProperty, or remove it."
+fix = "Give exactly one cbc:Value of that cac:AdditionalItemProperty, or remove it."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R170"]
@@ -3520,135 +3524,135 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R172"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category of a line does not name the tax"
+title = "VAT category of a line does not name exactly one tax"
 why = "The category code can only be understood together with the tax that it belongs to."
-fix = "Set cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme/cbc:ID of the line to VAT."
+fix = "Give exactly one cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme/cbc:ID of the line, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R244"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category of a line does not name the tax"
+title = "VAT category of a line does not name exactly one tax"
 why = "The category code can only be understood together with the tax that it belongs to."
-fix = "Set cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme/cbc:ID of the line to VAT."
+fix = "Give exactly one cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme/cbc:ID of the line, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R173"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category code of a line (BT-151) is missing"
+title = "VAT category code of a line (BT-151) is missing or repeated"
 why = "Every line must say which VAT category it belongs to."
-fix = "Fill cac:Item/cac:ClassifiedTaxCategory/cbc:ID of the line, for example with S for the standard rate."
+fix = "Give exactly one cac:Item/cac:ClassifiedTaxCategory/cbc:ID of the line, for example with S for the standard rate."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R245"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category code of a line (BT-151) is missing"
+title = "VAT category code of a line (BT-151) is missing or repeated"
 why = "Every line must say which VAT category it belongs to."
-fix = "Fill cac:Item/cac:ClassifiedTaxCategory/cbc:ID of the line, for example with S for the standard rate."
+fix = "Give exactly one cac:Item/cac:ClassifiedTaxCategory/cbc:ID of the line, for example with S for the standard rate."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R174"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Item classification has no code (BT-158)"
+title = "Item classification does not have exactly one code (BT-158)"
 why = "A classification block without its code says nothing."
-fix = "Fill cbc:ItemClassificationCode, with its listID, in that cac:CommodityClassification, or remove the block."
+fix = "Give exactly one cbc:ItemClassificationCode, with its listID, in that cac:CommodityClassification, or remove the block."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R246"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Item classification has no code (BT-158)"
+title = "Item classification does not have exactly one code (BT-158)"
 why = "A classification block without its code says nothing."
-fix = "Fill cbc:ItemClassificationCode, with its listID, in that cac:CommodityClassification, or remove the block."
+fix = "Give exactly one cbc:ItemClassificationCode, with its listID, in that cac:CommodityClassification, or remove the block."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R175"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country of origin of an item (BT-159) is missing"
+title = "Country of origin of an item (BT-159) is missing or repeated"
 why = "A country of origin block without the country code says nothing."
-fix = "Fill cac:Item/cac:OriginCountry/cbc:IdentificationCode with the two-letter code, or remove cac:OriginCountry."
+fix = "Give exactly one cac:Item/cac:OriginCountry/cbc:IdentificationCode, with the two-letter code, or remove cac:OriginCountry."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R247"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country of origin of an item (BT-159) is missing"
+title = "Country of origin of an item (BT-159) is missing or repeated"
 why = "A country of origin block without the country code says nothing."
-fix = "Fill cac:Item/cac:OriginCountry/cbc:IdentificationCode with the two-letter code, or remove cac:OriginCountry."
+fix = "Give exactly one cac:Item/cac:OriginCountry/cbc:IdentificationCode, with the two-letter code, or remove cac:OriginCountry."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R176"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Item name (BT-153) is missing on a line"
+title = "Item name (BT-153) is missing or repeated on a line"
 why = "Every line must say what is being billed."
-fix = "Fill cac:Item/cbc:Name of the line with a short name of the item or service."
+fix = "Give exactly one cac:Item/cbc:Name of the line, with a short name of the item or service."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R248"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Item name (BT-153) is missing on a line"
+title = "Item name (BT-153) is missing or repeated on a line"
 why = "Every line must say what is being billed."
-fix = "Fill cac:Item/cbc:Name of the line with a short name of the item or service."
+fix = "Give exactly one cac:Item/cbc:Name of the line, with a short name of the item or service."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R177"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Line has no price (BG-29)"
+title = "Line does not have exactly one price (BG-29)"
 why = "Every line must state the price of one unit without VAT."
-fix = "Add cac:Price, with cbc:PriceAmount, to the line."
+fix = "Give exactly one cac:Price, with cbc:PriceAmount, in the line."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R249"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Line has no price (BG-29)"
+title = "Line does not have exactly one price (BG-29)"
 why = "Every line must state the price of one unit without VAT."
-fix = "Add cac:Price, with cbc:PriceAmount, to the line."
+fix = "Give exactly one cac:Price, with cbc:PriceAmount, in the line."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R178"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Invoiced quantity (BT-129) is missing on a line"
+title = "Invoiced quantity (BT-129) is missing or repeated on a line"
 why = "Every line must say how much of the item is billed."
-fix = "Add cbc:CreditedQuantity to the line, with its unitCode; use 1 for a flat fee."
+fix = "Give exactly one cbc:CreditedQuantity in the line, with its unitCode; use 1 for a flat fee."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R250"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Invoiced quantity (BT-129) is missing on a line"
+title = "Invoiced quantity (BT-129) is missing or repeated on a line"
 why = "Every line must say how much of the item is billed."
-fix = "Add cbc:InvoicedQuantity to the line, with its unitCode; use 1 for a flat fee."
+fix = "Give exactly one cbc:InvoicedQuantity in the line, with its unitCode; use 1 for a flat fee."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R179"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Line net amount (BT-131) is missing"
+title = "Line net amount (BT-131) is missing or repeated"
 why = "Every line must state its amount without VAT."
-fix = "Add cbc:LineExtensionAmount to the line, with the quantity times the net price, plus charges and minus allowances of the line."
+fix = "Give exactly one cbc:LineExtensionAmount in the line, with the quantity times the net price, plus charges and minus allowances of the line."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R181"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Delivery address has no country"
+title = "Delivery address does not have exactly one country"
 why = "A delivery address must say in which country it is, because this can decide the VAT treatment."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:Delivery/cac:DeliveryLocation/cac:Address."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:Delivery/cac:DeliveryLocation/cac:Address."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R237"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Delivery address has no country"
+title = "Delivery address does not have exactly one country"
 why = "A delivery address must say in which country it is, because this can decide the VAT treatment."
-fix = "Add cac:Country, with the two-letter code in cbc:IdentificationCode, to cac:Delivery/cac:DeliveryLocation/cac:Address."
+fix = "Give exactly one cac:Country, with the two-letter code in cbc:IdentificationCode, in cac:Delivery/cac:DeliveryLocation/cac:Address."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R182"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the delivery address (BT-80) is missing"
+title = "Country code of the delivery address (BT-80) is missing or repeated"
 why = "A delivery address must say in which country it is, because this can decide the VAT treatment."
-fix = "Fill cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R238"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Country code of the delivery address (BT-80) is missing"
+title = "Country code of the delivery address (BT-80) is missing or repeated"
 why = "A delivery address must say in which country it is, because this can decide the VAT treatment."
-fix = "Fill cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode with the two-letter code."
+fix = "Give exactly one cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode, with the two-letter code."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R183"]
@@ -3667,58 +3671,58 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R184"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Sum of line net amounts (BT-106) is missing"
+title = "Sum of line net amounts (BT-106) is missing or repeated"
 why = "The totals section must start from the sum of all lines."
-fix = "Add cbc:LineExtensionAmount to cac:LegalMonetaryTotal, with the sum of the net amounts of all lines."
+fix = "Give exactly one cbc:LineExtensionAmount in cac:LegalMonetaryTotal, with the sum of the net amounts of all lines."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R252"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Sum of line net amounts (BT-106) is missing"
+title = "Sum of line net amounts (BT-106) is missing or repeated"
 why = "The totals section must start from the sum of all lines."
-fix = "Add cbc:LineExtensionAmount to cac:LegalMonetaryTotal, with the sum of the net amounts of all lines."
+fix = "Give exactly one cbc:LineExtensionAmount in cac:LegalMonetaryTotal, with the sum of the net amounts of all lines."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R185"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Total without VAT (BT-109) is missing"
+title = "Total without VAT (BT-109) is missing or repeated"
 why = "The totals section must state the amount before VAT."
-fix = "Add cbc:TaxExclusiveAmount to cac:LegalMonetaryTotal."
+fix = "Give exactly one cbc:TaxExclusiveAmount in cac:LegalMonetaryTotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R253"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Total without VAT (BT-109) is missing"
+title = "Total without VAT (BT-109) is missing or repeated"
 why = "The totals section must state the amount before VAT."
-fix = "Add cbc:TaxExclusiveAmount to cac:LegalMonetaryTotal."
+fix = "Give exactly one cbc:TaxExclusiveAmount in cac:LegalMonetaryTotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R186"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Total with VAT (BT-112) is missing"
+title = "Total with VAT (BT-112) is missing or repeated"
 why = "The totals section must state the amount including VAT."
-fix = "Add cbc:TaxInclusiveAmount to cac:LegalMonetaryTotal."
+fix = "Give exactly one cbc:TaxInclusiveAmount in cac:LegalMonetaryTotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R254"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Total with VAT (BT-112) is missing"
+title = "Total with VAT (BT-112) is missing or repeated"
 why = "The totals section must state the amount including VAT."
-fix = "Add cbc:TaxInclusiveAmount to cac:LegalMonetaryTotal."
+fix = "Give exactly one cbc:TaxInclusiveAmount in cac:LegalMonetaryTotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R187"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Legal details of the payee have no registration number (BT-61)"
+title = "Legal details of the payee do not have exactly one registration number (BT-61)"
 why = "For the payee, this block is there only to give the registration number."
-fix = "Fill cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyID, or remove that cac:PartyLegalEntity."
+fix = "Give exactly one cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyID, or remove that cac:PartyLegalEntity."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R255"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Legal details of the payee have no registration number (BT-61)"
+title = "Legal details of the payee do not have exactly one registration number (BT-61)"
 why = "For the payee, this block is there only to give the registration number."
-fix = "Fill cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyID, or remove that cac:PartyLegalEntity."
+fix = "Give exactly one cac:PayeeParty/cac:PartyLegalEntity/cbc:CompanyID, or remove that cac:PartyLegalEntity."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R188"]
@@ -3737,44 +3741,44 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R189"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Bank of the payment account has no identifier (BT-86)"
+title = "Bank of the payment account does not have exactly one identifier (BT-86)"
 why = "A bank block without its identifier says nothing."
-fix = "Fill cac:FinancialInstitutionBranch/cbc:ID in that cac:PayeeFinancialAccount, for example with the BIC, or remove the bank block."
+fix = "Give exactly one cac:FinancialInstitutionBranch/cbc:ID in that cac:PayeeFinancialAccount, for example with the BIC, or remove the bank block."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R257"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Bank of the payment account has no identifier (BT-86)"
+title = "Bank of the payment account does not have exactly one identifier (BT-86)"
 why = "A bank block without its identifier says nothing."
-fix = "Fill cac:FinancialInstitutionBranch/cbc:ID in that cac:PayeeFinancialAccount, for example with the BIC, or remove the bank block."
+fix = "Give exactly one cac:FinancialInstitutionBranch/cbc:ID in that cac:PayeeFinancialAccount, for example with the BIC, or remove the bank block."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R190"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Payment account (BT-84) has no account number"
+title = "Payment account (BT-84) does not have exactly one account number"
 why = "The buyer cannot make the transfer without the account number."
-fix = "Fill cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID with the IBAN or account number."
+fix = "Give exactly one cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID, with the IBAN or account number."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R258"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Payment account (BT-84) has no account number"
+title = "Payment account (BT-84) does not have exactly one account number"
 why = "The buyer cannot make the transfer without the account number."
-fix = "Fill cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID with the IBAN or account number."
+fix = "Give exactly one cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID, with the IBAN or account number."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R191"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Account to be debited (BT-91) has no account number"
+title = "Account to be debited (BT-91) does not have exactly one account number"
 why = "With a direct debit, the buyer must be able to see which account the money is taken from."
-fix = "Fill cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID in that cac:PaymentMeans, or remove cac:PayerFinancialAccount."
+fix = "Give exactly one cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID in that cac:PaymentMeans, or remove cac:PayerFinancialAccount."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R259"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Account to be debited (BT-91) has no account number"
+title = "Account to be debited (BT-91) does not have exactly one account number"
 why = "With a direct debit, the buyer must be able to see which account the money is taken from."
-fix = "Fill cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID in that cac:PaymentMeans, or remove cac:PayerFinancialAccount."
+fix = "Give exactly one cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID in that cac:PaymentMeans, or remove cac:PayerFinancialAccount."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R192"]
@@ -3793,98 +3797,98 @@ reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R202"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT breakdown does not name the tax"
+title = "VAT breakdown does not name exactly one tax"
 why = "The category code can only be understood together with the tax that it belongs to."
-fix = "Set cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:TaxSubtotal to VAT."
+fix = "Give exactly one cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:TaxSubtotal, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R270"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT breakdown does not name the tax"
+title = "VAT breakdown does not name exactly one tax"
 why = "The category code can only be understood together with the tax that it belongs to."
-fix = "Set cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:TaxSubtotal to VAT."
+fix = "Give exactly one cac:TaxCategory/cac:TaxScheme/cbc:ID of that cac:TaxSubtotal, with the value VAT."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R203"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category code (BT-118) is missing in a VAT breakdown"
+title = "VAT category code (BT-118) is missing or repeated in a VAT breakdown"
 why = "Each VAT breakdown must say which VAT category it adds up."
-fix = "Fill cac:TaxCategory/cbc:ID of that cac:TaxSubtotal, for example with S for the standard rate."
+fix = "Give exactly one cac:TaxCategory/cbc:ID of that cac:TaxSubtotal, for example with S for the standard rate."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R271"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT category code (BT-118) is missing in a VAT breakdown"
+title = "VAT category code (BT-118) is missing or repeated in a VAT breakdown"
 why = "Each VAT breakdown must say which VAT category it adds up."
-fix = "Fill cac:TaxCategory/cbc:ID of that cac:TaxSubtotal, for example with S for the standard rate."
+fix = "Give exactly one cac:TaxCategory/cbc:ID of that cac:TaxSubtotal, for example with S for the standard rate."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R204"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Taxable amount (BT-116) is missing in a VAT breakdown"
+title = "Taxable amount (BT-116) is missing or repeated in a VAT breakdown"
 why = "Each VAT breakdown must state the amount on which the VAT is worked out."
-fix = "Add cbc:TaxableAmount to that cac:TaxTotal/cac:TaxSubtotal."
+fix = "Give exactly one cbc:TaxableAmount in that cac:TaxTotal/cac:TaxSubtotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R272"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Taxable amount (BT-116) is missing in a VAT breakdown"
+title = "Taxable amount (BT-116) is missing or repeated in a VAT breakdown"
 why = "Each VAT breakdown must state the amount on which the VAT is worked out."
-fix = "Add cbc:TaxableAmount to that cac:TaxTotal/cac:TaxSubtotal."
+fix = "Give exactly one cbc:TaxableAmount in that cac:TaxTotal/cac:TaxSubtotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R205"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Document type code (BT-3) is missing"
+title = "Document type code (BT-3) is missing or repeated"
 why = "The code says what kind of document this is."
-fix = "Fill cbc:CreditNoteTypeCode, for example with 381."
+fix = "Give exactly one cbc:CreditNoteTypeCode, for example with 381."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R275"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Document type code (BT-3) is missing"
+title = "Document type code (BT-3) is missing or repeated"
 why = "The code says what kind of document this is."
-fix = "Fill cbc:InvoiceTypeCode, for example with 380."
+fix = "Give exactly one cbc:InvoiceTypeCode, for example with 380."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R206"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Specification identifier (BT-24) is missing"
+title = "Specification identifier (BT-24) is missing or repeated"
 why = "Peppol reads from this identifier that the invoice follows its billing rules."
-fix = "Set cbc:CustomizationID to urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0."
+fix = "Give exactly one cbc:CustomizationID, with the value urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R273"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Specification identifier (BT-24) is missing"
+title = "Specification identifier (BT-24) is missing or repeated"
 why = "Peppol reads from this identifier that the invoice follows its billing rules."
-fix = "Set cbc:CustomizationID to urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0."
+fix = "Give exactly one cbc:CustomizationID, with the value urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R207"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Invoice currency (BT-5) is missing"
+title = "Invoice currency (BT-5) is missing or repeated"
 why = "Without the currency, the amounts in the invoice have no clear meaning."
-fix = "Fill cbc:DocumentCurrencyCode with the three-letter ISO 4217 code, for example EUR."
+fix = "Give exactly one cbc:DocumentCurrencyCode, with the three-letter ISO 4217 code, for example EUR."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R274"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Invoice currency (BT-5) is missing"
+title = "Invoice currency (BT-5) is missing or repeated"
 why = "Without the currency, the amounts in the invoice have no clear meaning."
-fix = "Fill cbc:DocumentCurrencyCode with the three-letter ISO 4217 code, for example EUR."
+fix = "Give exactly one cbc:DocumentCurrencyCode, with the three-letter ISO 4217 code, for example EUR."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R208"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Business process (BT-23) is missing"
+title = "Business process (BT-23) is missing or repeated"
 why = "Peppol needs the process ID to route the invoice."
-fix = "Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
+fix = "Give exactly one cbc:ProfileID, with the value urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R276"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "Business process (BT-23) is missing"
+title = "Business process (BT-23) is missing or repeated"
 why = "Peppol needs the process ID to route the invoice."
-fix = "Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
+fix = "Give exactly one cbc:ProfileID, with the value urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
 reviewed = "2026-12-22"

@@ -2,6 +2,7 @@ use super::*;
 use invoicespan_core::{
     Problem, fetch_rules, list_rules, resolve_profile, today, update_rules, use_rules,
 };
+use std::io::{IsTerminal, Write};
 #[derive(clap::Subcommand)]
 pub enum Action {
     /// Download and verify the rules of one profile version.
@@ -41,19 +42,28 @@ fn failed(e: Problem) -> Output {
     output
 }
 const PROGRESS: &str = "Fetching and verifying pinned rules...\n";
+/// A download can take minutes, so a person sees the line before it starts. Anywhere else it
+/// comes with the rest of the output, which is then whole or absent.
+fn progress(name: &str) -> &'static str {
+    let mut screen = std::io::stderr();
+    if !screen.is_terminal() {
+        return PROGRESS;
+    }
+    let _ = writeln!(screen, "Fetching and verifying the rules of {name}...");
+    ""
+}
 fn fetch(profile: &str, dir: Option<&Path>, from: Option<&Path>) -> Output {
     let p = match resolve_profile(profile, &today(), dir) {
         Ok((p, _)) => p,
         Err(e) => return problem(e),
     };
     let already = ready(&p, dir);
+    let shown = if already { "" } else { progress(&p.spec()) };
     let mut response = match fetch_rules(&p, dir, from) {
         Ok(r) => Output::new(state(&p.id, &r.release, already), false, 0),
         Err(e) => failed(e),
     };
-    if !already {
-        response.stderr.insert_str(0, PROGRESS);
-    }
+    response.stderr.insert_str(0, shown);
     response
 }
 fn state(id: &str, version: &str, already: bool) -> String {
@@ -67,18 +77,16 @@ fn ready(p: &invoicespan_core::Profile, dir: Option<&Path>) -> bool {
         .any(|r| r.id == p.id && r.version == p.version && r.status == "READY")
 }
 fn update(profile: Option<&str>, dir: Option<&Path>) -> Output {
-    let updates = match update_rules(profile, dir) {
+    let mut shown = "";
+    let updates = match update_rules(profile, dir, |p| shown = progress(&p.spec())) {
         Ok(updates) => updates,
         Err(e) => return problem(e),
     };
     let mut output = Output {
         stdout: String::new(),
-        stderr: String::new(),
+        stderr: shown.into(),
         exit: 0,
     };
-    if updates.iter().any(|u| !u.already) {
-        output.stderr.push_str(PROGRESS);
-    }
     for u in updates {
         let (id, version) = (&u.profile.id, &u.profile.version);
         match u.result {

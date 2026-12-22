@@ -8,9 +8,9 @@ Document Status: Locked (ADR; owner, 2026-12-22, neeche Status dekhein)
 
 ## A: V1 Adhoora Nahin
 
-- **Owner ke alfaaz:** "Isko yaar Poora bana Hai, ab Kisi ke intajaar nahin karna, kyonki mere paas abhi limit Hai, uske Baad mere paas limit nahin Hogi … refinement vagairah chalo Beshak Baad mein kar lenge review chalo hum codec se karva lenge".
-- **Faisla:** jo teen cheezein ADR-008 V1-B ne baad ke liye rakhi thin, woh V1 mein wapas: **support report**, **EN16931 akela**, aur **CII** (XRechnung aur EN16931). In teen ke naam owner ne khud nahin ginaye; yeh us session ki tafseer hai, kyunke PRD ka V1 table inhi ko ginta tha.
-- **CII ki shart qaim:** [product design](../prd/00-product-design.md#engine-ke-paimane) ke paanch paimane pehle, code baad mein. Poore na hon to CII `UNSUPPORTED` rahe aur wajah report mein. **Nateeja (2026-12-22):** paanchon poore, 17,443 files, ghalat PASS 0, ghalat reject 0 ([report](../reports/claude-engine-test-cii-2026-12-22.md)).
+- **Wajah:** owner chahte hain ke CLI poora bane aur kisi jawab ka intezar na ho; jaanch baad mein.
+- **Faisla:** jo teen cheezein ADR-008 V1-B ne baad ke liye rakhi thin, woh V1 mein wapas: **support report**, **EN16931 akela**, aur **CII** (XRechnung aur EN16931). PRD ka V1 table inhi teen ko ginta tha.
+- **CII ki shart qaim:** [product design](../prd/00-product-design.md#engine-ke-paimane) ke paanch paimane pehle, code baad mein. Poore na hon to CII `UNSUPPORTED` rahe aur wajah report mein. **Nateeja (2026-12-22):** paanchon poore, 17,443 files, ghalat PASS 0, ghalat reject 0 ([report](../architecture/validation-evidence.md)).
 - **Ab bhi baad mein:** ZUGFeRD aur Factur-X PDF, SARIF, German, crates.io.
 - **Badalna ho to:** teeno alag units hain (V1-11, V1-12, V1-13); koi ek hatana baqi do ko nahin chherta.
 

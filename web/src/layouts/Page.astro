@@ -4,7 +4,7 @@ import "@fontsource-variable/atkinson-hyperlegible-mono/index.css";
 import "virtual:tokens.css";
 import "../styles/site.css";
 import sansFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
-import { REPO } from "../lib/links.ts";
+import { REPO, repoFile } from "../lib/links.ts";
 import { tokens } from "../lib/tokens.ts";
 
 interface Props {
@@ -29,6 +29,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical ? (
@@ -72,8 +73,9 @@ const nav = [
     <footer class="column">
       <p>
         The explanations are InvoiceSpan's own words, under{" "}
-        <a href={`${REPO}/blob/HEAD/LICENSE`}>Apache-2.0</a>. They are hints, not the official rule
-        text, and InvoiceSpan is not affiliated with OpenPeppol or CEN.
+        <a href={repoFile("LICENSE")}>Apache-2.0</a>. They are hints, not the official rule text,
+        and InvoiceSpan is not affiliated with OpenPeppol, CEN or KoSIT.{" "}
+        <a href="/licenses.txt">Font licenses</a>.
       </p>
     </footer>
   </body>

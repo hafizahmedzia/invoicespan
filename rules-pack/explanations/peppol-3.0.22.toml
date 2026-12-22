@@ -614,6 +614,7 @@ title = "Reason text (BT-97) and code (BT-98) of a document allowance must agree
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-06"]
 stylesheet = "CEN-EN16931-UBL"
@@ -621,6 +622,7 @@ title = "Reason text (BT-104) and code (BT-105) of a document charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-07"]
 stylesheet = "CEN-EN16931-UBL"
@@ -628,6 +630,7 @@ title = "Reason text (BT-139) and code (BT-140) of a line allowance must agree"
 why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-08"]
 stylesheet = "CEN-EN16931-UBL"
@@ -635,6 +638,7 @@ title = "Reason text (BT-144) and code (BT-145) of a line charge must agree"
 why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
 fix = "Compare cbc:AllowanceChargeReason with the meaning of cbc:AllowanceChargeReasonCode, and correct the one that is wrong."
 reviewed = "2026-12-22"
+active = false
 
 [rule."BR-CO-09"]
 stylesheet = "CEN-EN16931-UBL"
@@ -2351,7 +2355,7 @@ reviewed = "2026-12-22"
 stylesheet = "PEPPOL-EN16931-UBL"
 title = "The invoice does not have exactly one VAT total with a breakdown (BG-23)"
 why = "All VAT categories and rates belong in one breakdown."
-fix = "Put every cac:TaxSubtotal in one cac:TaxTotal. A second cac:TaxTotal is only for the accounting currency and has no cac:TaxSubtotal."
+fix = "Put every cac:TaxSubtotal in exactly one cac:TaxTotal. A second cac:TaxTotal is only for the accounting currency and has no cac:TaxSubtotal."
 reviewed = "2026-12-22"
 
 [rule."PEPPOL-EN16931-R054"]
@@ -2735,7 +2739,7 @@ reviewed = "2026-12-22"
 stylesheet = "PEPPOL-EN16931-UBL"
 title = "Greek invoice does not have exactly one MARK number"
 why = "The MARK is the registration number that the myDATA platform gives to the invoice, and it must appear once."
-fix = "Add one cac:AdditionalDocumentReference with the MARK in cbc:ID and the text ##M.AR.K## in cbc:DocumentDescription."
+fix = "Give exactly one cac:AdditionalDocumentReference with the MARK in cbc:ID and the text ##M.AR.K## in cbc:DocumentDescription."
 reviewed = "2026-12-22"
 
 [rule."GR-R-004-2"]
@@ -2754,9 +2758,9 @@ reviewed = "2026-12-22"
 
 [rule."GR-R-006"]
 stylesheet = "PEPPOL-EN16931-UBL"
-title = "VAT ID of the Greek buyer is missing or not valid"
+title = "VAT ID of the Greek buyer is missing, repeated or not valid"
 why = "When seller and buyer are both Greek, the buyer needs exactly one VAT ID: EL followed by a valid nine-digit tax number."
-fix = "Fill cac:PartyTaxScheme/cbc:CompanyID of the buyer with EL and the nine digits, and set cac:TaxScheme/cbc:ID to VAT."
+fix = "Give exactly one cac:PartyTaxScheme/cbc:CompanyID of the buyer, with EL and the nine digits, and set cac:TaxScheme/cbc:ID to VAT."
 reviewed = "2026-12-22"
 
 [rule."GR-R-008-2"]

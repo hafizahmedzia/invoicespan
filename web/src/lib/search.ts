@@ -32,3 +32,12 @@ export function search<T extends Searchable>(rules: T[], query: string): T[] {
   }
   return [];
 }
+
+/** The address of a search: only for exactly one rule ID or field that the list has. */
+export function address(rules: Searchable[], query: string): string {
+  const code = compact(query);
+  const known = rules
+    .flatMap(({ id, terms }) => [id, ...terms])
+    .find((name) => compact(name) === code);
+  return code && known ? `/?q=${known}` : "/";
+}

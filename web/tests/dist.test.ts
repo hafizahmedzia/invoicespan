@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
-import { readRepoFolder } from "../src/lib/repo.ts";
+import { readmeTag } from "../src/lib/readme.ts";
+import { readRepoFile, readRepoFolder } from "../src/lib/repo.ts";
 
 const SITE = "https://invoicespan.ahmedzia.cc";
 const pages = globSync("**/*.html", { cwd: "dist" }).map((file) => ({
@@ -97,6 +98,41 @@ it("has no broken internal links or files", () => {
     }
   }
   console.log(`${checked} internal links and files on ${pages.length} pages`);
+});
+
+it("links to files of the repository that exist in the version it installs", () => {
+  const readme = readRepoFile("README.md");
+  const tag = readmeTag(readme);
+  const links = new Set(
+    pages.flatMap(({ html }) =>
+      [...html.matchAll(/href="https:\/\/github\.com\/hafizahmedzia\/invoicespan([^"]*)"/g)].map(
+        ([, path]) => path!,
+      ),
+    ),
+  );
+  let files = 0;
+  for (const link of links) {
+    if (link === "" || /^\/issues\/new\?template=problem\.yml(&amp;title=[\w%.-]+)?$/.test(link))
+      continue;
+    const [, version, path] = link.match(/^\/(?:blob|tree)\/([^/]+)\/(.+)$/) ?? [];
+    assert.ok(path && version === tag, `${link} is not a file of version ${tag}`);
+    assert.ok(existsSync(join("..", path)), `${path} is not in the repository`);
+    files += 1;
+  }
+  assert.ok(files >= 3);
+});
+
+it("sends no address to other sites, and has the license of each font", () => {
+  for (const { path, html } of pages) {
+    if (path === "/rules/") continue;
+    assert.match(html, /<meta name="referrer" content="no-referrer">/, path);
+    assert.ok(html.includes('href="/licenses.txt"'), path);
+  }
+  const licenses = readFileSync("dist/licenses.txt", "utf8");
+  assert.equal(licenses.match(/SIL OPEN FONT LICENSE Version 1\.1/g)?.length, 2);
+  for (const font of globSync("dist/**/*.woff2")) {
+    assert.ok(licenses.includes(font.match(/atkinson-hyperlegible-(?:next|mono)/)![0]), font);
+  }
 });
 
 it("loads nothing from other sites", () => {

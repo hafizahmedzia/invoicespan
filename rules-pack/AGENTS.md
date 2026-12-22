@@ -27,6 +27,10 @@ Rust; sirf `serde` aur `toml`. Files `include_str!` se binary mein.
 - Har rule ID asal rule set mein ho aur har fatal rule ki wazahat ho (`scripts/p0_coverage.py`); khaali field nahin.
 - Ek rule ki shart aur daira do versions mein ek jaisa ho to matan bhi ek jaisa. XRechnung ke matan mein Peppol ka zikr nahin.
 
+- Jis rule ki shart hamesha sach ho us par `active = false`. Shart `count(…) = 1` ho to matan kami aur dohrane, dono haalat par sahi ho.
+- `contract-cases.toml` ke kharab namoone Rust aur `web/` dono parhte hain; qaida badle to namoona bhi.
+- Fix ka matan badle to `scripts/v1_fixes.py` ka case dobara dekho, agar ho.
+
 ## Checks Aur Docs
 
 Root AGENTS.md ke Commands. Format badle to `02-data-model.md` usi commit mein.

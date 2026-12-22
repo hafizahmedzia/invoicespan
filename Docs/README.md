@@ -7,11 +7,10 @@ Document Status: In Use (2026-12-14).
 | Product design (Approved, record) | [prd/00-product-design.md](prd/00-product-design.md) |
 | PRD (Locked, Product Baseline v1) | [prd/01-prd.md](prd/01-prd.md) se `05` tak |
 | Architecture (Locked, Architecture Baseline v1) | [architecture/](architecture/01-system-architecture.md) `00`–`05` |
+| Jaanch ka saboot aur us ki hudood | [architecture/validation-evidence.md](architecture/validation-evidence.md) |
 | Faisle (ADR) | [decisions/README.md](decisions/README.md) |
 | Roadmap aur Current Position | [roadmap/master-roadmap.md](roadmap/master-roadmap.md), [phase-00](roadmap/phase-00-roadmap.md), [phase-01](roadmap/phase-01-roadmap.md), [release ki tayyari](roadmap/phase-03-release-tayyari.md) (`Draft`) |
-| Agents ki briefs | [briefs/](briefs/) |
-| Agents ki reports | [reports/](reports/) |
-| Haalat, handoff, sach ka owner | [repo-map/](repo-map/status.md) |
+| Andarooni kaam: `briefs/`, `reports/`, `repo-map/` | Baad mein public repo se bahar jayenge, is liye baqi docs un ka link nahin dete |
 
 ## Kaunsi File Faisla Karti Hai
 

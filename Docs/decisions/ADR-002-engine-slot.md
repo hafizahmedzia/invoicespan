@@ -3,7 +3,7 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 # ADR-002: Engine Slot, V1 Mein einvoice-validator
 
 - **Date:** 2026-12-14
-- **Status:** Accepted (owner, 2026-12-14). Fallback wala hissa [ADR-003](ADR-003-v1-hadein.md) ne badla: Java ship nahin, fail profile `UNSUPPORTED`. Test ho gaya: [engine test](../reports/engine-test-2026-12-14.md) (Peppol 3.0.22 par ghalat PASS 0; 3.1.0 bina patch load nahin hota).
+- **Status:** Accepted (owner, 2026-12-14). Fallback wala hissa [ADR-003](ADR-003-v1-hadein.md) ne badla: Java ship nahin, fail profile `UNSUPPORTED`. Test ho gaya: [engine test](../architecture/validation-evidence.md) (Peppol 3.0.22 par ghalat PASS 0; 3.1.0 bina patch load nahin hota).
 
 ## Context
 

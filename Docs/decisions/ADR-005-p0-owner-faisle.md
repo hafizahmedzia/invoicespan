@@ -7,7 +7,7 @@ Document Status: Locked (ADR; faisla neeche Status line mein; append-only)
 
 ## Context
 
-P0 ke docs teen dafa Codex ki jaanch se guzre: [P0-00](../reports/codex-p0-gap-finder-2026-12-14.md) (18 findings), [P0-00b](../reports/codex-p0-gap-recheck-2026-12-14.md) (7), [P0-00d](../reports/codex-p0r-recheck-2026-12-14.md) (4) aur [P0-00f](../reports/codex-p0s-recheck-2026-12-14.md) (0 findings, `0.0.14`). Saat sawal owner ke paas the ([1–6](../reports/claude-p0-gap-fixes-2026-12-14.md#owner-ke-sawal-meri-tajweez-ke-saath), [7](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)), aur code ke liye alag haan chahiye thi ([Docs README](../README.md#kaunsi-file-faisla-karti-hai)).
+P0 ke docs teen dafa Codex ki jaanch se guzre: P0-00 (18 findings), P0-00b (7), P0-00d (4) aur P0-00f (0 findings, `0.0.14`). Saat sawal owner ke paas the, aur code ke liye alag haan chahiye thi ([Docs README](../README.md#kaunsi-file-faisla-karti-hai)).
 
 ## Decision
 
@@ -16,7 +16,7 @@ P0 ke docs teen dafa Codex ki jaanch se guzre: [P0-00](../reports/codex-p0-gap-f
 - **F-03 Input:** P0 sirf UTF-8 (BOM theek) le; UTF-16 aur doosri encodings `UNSUPPORTED_ENCODING`, DOCTYPE wali XML `DOCTYPE_NOT_ALLOWED`, dono exit 2 (BR-04).
 - **F-04 Rules ki pehchan:** rules ka version aur hash sirf `einvoice-validator` ke pins aur catalogue se (BR-12, [02](../architecture/02-data-model.md#rules-ki-pehchan-p0g-03-p0r-03)).
 - **F-05 Demand test:** hafta 1–2 P0 ke build ke saath shuru. 5 German teams se rabta aur tareekhein owner ki ([PRD](../prd/01-prd.md#demand-test-ka-calendar-p0g-12)).
-- **F-06 OpenPeppol license:** bahari pilot (hafta 3) se pehle OpenPeppol se tahreeri wazahat. Claude ne [email ka draft](../briefs/owner-openpeppol-license-email-2026-12-14.md) banaya; bhejna owner ka. Jawab tak OpenPeppol files repo ya binary mein nahin (ADR-003, D-07 jaisa).
+- **F-06 OpenPeppol license:** bahari pilot (hafta 3) se pehle OpenPeppol se tahreeri wazahat. Jawab tak OpenPeppol files repo ya binary mein nahin (ADR-003, D-07 jaisa).
 - **F-07 File ka naam:** masked mode mein text, JSON aur stderr mein file ya folder ka raasta nahin; entry `#n` se, JSON mein `path: null` (BR-13, [03-security](../architecture/03-security-architecture.md#file-ka-naam-p0r-01)).
 - **Build:** "P0 Build Approved". Codex [phase-00 roadmap](../roadmap/phase-00-roadmap.md) ki tarteeb se P0-01 se code shuru kare.
 

@@ -33,8 +33,13 @@ pub struct Update {
     pub result: Result<RulesInfo, RunError>,
 }
 /// Every version of `id`, or of all profiles, that this ispan supports. One failure does
-/// not stop the others, and a ready pack is never touched (BR-19).
-pub fn update_rules(id: Option<&str>, dir: Option<&Path>) -> Result<Vec<Update>, RunError> {
+/// not stop the others, and a ready pack is never touched (BR-19). `before` hears of each
+/// version that needs a download, before it starts.
+pub fn update_rules(
+    id: Option<&str>,
+    dir: Option<&Path>,
+    mut before: impl FnMut(&Profile),
+) -> Result<Vec<Update>, RunError> {
     if let Some(id) = id {
         if parts(id).1.is_some() {
             return Err(Problem::new(
@@ -52,8 +57,12 @@ pub fn update_rules(id: Option<&str>, dir: Option<&Path>) -> Result<Vec<Update>,
                 data,
                 selected_by: "ARGUMENT",
             };
+            let already = einvoice::is_ready(&profile, dir);
+            if !already {
+                before(&profile);
+            }
             Update {
-                already: einvoice::is_ready(&profile, dir),
+                already,
                 result: fetch_rules(&profile, dir, None),
                 profile,
             }

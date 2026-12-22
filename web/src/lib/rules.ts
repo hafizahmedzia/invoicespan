@@ -1,6 +1,6 @@
 import { z } from "astro/zod";
 import { parse } from "smol-toml";
-import { readRepoFolder, type SourceFile } from "./repo.ts";
+import { readRepoFile, readRepoFolder, type SourceFile } from "./repo.ts";
 
 /** Display names, in the order pages list them. A new profile in rules-pack needs a name here. */
 export const PROFILES = {
@@ -26,6 +26,8 @@ export interface Target {
 export interface Fix {
   text: string;
   reviewed: string;
+  /** False when the publisher ships the rule without a test, so that it never fails. */
+  active: boolean;
   targets: Target[];
 }
 
@@ -63,6 +65,7 @@ const Entry = z.strictObject({
   why: line(200),
   fix: line(200),
   reviewed: z.iso.date(),
+  active: z.literal(false).optional(),
 });
 const Terms = z
   .array(Term)
@@ -137,7 +140,8 @@ export function buildRules(explanationFiles: SourceFile[], mapFiles: SourceFile[
     const extra = Object.keys(map.rule).find((id) => !(id in file.rule));
     if (extra) throw new Error(`${map.name}: ${extra} has no explanation in ${file.name}`);
 
-    for (const [id, { stylesheet, title, why, fix, reviewed }] of Object.entries(file.rule)) {
+    for (const [id, entry] of Object.entries(file.rule)) {
+      const { stylesheet, title, why, fix, reviewed, active = true } = entry;
       const terms = map.rule[id];
       if (!terms) throw new Error(`${file.name}: ${id} is missing from ${map.name}`);
       // Stops a CII file in the UBL folder, whose fixes would get the wrong label.
@@ -151,14 +155,14 @@ export function buildRules(explanationFiles: SourceFile[], mapFiles: SourceFile[
       wordings.set(id, sameId);
       const wording = JSON.stringify([title, why, terms]);
       const known = sameId.get(wording);
-      const sameFix = known?.fixes.find(({ text }) => text === fix);
+      const sameFix = known?.fixes.find((f) => f.text === fix && f.active === active);
       if (sameFix) {
         sameFix.targets.push(target);
         if (reviewed > sameFix.reviewed) sameFix.reviewed = reviewed;
       } else if (known) {
-        known.fixes.push({ text: fix, reviewed, targets: [target] });
+        known.fixes.push({ text: fix, reviewed, active, targets: [target] });
       } else {
-        const fixes: Explanation["fixes"] = [{ text: fix, reviewed, targets: [target] }];
+        const fixes: Explanation["fixes"] = [{ text: fix, reviewed, active, targets: [target] }];
         sameId.set(wording, { title, why, terms, fixes });
       }
     }
@@ -183,13 +187,70 @@ export function buildRules(explanationFiles: SourceFile[], mapFiles: SourceFile[
     });
 }
 
+/** The parts of rules-pack/profiles.toml that say what an explanation file is for. */
+const Profiles = z.object({
+  profile: z.array(
+    z.object({
+      id: z.string(),
+      version: z.string(),
+      rule_set: z.array(
+        z.object({
+          stylesheets: z.array(z.string()),
+          explanations: z.string(),
+          bt_map: z.string(),
+        }),
+      ),
+    }),
+  ),
+});
+
+/**
+ * Holds every file against profiles.toml, as ispan does: its path belongs to one rule set, and
+ * its profile, version and stylesheets are those of that rule set. No file is left over.
+ */
+export function checkProfiles(
+  profiles: string,
+  explanationFiles: SourceFile[],
+  mapFiles: SourceFile[],
+): void {
+  const files = new Map(
+    [
+      ...explanationFiles.map((file) => parseFile(file, Entry)),
+      ...mapFiles.map((file) => parseFile(file, Terms)),
+    ].map((file) => [file.name, file]),
+  );
+  for (const { id, version, rule_set } of Profiles.parse(parse(profiles)).profile) {
+    for (const { stylesheets, explanations, bt_map } of rule_set) {
+      for (const path of [explanations, bt_map]) {
+        const name = `rules-pack/${path}`;
+        const file = files.get(name);
+        if (!file) throw new Error(`${name} is missing, or two rule sets of profiles.toml use it`);
+        files.delete(name);
+        if (file.profile !== id || file.version !== version) {
+          throw new Error(
+            `${name} is for ${file.profile} ${file.version}, but profiles.toml has it for ${id} ${version}`,
+          );
+        }
+        for (const [rule, value] of Object.entries(file.rule)) {
+          if ("stylesheet" in value && !stylesheets.includes(value.stylesheet)) {
+            throw new Error(`${name}: ${rule} has the unknown rule set ${value.stylesheet}`);
+          }
+        }
+      }
+    }
+  }
+  const [extra] = files.keys();
+  if (extra) throw new Error(`${extra} is not in profiles.toml`);
+}
+
 let cached: Rule[] | undefined;
 
 export function allRules(): Rule[] {
-  cached ??= buildRules(
-    readRepoFolder("rules-pack/explanations", ".toml"),
-    readRepoFolder("rules-pack/bt-map", ".toml"),
-  );
+  if (cached) return cached;
+  const explanations = readRepoFolder("rules-pack/explanations", ".toml");
+  const maps = readRepoFolder("rules-pack/bt-map", ".toml");
+  checkProfiles(readRepoFile("rules-pack/profiles.toml"), explanations, maps);
+  cached = buildRules(explanations, maps);
   return cached;
 }
 
@@ -232,6 +293,28 @@ export function wordingName(explanation: Explanation): string {
     : targetNames(targets).join(", ");
 }
 
+export interface Heading {
+  title: string;
+  /** Whose title it is: "UBL". Empty when the rule has one title for everybody. */
+  label: string;
+}
+
+/** The titles of a rule. One title must not stand for a format or version that has another. */
+export function headings({ explanations }: Rule): [Heading, ...Heading[]] {
+  const titles = [...new Set(explanations.map(({ title }) => title))];
+  if (titles.length === 1) return [{ title: titles[0]!, label: "" }];
+  const parts = titles.map((title) => ({
+    title,
+    targets: targetsOf(explanations.filter((explanation) => explanation.title === title)),
+  }));
+  const formats = parts.flatMap(({ targets }) => syntaxesOf(targets));
+  const apart = new Set(formats).size === formats.length;
+  return parts.map(({ title, targets }) => ({
+    title,
+    label: apart ? syntaxesOf(targets).join(", ") : targetNames(targets).join(", "),
+  })) as [Heading, ...Heading[]];
+}
+
 /** Which invoices a fix is for: "In UBL". Names the profiles too when the format has two fixes. */
 export function fixLabel(fix: Fix, fixes: Fix[]): string {
   const syntaxes = syntaxesOf(fix.targets);
@@ -239,6 +322,15 @@ export function fixLabel(fix: Fix, fixes: Fix[]): string {
     (other) => other === fix || !syntaxesOf(other.targets).some((s) => syntaxes.includes(s)),
   );
   return `In ${alone ? and.format(syntaxes) : targetNames(fix.targets).join(", ")}`;
+}
+
+/** Says when a rule can never fail, for the formats where that is so. Empty for a normal rule. */
+export function neverFails({ fixes }: Explanation): string {
+  const targets = fixes.filter(({ active }) => !active).flatMap((fix) => fix.targets);
+  if (targets.length === 0) return "";
+  const all = fixes.every(({ active }) => !active);
+  const where = all ? "" : ` in ${and.format(syntaxesOf(targets))}`;
+  return `The publisher ships this rule without a test${where}, so a check never reports it. Read it as advice.`;
 }
 
 /** The oldest review among the fixes, so the page never claims a newer one than all of it had. */

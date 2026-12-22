@@ -1,4 +1,4 @@
-Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se.
+Document Status: Locked ("Product Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se.
 
 # User Flows
 
@@ -18,7 +18,7 @@ Har flow product design ke safar (`J`) se. Commands ka contract: [04-api-contrac
 | UF-11 | J1 EN16931 akela | `ispan rules fetch en16931` → `ispan check invoice.xml --profile en16931` → sirf CEN ke rules ka verdict; Peppol ya XRechnung ka nahin (ADR-010) | Nahin (V1) | PG-01, PG-02 |
 | UF-09 | J8 Naya rules version | Maintainer metadata update → CI official tests → release | Hissa (P0 mein 3.0.22 pin) | — |
 
-P0-02 mein UF-01 aur UF-03–05 ke saath UF-02 mein masked finding aur rule ID milti hain. BT, wazahat aur fix ki baari P0-04 aur P0-04a mein hai. [Jaanch ka record](../reports/codex-p0-build-2026-12-15.md#p0-02--0018--15-december-2026).
+P0-02 mein UF-01 aur UF-03–05 ke saath UF-02 mein masked finding aur rule ID milti hain. BT, wazahat aur fix ki baari P0-04 aur P0-04a mein hai. Jaanch ka record.
 
 UF-02–05 mein default report masked hai. P0-03 se `--show-values` sirf tab asal values aur raasta dikhata hai jab stdout aur stderr dono terminal hon aur `CI` set na ho. Warna R4 par `SHOW_VALUES_NOT_ALLOWED` aur exit 2 milta hai. [Privacy test](../../scripts/p0_privacy.py)
 

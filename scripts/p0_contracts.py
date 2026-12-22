@@ -406,6 +406,9 @@ def suite(root):
         (depth(256),1,None),(depth(257),2,"TOO_DEEP"),(depth(300),2,"TOO_DEEP"),
         (other,4,"NOT_SUPPORTED"),(CII,4,"NOT_SUPPORTED"),(b'<Invoice xmlns="wrong"/>',4,"NOT_SUPPORTED"),
         (b"<Other/>",4,"NOT_SUPPORTED"),(limit,0,None),(limit+b" ",2,"TOO_LARGE"),
+        # The same text where it declares nothing.
+        (GOOD.replace(b"<Invoice ",b"<!-- <!DOCTYPE a> --><Invoice "),0,None),
+        (GOOD.replace(b"</cbc:ID>",b"<![CDATA[<!DOCTYPE a>]]></cbc:ID>",1),0,None),
         (b"\xff<!DOCTYPE a>",2,"UNSUPPORTED_ENCODING"),(b"<!DOCTYPE a><",2,"DOCTYPE_NOT_ALLOWED"),
     ]:
         d=check(["-",*PROFILE],code,data=data)[0]
@@ -469,6 +472,13 @@ def suite(root):
     for paths in [batch, batch[::-1]]:
         check([*paths, *PROFILE], 5, missing, run_error="RULES_MISSING")
         totals["priority"] += 1
+    # Nobody writes to this pipe: opening it would wait for ever.
+    if hasattr(os,"mkfifo"):
+        pipe=root/"pipe.xml"
+        os.mkfifo(pipe)
+        d=check([pipe,*PROFILE],2)[0]
+        assert d["error"]["code"]=="READ_FAILED" and "use -" in d["error"]["message"]
+        totals["pipe"]+=1
     # stdin blocks the first entry until the second file has disappeared.
     victim=root/"victim.xml"
     victim.write_bytes(GOOD)

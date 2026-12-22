@@ -1,5 +1,8 @@
 use crate::commands::{Output, check, rules};
-use clap::{Parser, Subcommand, error::ErrorKind};
+use clap::{
+    Parser, Subcommand,
+    error::{ContextKind, ContextValue, ErrorKind},
+};
 #[derive(Parser)]
 #[command(
     name = "ispan",
@@ -28,8 +31,38 @@ pub(crate) fn dispatch(args: impl IntoIterator<Item = std::ffi::OsString>) -> Ou
         }
         Err(e) => {
             // The original diagnostics may echo input paths.
-            let safe = clap::Error::raw(e.kind(), "invalid arguments; use ispan --help\n");
-            Output::new(safe.to_string(), true, 2)
+            let text = match ours(&e) {
+                Some(names) => format!("invalid arguments; check {names}; use ispan --help\n"),
+                None => "invalid arguments; use ispan --help\n".into(),
+            };
+            Output::new(clap::Error::raw(e.kind(), text).to_string(), true, 2)
         }
     }
+}
+/// The flags or commands of ispan that the mistake is about, or that were probably meant.
+/// Never what was typed: for an unknown argument that is all there is.
+fn ours(e: &clap::Error) -> Option<String> {
+    let kinds: &[ContextKind] = match e.kind() {
+        ErrorKind::UnknownArgument => &[ContextKind::SuggestedArg],
+        ErrorKind::InvalidSubcommand => &[ContextKind::SuggestedSubcommand],
+        ErrorKind::InvalidValue
+        | ErrorKind::NoEquals
+        | ErrorKind::ValueValidation
+        | ErrorKind::TooManyValues
+        | ErrorKind::TooFewValues
+        | ErrorKind::WrongNumberOfValues
+        | ErrorKind::ArgumentConflict
+        | ErrorKind::MissingRequiredArgument => &[ContextKind::InvalidArg, ContextKind::PriorArg],
+        _ => &[],
+    };
+    let names: Vec<_> = kinds
+        .iter()
+        .filter_map(|kind| e.get(*kind))
+        .flat_map(|value| match value {
+            ContextValue::String(name) => vec![name.clone()],
+            ContextValue::Strings(names) => names.clone(),
+            _ => vec![],
+        })
+        .collect();
+    (!names.is_empty()).then(|| names.join(", "))
 }

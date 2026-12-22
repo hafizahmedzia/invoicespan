@@ -1,5 +1,5 @@
 ---
-import type { Rule } from "../lib/rules.ts";
+import { headings, type Rule } from "../lib/rules.ts";
 
 interface Props {
   rules: Rule[];
@@ -27,7 +27,13 @@ function words({ explanations }: Rule): string {
     return (
       <li data-words={searchable ? words(rule) : undefined}>
         <a href={`/rules/${slug}/`}>{id}</a>
-        <span>{explanations[0].title}</span>
+        <span>
+          {headings(rule).map(({ title, label }) => (
+            <span class="title">
+              {label && <b>{label}:</b>} {title}
+            </span>
+          ))}
+        </span>
         <span class="terms">{terms}</span>
       </li>
     );

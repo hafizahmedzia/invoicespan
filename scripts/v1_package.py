@@ -1,9 +1,11 @@
 """Pack one release binary with its licenses, and print the SHA-256 of the archive.
 
 usage: v1_package.py BINARY TARGET OUT
-Nothing is uploaded. A crate without a license text, or an engine without its schema
+Nothing is uploaded. The same binary always gives the same archive, byte for byte: a second
+packing must match, or the script stops. A crate without a license text, or an engine without its schema
 notices, stops the build.
 """
+import gzip
 import hashlib
 import io
 import json
@@ -11,6 +13,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import time
 import zipfile
 from collections import defaultdict
 from pathlib import Path
@@ -70,6 +73,24 @@ def licenses(crates):
     return "".join(out).encode()
 
 
+def packed(name, files, windows):
+    """The archive as bytes, without a clock, a user or a file system in it."""
+    raw = io.BytesIO()
+    if windows:
+        with zipfile.ZipFile(raw, "w") as pack:
+            for file, data in files.items():
+                info = zipfile.ZipInfo(f"{name}/{file}", (1980, 1, 1, 0, 0, 0))
+                info.create_system, info.external_attr = 0, 0
+                pack.writestr(info, data, zipfile.ZIP_DEFLATED, 9)
+        return raw.getvalue()
+    with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as pack:
+        for file, data in files.items():
+            info = tarfile.TarInfo(f"{name}/{file}")
+            info.size, info.mode = len(data), 0o755 if file == "ispan" else 0o644
+            pack.addfile(info, io.BytesIO(data))
+    return gzip.compress(raw.getvalue(), 9, mtime=0)
+
+
 def main(binary, target, out):
     version = json.loads((ROOT / "versions.lock.json").read_text())["workspace"]
     crates = linked(target)
@@ -85,17 +106,12 @@ def main(binary, target, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     archive = out / (name + (".zip" if windows else ".tar.gz"))
-    if windows:
-        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as pack:
-            for file, data in files.items():
-                pack.writestr(f"{name}/{file}", data)
-    else:
-        with tarfile.open(archive, "w:gz") as pack:
-            for file, data in files.items():
-                info = tarfile.TarInfo(f"{name}/{file}")
-                info.size, info.mode = len(data), 0o755 if file == "ispan" else 0o644
-                pack.addfile(info, io.BytesIO(data))
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    first = packed(name, files, windows)
+    time.sleep(1.1)  # gzip counts in seconds
+    if packed(name, files, windows) != first:
+        raise SystemExit("the same files gave two different archives")
+    archive.write_bytes(first)
+    digest = hashlib.sha256(first).hexdigest()
     (out / (archive.name + ".sha256")).write_bytes(f"{digest}  {archive.name}\n".encode())
     size = len(files["ispan.exe" if windows else "ispan"])
     print(f"{digest}  {archive.name}  ({len(crates)} crates, binary {size / 1e6:.1f} MB)")

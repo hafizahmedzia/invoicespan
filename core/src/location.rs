@@ -1,4 +1,28 @@
-//! Element names and positions, never a value.
+//! Element names and positions, never a value. An element or attribute that the invoice
+//! schemas do not have can carry a name somebody made up, so it is shown as `*`.
+use std::{
+    collections::{HashMap, HashSet},
+    sync::LazyLock,
+};
+
+/// Every name of the schemas, by prefix; `-` for the document elements of UBL and `@` for
+/// attributes. Written by scripts/v1_names.py.
+static NAMES: LazyLock<HashMap<&str, HashSet<&str>>> = LazyLock::new(|| {
+    include_str!("names.txt")
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .map(|(prefix, names)| (prefix, names.split(' ').collect()))
+        .collect()
+});
+
+/// Whether the schemas have this name under this prefix (`cbc:`, or empty for a UBL root).
+fn listed(prefix: &str, name: &str) -> bool {
+    let key = match prefix.trim_end_matches(':') {
+        "" => "-",
+        prefix => prefix,
+    };
+    NAMES.get(key).is_some_and(|names| names.contains(name))
+}
 
 /// The usual prefix of an invoice namespace, UBL or CII. The document element of UBL has none.
 fn prefix(namespace: &str) -> Option<&'static str> {
@@ -27,20 +51,29 @@ pub(crate) fn element(expanded: &str) -> String {
     format!("{known}{local}")
 }
 
-/// The location of a finding as a short path: `/Invoice/cac:TaxTotal[1]`. An element of a
-/// namespace we do not know becomes `*`. `None` for anything that is not such a path.
-pub(crate) fn short(location: &str) -> Option<String> {
-    if location == "/" {
-        return Some(location.into());
+/// One step of a path the engine writes: `Q{namespace}Name[1]` or
+/// `*:Name[namespace-uri()='namespace'][1]`.
+struct Step<'a> {
+    braces: bool,
+    namespace: &'a str,
+    name: &'a str,
+    position: usize,
+}
+impl Step<'_> {
+    /// The prefix, when the schemas have this element.
+    fn known(&self) -> Option<&'static str> {
+        prefix(self.namespace).filter(|p| listed(p, self.name))
     }
-    let mut path = String::new();
-    let mut rest = location;
+}
+/// The steps and the attribute at the end. `None` for anything that is not such a path.
+fn steps(location: &str) -> Option<(Vec<Step<'_>>, Option<&str>)> {
+    let (mut found, mut rest) = (vec![], location);
     while !rest.is_empty() {
         let step = rest.strip_prefix('/')?;
         if let Some(attribute) = step.strip_prefix('@') {
-            return is_name(attribute).then(|| format!("{path}/@{attribute}"));
+            return is_name(attribute).then_some((found, Some(attribute)));
         }
-        // `Q{namespace}Name[1]` or `*:Name[namespace-uri()='namespace'][1]`
+        let braces = step.starts_with("Q{");
         let (namespace, name, tail) = if let Some(step) = step.strip_prefix("Q{") {
             let (namespace, step) = step.split_once('}')?;
             let (name, tail) = step.split_at(step.find('[')?);
@@ -51,27 +84,80 @@ pub(crate) fn short(location: &str) -> Option<String> {
             (namespace, name, tail)
         };
         let (position, tail) = tail.strip_prefix('[')?.split_once(']')?;
-        let position: usize = position.parse().ok()?;
-        path.push('/');
-        match prefix(namespace) {
-            Some(known) if is_name(name) => path.extend([known, name]),
-            _ => path.push('*'),
-        }
-        if path.rfind('/') != Some(0) {
-            path.push_str(&format!("[{position}]"));
-        }
+        found.push(Step {
+            braces,
+            namespace,
+            name,
+            position: position.parse().ok()?,
+        });
         rest = tail;
     }
-    (!path.is_empty()).then_some(path)
+    (!found.is_empty()).then_some((found, None))
 }
-/// What [`element`] returned, or `*` when the element is of a namespace we do not know.
-pub(crate) fn known(element: &str) -> &str {
-    let name = match element.split_once(':') {
-        Some(("cac" | "cbc" | "ext" | "rsm" | "ram" | "udt" | "qdt", name)) => name,
-        None if matches!(element, "Invoice" | "CreditNote") => element,
-        _ => "",
+fn attribute(name: &str) -> &str {
+    if listed("@", name) { name } else { "*" }
+}
+
+/// The location of a finding as a short path: `/Invoice/cac:TaxTotal[1]`. An element that is
+/// not in the schemas becomes `*`. `None` for anything that is not such a path.
+pub(crate) fn short(location: &str) -> Option<String> {
+    if location == "/" {
+        return Some(location.into());
+    }
+    let (steps, last) = steps(location)?;
+    let mut path = String::new();
+    for (i, step) in steps.iter().enumerate() {
+        path.push('/');
+        match step.known() {
+            Some(prefix) => path.extend([prefix, step.name]),
+            None => path.push('*'),
+        }
+        if i > 0 {
+            path.push_str(&format!("[{}]", step.position));
+        }
+    }
+    if let Some(name) = last {
+        path.extend(["/@", attribute(name)]);
+    }
+    Some(path)
+}
+/// The engine's own path without the names that are not in the schemas. Anything that is not
+/// such a path stays as it is.
+pub(crate) fn masked(location: String) -> String {
+    let Some((steps, last)) = steps(&location) else {
+        return location;
     };
-    if is_name(name) { element } else { "*" }
+    if steps.iter().all(|s| s.known().is_some()) && last.is_none_or(|a| listed("@", a)) {
+        return location;
+    }
+    let mut path = String::new();
+    for step in &steps {
+        let (namespace, name) = match step.known() {
+            Some(_) => (step.namespace, step.name),
+            None => ("*", "*"),
+        };
+        path.push_str(&if step.braces {
+            format!("/Q{{{namespace}}}{name}[{}]", step.position)
+        } else {
+            format!(
+                "/*:{name}[namespace-uri()='{namespace}'][{}]",
+                step.position
+            )
+        });
+    }
+    if let Some(name) = last {
+        path.extend(["/@", attribute(name)]);
+    }
+    path
+}
+/// What [`element`] returned, or `*` when the schemas do not have the element.
+pub(crate) fn known(element: &str) -> &str {
+    let (prefix, name) = element.split_once(':').unwrap_or(("", element));
+    if !matches!(prefix, "@" | "-") && listed(prefix, name) {
+        element
+    } else {
+        "*"
+    }
 }
 fn is_name(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|b| b.is_ascii_alphanumeric())
@@ -115,7 +201,12 @@ mod tests {
             short(&long).as_deref(),
             Some("/rsm:CrossIndustryInvoice/ram:IssueDateTime[1]/udt:DateTimeString[1]")
         );
-        for name in ["rsm:CrossIndustryInvoice", "ram:ID", "udt:ID", "qdt:ID"] {
+        for name in [
+            "rsm:CrossIndustryInvoice",
+            "ram:ID",
+            "udt:DateTimeString",
+            "qdt:DateTimeString",
+        ] {
             assert_eq!(known(name), name);
         }
     }
@@ -141,6 +232,43 @@ mod tests {
         }
         assert_eq!(known("cbc:XX00 TEST"), "*");
         assert_eq!(known("x:ID"), "*");
+    }
+
+    #[test]
+    fn a_made_up_name_in_a_known_namespace_is_not_shown() {
+        let data = "urn:un:unece:uncefact:data:standard:";
+        let ram = format!("{data}ReusableAggregateBusinessInformationEntity:100");
+        for (root, namespace) in [
+            (
+                format!("/Q{{{UBL}Invoice-2}}Invoice[1]"),
+                format!("{UBL}CommonBasicComponents-2"),
+            ),
+            (
+                format!("/Q{{{data}CrossIndustryInvoice:100}}CrossIndustryInvoice[1]"),
+                ram,
+            ),
+        ] {
+            for step in [
+                format!("/Q{{{namespace}}}ReviewCanary[2]"),
+                format!("/*:ReviewCanary[namespace-uri()='{namespace}'][2]"),
+                "/@ReviewCanary".to_owned(),
+            ] {
+                let long = format!("{root}{step}");
+                for path in [short(&long).unwrap(), masked(long)] {
+                    assert!(!path.contains("Canary") && path.contains('*'), "{path}");
+                }
+            }
+            assert_eq!(
+                known(&element(&format!("{{{namespace}}}ReviewCanary"))),
+                "*"
+            );
+            // The place of a real element stays exactly as the engine wrote it.
+            let real = format!("{root}/Q{{{namespace}}}ID[1]/@schemeID");
+            assert_eq!(masked(real.clone()), real);
+        }
+        for name in ["-:Invoice", "@:schemeID", "", ":", "cbc:"] {
+            assert_eq!(known(name), "*", "{name}");
+        }
     }
 
     #[test]

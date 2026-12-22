@@ -99,10 +99,51 @@ test("search filters, explains an empty result, clears and can be linked", async
   await expect(rows.filter({ hasText: "BR-CO-16" })).toHaveCount(1);
 });
 
+test("what somebody types stays in this browser", async ({ page }) => {
+  const sent: string[] = [];
+  const referrers: string[] = [];
+  page.on("request", async (request) => {
+    const headers = await request.allHeaders();
+    sent.push(request.url(), JSON.stringify(headers));
+    referrers.push(headers.referer ?? "");
+  });
+  await page.goto("/");
+  const search = page.getByLabel("Rule ID, field or word");
+  await search.fill("ReviewCanary BR-CO-16");
+  await expect(page.locator(".rules li:visible")).toHaveCount(1);
+  await expect(page).toHaveURL("/");
+  await page.reload();
+  await expect(search).toHaveValue("ReviewCanary BR-CO-16");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/rules/br-co-16/");
+  await page.goBack();
+  await expect(search).toHaveValue("ReviewCanary BR-CO-16");
+  await search.fill("bt 115");
+  await expect(page).toHaveURL("/?q=BT-115");
+  // An old link with other words: they leave the address at once.
+  await page.goto("/install/");
+  await page.goto("/?q=amount+due");
+  await expect(search).toHaveValue("amount due");
+  await expect(page).toHaveURL("/");
+  expect(sent.filter((text) => text.includes("ReviewCanary"))).toEqual([]);
+  // A font names the style sheet that asks for it. No request names the page.
+  expect(referrers.filter((from) => from && !/\/_astro\/[\w.-]+\.css$/.test(from))).toEqual([]);
+});
+
+test("a rule with several causes does not name one of them for all", async ({ page }) => {
+  await page.goto("/rules/br-03/");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("BR-03 The cause depends on your invoice");
+  await page.goto("/?q=BR-03");
+  const row = page.locator(".rules li:visible");
+  await expect(row).toContainText("UBL: Issue date (BT-2) is missing");
+  await expect(row).toContainText("CII: Issue date (BT-2) is missing or not in format 102");
+});
+
 test("a wrong address leads back to the rule", async ({ page }) => {
   expect((await page.goto("/rules/BR-CO-99/"))?.status()).toBe(404);
   await page.getByRole("link", { name: "Search for BR-CO-99" }).click();
-  await expect(page).toHaveURL("/?q=BR-CO-99");
+  await expect(page.getByLabel("Rule ID, field or word")).toHaveValue("BR-CO-99");
 
   // A Mac serves this file whatever the capitals; the public host answers with the 404 page.
   await page.route("**/rules/BR-CO-16/", async (route) => {
@@ -148,14 +189,18 @@ test("a rule that differs between UBL and CII leads each reader to their part", 
   await expect(page.getByText("written as YYYYMMDD")).toBeVisible();
 });
 
-test("install commands can be copied", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("install commands can be copied", async ({ page, context, browserName }) => {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-write"]);
   await page.goto("/install/");
   await page.getByRole("button", { name: "Copy" }).first().click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toBe(await page.locator("pre").first().innerText());
-  expect(copied).toMatch(/^cargo install /);
+  const command = await page.locator("pre").first().innerText();
+  // Paste it, as a person does: Firefox lets no page read the clipboard.
+  await page.goto("/");
+  await page.getByLabel("Rule ID, field or word").focus();
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(page.getByLabel("Rule ID, field or word")).toHaveValue(command);
+  expect(command).toMatch(/^git clone /);
 });
 
 test.describe("without scripts", () => {

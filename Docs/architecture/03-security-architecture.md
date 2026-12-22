@@ -1,4 +1,4 @@
-Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
 
 # Security Architecture (P0)
 
@@ -68,7 +68,7 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 - Har entry ki pehchan `#n`: report ki tarteeb mein 1 se number. Tarteeb pakki hai ([04](04-api-contracts.md#input)): inputs user ki tarteeb mein, folder ki files naam ke bytes ki tarteeb mein. User `#n` ko apni command aur `ls` se mila sakta hai.
 - stdin ka naam `<stdin>` (invoice data nahin) dikhaya ja sakta hai.
 - Asal raasta sirf `--show-values` ke saath (neeche ki shart).
-- `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-07, owner 2026-12-14): [product design](../prd/00-product-design.md) section 7 "Data Ki Hifazat" logs mein file ka naam dikhane ki ijazat deta tha; owner ne yeh sakht qaida chuna (sawal 7, [Claude ki report](../reports/claude-p0-recheck-fixes-2026-12-14.md#owner-ke-sawal)).
+- `Approved` ([ADR-005](../decisions/ADR-005-p0-owner-faisle.md) F-07, owner 2026-12-14): [product design](../prd/00-product-design.md) section 7 "Data Ki Hifazat" logs mein file ka naam dikhane ki ijazat deta tha; owner ne yeh sakht qaida chuna (sawal 7, Claude ki report).
 
 ### `--show-values`
 

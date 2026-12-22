@@ -3,7 +3,7 @@ Document Status: Locked (ADR; owner, 2026-12-22)
 # ADR-011: Sirf Do Branches
 
 - **Date:** 2026-12-22
-- **Status:** Accepted (owner, 2026-12-22, chat: "development aur production sirf do branches chahiye Mujhe"; "default jo branch hai ... vo production wali nazar aae").
+- **Status:** Accepted (owner, 2026-12-22).
 - **Badalta hai:** [ADR-001](ADR-001-public-open-source.md) ki "teen branches" wali baat, aur release ka `staging` wala qadam. ADR-001 ka baqi faisla qaim.
 
 ## Decision

@@ -14,7 +14,7 @@ Root [AGENTS.md](../AGENTS.md) ke qaiday yahan dobara nahin.
 
 ## Code Ki Jagah
 
-`src/engine/` (trait, adapter, aur `policy.rs`: scenario aur `INFO` ka qaida), `src/profile.rs`, `src/selection.rs` (`rules use` ki file), `src/compare.rs`, `src/input.rs`, `src/verdict.rs`, `src/mask.rs`, `src/explain.rs`, `src/report.rs`, `src/render/`. Tests: unit tests isi file ke `mod tests` mein, fixtures `tests/fixtures/` (sirf farzi invoices).
+`src/engine/` (trait, adapter, aur `policy.rs`: scenario aur `INFO` ka qaida), `src/profile.rs`, `src/selection.rs` (`rules use` ki file), `src/compare.rs`, `src/input.rs`, `src/verdict.rs`, `src/mask.rs`, `src/location.rs` (raaste; anjaane naam `*`, fehrist `src/names.txt` se), `src/explain.rs`, `src/report.rs`, `src/render/`. Tests: unit tests isi file ke `mod tests` mein, fixtures `tests/fixtures/` (sirf farzi invoices).
 
 ## Contract
 

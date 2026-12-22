@@ -1,0 +1,45 @@
+# Broken explanation files that both readers must refuse: rules-pack/src/explanations.rs for
+# ispan, and web/src/lib/rules.ts for the pages. Each case replaces `old` by `new` in the good
+# texts below; `in` says in which. The good texts are for the UBL rules of peppol 3.0.22.
+explanations = """
+schema = 1
+profile = "peppol"
+version = "3.0.22"
+[rule."BR-06"]
+stylesheet = "CEN-EN16931-UBL"
+title = "Title"
+why = "Why"
+fix = "Fix"
+reviewed = "2026-12-15"
+"""
+bt_map = """
+schema = 1
+profile = "peppol"
+version = "3.0.22"
+[rule]
+"BR-06" = ["BT-27", "BG-6"]
+"""
+case = [
+    { what = "another profile", in = "both", old = 'peppol"', new = 'xrechnung"' },
+    { what = "an unknown profile", in = "both", old = 'peppol"', new = 'other"' },
+    { what = "an unknown version", in = "both", old = "3.0.22", new = "3.0.23" },
+    { what = "the version of another file", in = "both", old = "3.0.22", new = "3.1.0" },
+    { what = "a map of another version", in = "bt_map", old = "3.0.22", new = "3.1.0" },
+    { what = "another schema", in = "both", old = "schema = 1", new = "schema = 2" },
+    { what = "an unknown rule set", in = "explanations", old = "CEN-EN16931-UBL", new = "CEN-EN99999-UBL" },
+    { what = "the rule set of another profile", in = "explanations", old = "CEN-EN16931-UBL", new = "XRechnung-UBL" },
+    { what = "the rule set of the other format", in = "explanations", old = "CEN-EN16931-UBL", new = "EN16931-CII" },
+    { what = "an unknown field", in = "explanations", old = 'fix = ', new = "note = 'x'\nfix = " },
+    { what = "a rule marked as active, which is the default", in = "explanations", old = 'fix = ', new = "active = true\nfix = " },
+    { what = "a missing field", in = "explanations", old = 'why = "Why"', new = "" },
+    { what = "an empty text", in = "explanations", old = '"Why"', new = '""' },
+    { what = "an untrimmed text", in = "explanations", old = '"Why"', new = '" Why"' },
+    { what = "a line break", in = "explanations", old = '"Why"', new = '"Why\nnot"' },
+    { what = "a letter outside ASCII", in = "explanations", old = '"Why"', new = '"Wh\u00e9"' },
+    { what = "a day that does not exist", in = "explanations", old = "12-15", new = "02-30" },
+    { what = "a month that does not exist", in = "explanations", old = "12-15", new = "13-01" },
+    { what = "a rule ID in small letters", in = "both", old = "BR-06", new = "br-06" },
+    { what = "a rule that the map does not have", in = "bt_map", old = "BR-06", new = "BR-07" },
+    { what = "a business term with a leading zero", in = "bt_map", old = "BT-27", new = "BT-027" },
+    { what = "a repeated business term", in = "bt_map", old = "BG-6", new = "BT-27" },
+]
