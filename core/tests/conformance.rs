@@ -118,7 +118,7 @@ fn official_cases_3_1_0() {
         profile: "peppol@3.1.0",
         dir: "ISPAN_CONFORMANCE_DIR_3_1_0",
         counts: (617, 94, 4, 762),
-        explained: false,
+        explained: true,
     });
 }
 fn official_cases(release: &Release) {

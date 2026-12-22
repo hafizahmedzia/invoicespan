@@ -22,7 +22,7 @@ PATHS = re.compile(rf"{NAME}(?:/{NAME})*")
 XSL = "{http://www.w3.org/1999/XSL/Transform}"
 PACK = Path("rules-pack")
 # Profiles whose explanations are finished. The others may still miss rules.
-COMPLETE = {"peppol@3.0.22"}
+COMPLETE = {"peppol@3.0.22", "peppol@3.1.0"}
 # An element of one document type, and what a text that names it must also name.
 COUNTERPART = {"cac:InvoiceLine": "cac:CreditNoteLine", "cbc:InvoicedQuantity": "cbc:CreditedQuantity",
                "cbc:InvoiceTypeCode": "cbc:CreditNoteTypeCode"}
@@ -151,8 +151,13 @@ def verify(entries, mapping, rules, bindings, known):
             steps = path.split("/")
             require(all((a, b) in known or (a, b) in own for a, b in zip(steps, steps[1:]))
                     and all(any(b == step for _, b in known | own) for step in steps), f"{rid}: no such path {path}")
+        kinds = set(re.findall(r":(Invoice|CreditNote)\b", rule["context"]))
         for one, other in COUNTERPART.items():
-            require(one not in text or other in text, f"{rid}: {one} without {other}")
+            if len(kinds) == 1:  # the rule never sees the other kind of document
+                wrong = other if kinds == {"Invoice"} else one
+                require(wrong not in text, f"{rid}: {wrong} is of the other document")
+            else:
+                require(one not in text or other in text, f"{rid}: {one} without {other}")
     return len(entries), sum(map(len, mapping.values()))
 
 
@@ -160,6 +165,8 @@ def negative_tests(rules, bindings, known):
     # Self-authored entries. The copy control substitutes a message in memory only.
     sheet, rid = next(k for k, r in rules.items() if r["flag"] == "fatal")
     warning = next(k for k, r in rules.items() if r["flag"] == "warning")
+    invoice = next(k for k, r in rules.items() if r["flag"] == "fatal"
+                   and set(re.findall(r":(Invoice|CreditNote)\b", r["context"])) == {"Invoice"})
     entry = {"title": "Example", "why": "Example reason", "fix": "Example suggestion"}
     controls = [
         ((sheet, "XX-FAKE"), [], {}, "unknown ID"),
@@ -171,6 +178,7 @@ def negative_tests(rules, bindings, known):
         ((sheet, rid), [], {"fix": "Fill cbc:NoSuchName"}, "no such path"),
         ((sheet, rid), [], {"fix": "Fill cac:PaymentMeans/cbc:RegistrationName"}, "no such path"),
         ((sheet, rid), [], {"fix": "Fill cac:InvoiceLine/cbc:ID"}, "without cac:CreditNoteLine"),
+        (invoice, [], {"fix": "Fill cac:CreditNoteLine/cbc:ID"}, "of the other document"),
     ]
     for (style, rule), terms, changes, error in controls:
         try:
@@ -183,11 +191,12 @@ def negative_tests(rules, bindings, known):
 
 
 def same_text(texts, sources):
-    """One rule with one test has one explanation, whatever the profile."""
+    """One rule with one test in one context has one explanation, whatever the profile."""
     first, compared = {}, 0
     for spec, entries in texts.items():
         for rid, entry in entries.items():
-            key = rid, sources[spec][0][entry["stylesheet"], rid]["test"]
+            rule = sources[spec][0][entry["stylesheet"], rid]
+            key = rid, rule["test"], rule["context"]
             text = [entry[k] for k in ("title", "why", "fix")]
             compared += key in first
             require(first.setdefault(key, text) == text, f"{rid}: different text in {spec}")

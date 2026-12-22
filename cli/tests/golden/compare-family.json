@@ -86,7 +86,7 @@
       "input_error": 0,
       "findings": 1,
       "info": 0,
-      "explained_findings": 0,
+      "explained_findings": 1,
       "exit_code": 1
     }
   },
@@ -186,9 +186,19 @@
             "location": "/*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:TaxTotal[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:TaxSubtotal[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:TaxCategory[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]",
             "line": null,
             "column": null,
-            "bt": [],
+            "bt": [
+              "BT-116",
+              "BT-119",
+              "BT-131",
+              "BT-92",
+              "BT-99"
+            ],
             "message": "[BR-IG-08]-For each different value of VAT category rate (BT-119) where the VAT category code (BT-118) is \"IGIC\", the VAT category taxable amount (BT-116) in a VAT breakdown (BG-23) shall equal the sum of Invoice line net amounts (BT-131) plus the sum of document level charge amounts (BT-99) minus the sum of document level allowance amounts (BT-92) where the VAT category code (BT-151, BT-102, BT-95) is \"IGIC\" and the VAT rate (BT-152, BT-103, BT-96) equals the VAT category rate (BT-119).",
-            "explanation": null
+            "explanation": {
+              "title": "Taxable amount for IGIC items (BT-116) does not match the lines",
+              "why": "For each rate of category L, the taxable amount must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances.",
+              "fix": "Recalculate cbc:TaxableAmount of the category L cac:TaxSubtotal for that rate, and check the category and rate of each line, allowance and charge."
+            }
           }
         ],
         "error": null,
@@ -197,7 +207,13 @@
             "change": "NEW",
             "rule_id": "BR-IG-08",
             "location": "/*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:TaxTotal[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:TaxSubtotal[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:TaxCategory[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]",
-            "bt": [],
+            "bt": [
+              "BT-116",
+              "BT-119",
+              "BT-131",
+              "BT-92",
+              "BT-99"
+            ],
             "base_severity": null,
             "next_severity": "FATAL"
           },

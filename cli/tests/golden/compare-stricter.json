@@ -86,7 +86,7 @@
       "input_error": 0,
       "findings": 1,
       "info": 0,
-      "explained_findings": 0,
+      "explained_findings": 1,
       "exit_code": 1
     }
   },
@@ -176,9 +176,18 @@
             "location": "/*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:AccountingSupplierParty[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:Party[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:EndpointID[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'][1]",
             "line": null,
             "column": null,
-            "bt": [],
+            "bt": [
+              "BT-34",
+              "BT-49",
+              "BT-29",
+              "BT-46"
+            ],
             "message": "[PEPPOL-COMMON-R054]-Dutch Chamber of Commerce (KVK) numbers (0106) MUST be stated in the correct format (12345678).",
-            "explanation": null
+            "explanation": {
+              "title": "Dutch KVK number (scheme 0106) is not valid",
+              "why": "A number of the Dutch trade register has exactly eight digits.",
+              "fix": "Write only the eight digits, without spaces, or correct the schemeID if it is another kind of number."
+            }
           }
         ],
         "error": null,
@@ -187,7 +196,12 @@
             "change": "STRICTER",
             "rule_id": "PEPPOL-COMMON-R054",
             "location": "/*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]/*:AccountingSupplierParty[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:Party[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'][1]/*:EndpointID[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'][1]",
-            "bt": [],
+            "bt": [
+              "BT-34",
+              "BT-49",
+              "BT-29",
+              "BT-46"
+            ],
             "base_severity": "WARNING",
             "next_severity": "FATAL"
           }

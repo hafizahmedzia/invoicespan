@@ -16,7 +16,7 @@ XRECHNUNG = Path("core/tests/fixtures/xrechnung.xml").read_bytes()
 CREDIT = Path("core/tests/fixtures/credit-note.xml").read_bytes()
 PROFILE = ["--profile", "peppol@3.0.22"]
 # Profiles in which every fatal rule has an explanation.
-EXPLAINED = {"peppol@3.0.22"}
+EXPLAINED = {"peppol@3.0.22", "peppol@3.1.0"}
 JSON = ["--format", "json"]
 SENTINEL = "XX00TEST_PRIVATE"
 totals = Counter()
@@ -200,6 +200,8 @@ def both(data, versions, code, change, gold=None, extra=()):
     if side:
         assert (doc["verdict"], side["verdict"]) == versions
         assert info["summary"]["findings"] == len(side["findings"])
+        assert all(f["explanation"] for f in side["findings"]
+                   if f["severity"] == "FATAL" and f["source"] == "SCHEMATRON"), gold
         if change is None:
             assert side["changes"] is None
         else:

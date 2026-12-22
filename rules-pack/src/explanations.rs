@@ -168,11 +168,10 @@ mod tests {
     }
     #[test]
     fn shipped_and_boundaries() {
-        for p in catalogue().unwrap().profile {
-            assert!(!explanations(&p).entries.is_empty());
-        }
+        let count = |p| explanations(p).entries.len();
+        let counts: Vec<_> = catalogue().unwrap().profile.iter().map(count).collect();
+        assert_eq!(counts, [420, 548, 11]);
         let pack = explanations(&catalogue().unwrap().profile[0]);
-        assert_eq!(pack.entries.len(), 420);
         assert_eq!(
             pack.get("BR-CO-15").unwrap().1,
             ["BT-112", "BT-109", "BT-110"]
