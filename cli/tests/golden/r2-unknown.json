@@ -1,5 +1,5 @@
 {
-  "schema_version": "0",
+  "schema_version": "1",
   "tool": {
     "name": "ispan",
     "version": "<version>"
@@ -11,9 +11,12 @@
   "profile": {
     "id": "xyz",
     "version": null,
+    "selected_by": null,
     "rules": null
   },
   "masked": true,
+  "notices": [],
+  "compare": null,
   "summary": {
     "entries": 0,
     "pass": 0,
@@ -22,12 +25,13 @@
     "unsupported": 0,
     "input_error": 0,
     "findings": 0,
+    "info": 0,
     "explained_findings": 0,
     "exit_code": 2
   },
   "documents": [],
   "run_error": {
     "code": "BAD_ARGUMENT",
-    "message": "select --profile peppol or peppol@3.0.22"
+    "message": "select a supported --profile: peppol, peppol@3.0.22, peppol@3.1.0, xrechnung, xrechnung@3.0.2, en16931, en16931@1.3.16"
   }
 }

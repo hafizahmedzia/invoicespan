@@ -1,6 +1,6 @@
 pub mod check;
 pub mod rules;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 #[derive(Clone, Copy, clap::ValueEnum)]
 pub enum Format {
     Text,

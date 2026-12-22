@@ -39,6 +39,7 @@ jobs:
           echo "$tools" >> "$GITHUB_PATH"
       - run: gitleaks git . --redact
       - run: python3 scripts/check_versions.py
+      - run: python3 scripts/check_vendor.py
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
@@ -88,6 +89,31 @@ jobs:
           python3 -B scripts/p0_interrupt.py
           python3 -B scripts/p0_download_counts.py
           python3 -B scripts/p0_network.py
+      - name: Update every known version, choose versions, and stop updates half way
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/v1_rules.py online
+          export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/packs.XXXXXXXX")"
+          python3 scripts/fetch_retry.py target/debug/ispan rules update
+          sources="$(mktemp -d "$RUNNER_TEMP/all-sources.XXXXXXXX")"
+          target/debug/ispan rules list --format json |
+            jq -er '[.profiles[].rules // empty | .sources[] | .digest + "  " + .file] | unique | .[]' > "$sources/hashes"
+          for file in $(cut -d" " -f3 "$sources/hashes"); do
+            case "$file" in
+              peppol-bis-invoice-3-*) version="${file#peppol-bis-invoice-3-}"
+                url="https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/refs/tags/${version%.tar.gz}" ;;
+              ph-schematron-isosch-*) version="${file#ph-schematron-isosch-}"
+                url="https://repo.maven.apache.org/maven2/com/helger/schematron/ph-schematron-isosch/${version%.jar}/$file" ;;
+              *) url="$(jq -er '.test_sources["xrechnung-config"].url' versions.lock.json)" ;;
+            esac
+            curl -fsSL --retry 3 "$url" -o "$sources/$file"
+          done
+          (cd "$sources" && sha256sum -c hashes)
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" ISPAN_SMOKE_SOURCES="$sources" \
+            /usr/bin/python3 -B scripts/v1_rules.py
 
   conformance:
     runs-on: ubuntu-24.04
@@ -106,14 +132,20 @@ jobs:
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/conformance.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
-          pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
-          curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
-          tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
-          test -d "$base/rules/unit-UBL-PEPPOL"
-          echo "ISPAN_CONFORMANCE_DIR=$base/rules" >> "$GITHUB_ENV"
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.1.0
+          for key in commit commit_3_1_0; do
+            pin="$(jq -er --arg key "$key" '.peppol[$key] | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
+            mkdir "$base/$key"
+            curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/$key.tar.gz"
+            tar -xzf "$base/$key.tar.gz" -C "$base/$key" --strip-components=1 --wildcards '*/rules/unit-UBL-*/*.xml'
+            test -d "$base/$key/rules/unit-UBL-PEPPOL"
+          done
+          echo "ISPAN_CONFORMANCE_DIR=$base/commit/rules" >> "$GITHUB_ENV"
+          echo "ISPAN_CONFORMANCE_DIR_3_1_0=$base/commit_3_1_0/rules" >> "$GITHUB_ENV"
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
-      - name: Check every Invoice expectation and both negative controls
+      - name: Check every Invoice and Credit Note expectation and both negative controls
         run: cargo test --locked -p invoicespan-core -- --include-ignored --nocapture
       - name: Check failure causes and bounded retries without network
         run: |
@@ -124,7 +156,30 @@ jobs:
         run: |
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
             --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
-            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /usr/bin/python3 -B scripts/p0_contracts.py
+            /usr/bin/env ISPAN_RULES_DIR="$ISPAN_RULES_DIR" /bin/sh -ec \
+            '/usr/bin/python3 -B scripts/p0_contracts.py; /usr/bin/python3 -B scripts/v1_support.py'
+
+  xrechnung:
+    # The official validator is the reference. Java runs here only; users never need it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_versions.py
+      - run: cargo build --locked -p invoicespan
+      - name: Compare every verdict, scenario and rule with the KoSIT validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(mktemp -d "$RUNNER_TEMP/xrechnung.XXXXXXXX")"
+          export ISPAN_RULES_DIR="$base/cache"
+          python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
+          python3 -B scripts/v1_sources.py "$base" xrechnung-config xrechnung-testsuite \
+            xrechnung-schematron cen-tests kosit-validator xml-mutate
+          java -version
+          python3 -B scripts/v1_xrechnung.py "$base"
 
   privacy:
     runs-on: ubuntu-24.04
@@ -145,7 +200,7 @@ jobs:
       - name: Install verified rules in temporary storage
         run: |
           export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/privacy.XXXXXXXX")"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
+          python3 scripts/fetch_retry.py target/debug/ispan rules update
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Test terminals, redirects, masking, disk and panic without network
         run: |
@@ -168,16 +223,18 @@ jobs:
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/coverage.XXXXXXXX")"
           export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol
-          pin="$(jq -er '.peppol.commit | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
-          curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
-          tar -xzf "$base/cases.tar.gz" -C "$base" --strip-components=1 --wildcards '*/rules/sch/*.sch' '*/structure/syntax/*.xml'
+          python3 scripts/fetch_retry.py target/debug/ispan rules update
+          while read -r version key; do
+            pin="$(jq -er --arg key "$key" '.peppol[$key] | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
+            curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
+            mkdir "$base/peppol-$version"
+            tar -xzf "$base/cases.tar.gz" -C "$base/peppol-$version" --strip-components=1 --wildcards '*/rules/sch/*.sch' '*/structure/syntax/*.xml'
+          done <<< $'3.0.22 commit\n3.1.0 commit_3_1_0'
+          python3 -B scripts/v1_sources.py "$base" xrechnung-config xrechnung-schematron
           python3 -B scripts/p0_coverage.py "$base"
           echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check each synthetic sample with this build
-        run: |
-          # Reuse the verified cache in the next process.
-          python3 -B scripts/p0_samples.py
+        run: python3 -B scripts/p0_samples.py  # with the verified cache of the step before
       - name: Run the published example on the mixed folder and verify its expected rejection
         shell: bash
         env:
@@ -186,6 +243,9 @@ jobs:
           set -euo pipefail
           sed -n '/^        run: |$/,$ { /^          /s/^          //p; }' examples/github-actions.yml > "$RUNNER_TEMP/example.sh"
           test -s "$RUNNER_TEMP/example.sh"
+          # The tag in the example exists only after a release: install this checkout instead.
+          sed -i -E 's#--git https://github.com/hafizahmedzia/invoicespan --tag [0-9.]+ #--path cli #' "$RUNNER_TEMP/example.sh"
+          grep -q 'cargo install --path cli --locked invoicespan' "$RUNNER_TEMP/example.sh"
           status=0
           bash "$RUNNER_TEMP/example.sh" > "$RUNNER_TEMP/example.json" || status=$?
           test "$status" -eq 1

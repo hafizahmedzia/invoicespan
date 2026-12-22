@@ -50,7 +50,12 @@ require(seen == set(direct), "direct dependency inventory drift")
 resolved = [p for p in packages.values() if p["name"] == name]
 require(len(resolved) == 1 and nodes[resolved[0]["id"]]["features"] == ["fetch"],
         "engine feature unification enabled an unexpected feature")
-locked = [p for p in toml("Cargo.lock")["package"] if p["name"] == name]
-require(len(locked) == 1 and locked[0]["checksum"] == engine["checksum"],
-        "engine checksum drift")
+# A path crate has no checksum in Cargo.lock; check_vendor.py compares its contents.
+require(pins["vendor"].get(name) == engine["checksum"], "engine checksum drift")
+require(toml("Cargo.toml")["patch"] == {"crates-io": {
+    crate: {"path": f"vendor/{crate}"} for crate in pins["vendor"]}}, "unexpected patch")
+for crate in pins["vendor"]:
+    locked = [p for p in toml("Cargo.lock")["package"] if p["name"] == crate]
+    require(len(locked) == 1 and locked[0]["version"] == engine["version"]
+            and "source" not in locked[0], f"{crate} is not the vendored copy")
 print(f"Verified {len(seen)} direct dependencies and fetch-only engine.")

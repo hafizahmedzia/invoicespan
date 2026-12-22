@@ -1,17 +1,23 @@
 //! Offline invoice validation. Only fetch_rules may access the network.
+mod compare;
 mod engine;
 mod explain;
 mod input;
+mod location;
 mod mask;
 mod profile;
 mod render;
 mod report;
+mod selection;
+mod support;
 mod verdict;
-pub use engine::{Rules, fetch_rules, list_rules, load_rules};
+pub use engine::{Rules, Update, fetch_rules, list_rules, load_rules, update_rules};
 pub use input::{CheckOptions, Input, check};
 pub use profile::*;
 pub use render::*;
 pub use report::*;
+pub use selection::{Used, use_rules};
+pub use support::*;
 pub use verdict::*;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-02/09/14 aur dobara jaanch P0R-01/04/05 ke baad). Asal faisle: [ADR-003](../decisions/ADR-003-v1-hadein.md) (data), [ADR-004](../decisions/ADR-004-p0-prototype.md) D-05.
 
 # Security Architecture (P0)
 
@@ -35,6 +35,15 @@ Engine tak sirf woh document jata hai jo hamare D1–D4 ([04](04-api-contracts.m
 | Party ID | `cbc:EndpointID`, `cac:PartyIdentification/cbc:ID` |
 | Bank | `cac:PayeeFinancialAccount/cbc:ID`, `cac:FinancialInstitutionBranch/cbc:ID`, `cac:PaymentMandate//cbc:ID`, `cac:CardAccount/cbc:PrimaryAccountNumberID` |
 | Rabta | `cbc:ElectronicMail`, `cbc:Telephone` |
+
+CII (V1-13) mein har private cheez ek hi dabbe mein hoti hai, is liye us dabbe ke andar ka **sara** text, na ke chune hue fields:
+
+| Dabba (naam ka aakhri hissa) | Kya |
+| --- | --- |
+| `…TradeParty` | Naam, pata, rabta, VAT aur tax ID, party ID, electronic address: seller, buyer, payee, tax representative, ship-to |
+| `…CreditorFinancialAccount`, `…DebtorFinancialAccount`, `…CreditorFinancialInstitution`, `…DebtorFinancialInstitution` | IBAN, account number aur naam, BIC |
+| `…SettlementFinancialCard` | Card number aur naam |
+| `CreditorReferenceID`, `DirectDebitMandateID` (khud element) | SEPA creditor aur mandate ID |
 
 ### Kya masked hota hai
 
@@ -86,3 +95,22 @@ File ya folder ka naam user ka diya hota hai magar us mein invoice ki value ho s
 - **License record (P0-01, Codex):** report mein har crate ka license (`cargo deny list`), aur har bahar se aane wali file (Peppol archive GitHub se, ISO skeleton Maven Central se, CEN): source, version, license, aur istemal (user ki machine par download, repo/binary mein nahin). Yeh qanooni clearance nahin; OpenPeppol ka huqooq ka sawal owner ka (pilot se pehle).
 - Har GitHub Action full SHA par; `permissions: contents: read`; secrets ki zaroorat nahin.
 - gitleaks CI mein aur har push se pehle.
+
+## V1 Ke Izafe
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). Masking, exit codes, "invoice disk par nahin" aur `--show-values` ke qaide waise hi.
+
+| Nayi cheez | Khatra | Bachao |
+| --- | --- | --- |
+| Compare ki doosri report | Values doosre raaste se nikal jayen | Dono reports ek hi mask se; privacy test `--compare` par bhi |
+| XRechnung ke messages | Naye rules, naya matn | Peppol, CEN aur XRechnung ki sab stylesheets dekhi gayin: message mein invoice ka hissa sirf element ka naam aur `@mimeCode`. Phir bhi har message mask se guzarta hai |
+| Extension aur CVD ki nayi jagahein | Mask set mein na hon | Privacy test Extension aur Credit Note ki farzi files par; naam, pata aur bank ki har jagah mein pehchani value |
+| CII (V1-13) | Element ke naam alag; purani fehrist kuch na pakarti | Dabbe ke hisaab se masking (upar); privacy, contracts aur support test ek farzi CII par bhi |
+| `PROFILE_MISMATCH` | BT-24 ki value dikh jaye | Message hamara template, value nahin |
+| Support report | User ise bahar bhejta hai; masking sirf pehchani hui values chhupati hai | Masking par bharosa nahin: rule ka paigham aur file ka naam jate hi nahin, jagah sirf jaane pehchane element ke naam aur number, anjaana profile naam nahin. `scripts/v1_support.py` har field ginta hai aur invoice ki har value report mein dhoondta hai |
+| `ispan-selection.toml` | Runtime code pehli dafa disk par likhta hai | Ek hi function mein `#[allow(clippy::disallowed_methods)]`; sirf profile ka naam aur version, sirf cache folder mein. Privacy test dekhe ke `check` ke baad disk par kuch naya nahin |
+| `vendor/` | Kisi ne chupke se engine badal diya | `check_vendor.py` har CI run mein: asal package ka SHA-256 + chhota patch, aur kuch nahin |
+| Peppol 3.1.0 ki pins hamari | Hash ghalat likha ho | Archive ka hash do alag dafa download se; compile ka nateeja 12,050 files par asal rules (Saxon) se mila; conformance har dafa |
+| Release binaries | Badli hui binary | SHA-256 ki fehrist; build sirf CI mein, actions full SHA par, `permissions: contents: read`. Signing Phase 3 ka faisla |
+
+KoSIT ki XRechnung configuration Apache-2.0 hai (repo ka LICENSE, 2026-12-22 ko dekha). Phir bhi Peppol ki tarah user ki machine par download hoti hai, binary mein nahin.

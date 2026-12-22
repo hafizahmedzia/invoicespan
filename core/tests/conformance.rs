@@ -9,7 +9,8 @@ use std::{
 struct Totals {
     cases: usize,
     ran: usize,
-    credit: usize,
+    invoices: usize,
+    credit_notes: usize,
     order: usize,
     expected: usize,
     met: usize,
@@ -21,7 +22,8 @@ struct Totals {
 impl Totals {
     fn green(&self) -> bool {
         self.ran > 0
-            && self.cases == self.ran + self.order + self.credit
+            && self.cases == self.ran + self.order
+            && self.ran == self.invoices + self.credit_notes
             && self.expected >= self.ran
             && self.met == self.expected
             && self.false_pass + self.false_reject + self.wrong_severity + self.incomplete == 0
@@ -91,12 +93,38 @@ fn files(root: &Path) -> Vec<PathBuf> {
     result.sort();
     result
 }
+/// Documents and expectations of one official release, counted from its files.
+struct Release {
+    profile: &'static str,
+    dir: &'static str,
+    counts: (usize, usize, usize, usize),
+}
 #[test]
 #[ignore = "requires the pinned official tests and verified rules; mandatory in conformance CI"]
-fn official_invoice_cases() {
-    let dir = PathBuf::from(std::env::var_os("ISPAN_CONFORMANCE_DIR").unwrap());
+fn official_cases_3_0_22() {
+    official_cases(&Release {
+        profile: "peppol@3.0.22",
+        dir: "ISPAN_CONFORMANCE_DIR",
+        counts: (581, 93, 4, 683),
+    });
+}
+#[test]
+#[ignore = "requires the pinned official tests and verified rules; mandatory in conformance CI"]
+fn official_cases_3_1_0() {
+    official_cases(&Release {
+        profile: "peppol@3.1.0",
+        dir: "ISPAN_CONFORMANCE_DIR_3_1_0",
+        counts: (617, 94, 4, 762),
+    });
+}
+fn official_cases(release: &Release) {
+    let dir = PathBuf::from(std::env::var_os(release.dir).unwrap());
     let cache = PathBuf::from(std::env::var_os("ISPAN_RULES_DIR").unwrap());
-    let rules = load_rules(&load_profile("peppol").unwrap(), Some(&cache)).unwrap();
+    let rules = load_rules(
+        &load_profile(release.profile, &Choice::today()).unwrap(),
+        Some(&cache),
+    )
+    .unwrap();
     let mut totals = Totals::default();
     let (mut removed, mut changed) = (false, false);
     for path in files(&dir) {
@@ -113,17 +141,13 @@ fn official_invoice_cases() {
             let invoice = children.next().unwrap();
             assert!(children.next().is_none());
             match invoice.tag_name().name() {
-                "CreditNote" => {
-                    totals.credit += 1;
-                    totals.cases += 1;
-                    continue;
-                }
                 "Order" => {
                     totals.order += 1;
                     totals.cases += 1;
                     continue;
                 }
-                "Invoice" => {}
+                "Invoice" => totals.invoices += 1,
+                "CreditNote" => totals.credit_notes += 1,
                 _ => panic!("unknown document type"),
             }
             let expected: Vec<_> = assertion
@@ -134,6 +158,14 @@ fn official_invoice_cases() {
             let input = Input::BufferedStdin(text.as_bytes()[invoice.range()].to_owned());
             let mut report = check(&rules, &[input], &CheckOptions::default());
             let doc = &mut report.documents[0];
+            assert!(
+                doc.findings
+                    .iter()
+                    .filter(|f| f.source == "SCHEMATRON" && f.severity == "FATAL")
+                    .all(|f| f.explanation.is_some()),
+                "a fatal rule without explanation in case {}",
+                totals.cases
+            );
             let before = totals.met;
             totals.assess(doc, &expected);
             if totals.met - before != expected.len() {
@@ -166,11 +198,19 @@ fn official_invoice_cases() {
             }
         }
     }
-    eprintln!("{totals:?} missing_stylesheet_rejected={removed} wrong_severity_rejected={changed}");
+    eprintln!(
+        "{} {totals:?} missing_stylesheet_rejected={removed} wrong_severity_rejected={changed}",
+        release.profile
+    );
     assert!(totals.green() && removed && changed);
     assert_eq!(
-        (totals.ran, totals.credit, totals.order, totals.expected),
-        (581, 93, 4, 590)
+        (
+            totals.invoices,
+            totals.credit_notes,
+            totals.order,
+            totals.expected
+        ),
+        release.counts
     );
 }
 #[test]
@@ -178,6 +218,7 @@ fn rejects_empty_and_partial_results() {
     assert!(!Totals::default().green());
     let mut t = Totals {
         ran: 1,
+        invoices: 1,
         cases: 1,
         expected: 1,
         met: 1,

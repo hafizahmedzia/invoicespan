@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 aur P0S-01 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-01/03/06/08/11/18 aur dobara jaanch P0R-02/03 aur P0S-01 ke baad). Faisle [ADR-004](../decisions/ADR-004-p0-prototype.md) D-01 se D-08 `Agreed` (owner, 2026-12-14).
 
 # System Architecture (P0)
 
@@ -183,3 +183,89 @@ Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `prod
 - **W1 rules:** browser OpenPeppol ki Schematron files pinned commit par `raw.githubusercontent.com` se khud laye (CORS `*`, 2026-12-17 ko jaancha), `einvoice-schematron` se compile kare aur engine ke pinned compiled SHA-256 se milaye; IndexedDB mein cache. ISO Schematron skeleton Maven Central se browser mein nahin aa sakta (CORS header nahin, 2026-12-17), is liye woh hamari site se, us ki license (ph-schematron, `Andaza` Apache-2.0) tasdeeq ke baad. Hamari site koi OpenPeppol file serve nahin karti.
 - **Privacy:** invoice sirf browser memory mein; CSP `connect-src` sirf `'self'` aur `raw.githubusercontent.com`, taa-ke page ka code bhi invoice bahar na bhej sake; analytics bina cookie aur bina invoice data. CLI ka masking aur F-07 web report par bhi.
 - **Barabari:** web aur CLI ek hi farzi samples par ek jaisa JSON (golden test).
+
+## V1 (Phase 1)
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). Upar ka P0 dhancha qaim; sirf yeh badalta hai. Units: [phase-01](../roadmap/phase-01-roadmap.md). Saboot: [engine test 2](../reports/claude-engine-test-v1-2026-12-22.md).
+
+### Nayi Aur Badli Files
+
+```text
+vendor/                              # V1-A: engine ke do crates, patch ke saath; workspace se bahar (exclude)
+├── README.md                        # kyun, asal version aur hash, kab hatana hai
+├── peppol-3.1.0.patch               # asal package se farq
+├── einvoice-xpath-eval/             # + format-integer (sirf "0", "00" jaisi shakal)
+└── einvoice-validator/              # + Peppol 3.1.0 ki pins; bundles/ (CEN files) nikaal kar
+core/src/
+├── engine/einvoice.rs               # rules load karna aur ek document chalana; engine ki akeli import jagah (qaida wahi)
+├── engine/einvoice/cache.rs         # usi ka hissa: kaunsa package chahiye, fetch, list
+├── engine/policy.rs                 # har profile: scenario ki list, INFO ka qaida; engine import nahin
+├── compare.rs                       # do reports ka farq
+└── selection.rs                     # `rules use` ki file parhna aur likhna
+rules-pack/
+├── explanations/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
+├── explanations/cii/{xrechnung-3.0.2,en16931-1.3.16}.toml   # wahi profiles, CII ke element
+├── bt-map/{peppol-3.1.0,xrechnung-3.0.2,en16931-1.3.16}.toml
+└── bt-map/cii/{xrechnung-3.0.2,en16931-1.3.16}.toml
+scripts/check_vendor.py              # crates.io ka package (hash) + patch = vendor/
+.github/workflows/release-build.yml  # binaries banana aur chalana; upload nahin
+```
+
+Scenario aur darje ka hisaab `policy.rs` mein rehta hai, engine ke types ke baghair.
+
+Ek profile ke andar har format ka apna rule set hai ([02](02-data-model.md#profilestoml-schema-3)); `Rules` mein har rule set ka apna adapter, aur document ki qism (D5) chunti hai. Sab adapters invoice parhne se pehle load hote hain, taa-ke kharab pack hamesha exit 5 de.
+
+### Adapter Kai Profiles Ke Liye
+
+| Cheez | Peppol 3.0.22, 3.1.0 | XRechnung 3.0.2 | EN16931 1.3.16 |
+| --- | --- | --- | --- |
+| `fail_closed` | `true` (P0 jaisa) | `false`; warna 298 mein se 52 sahi files radd hoti hain | `true` |
+| Package | OpenPeppol | KoSIT | Wahi KoSIT package, sirf CEN ki stylesheet (`part`) |
+| Scenario | Nahin; aaye to anjaana rawayya, `INCOMPLETE` | Lazmi, aur sirf yeh 5: Invoice, Extension Invoice, CVD Invoice, Credit Note, CVD Credit Note. CII ke 3: standard, Extension, CVD | Nahin; hamara chhota manifest scenarios rakhta hi nahin |
+| Scenario na mila, ya aam EN16931 wala mila | – | `FAIL`, `PROFILE_MISMATCH` (V1-C). Engine ke nateeje chhor diye jate hain | – |
+| Mutawaqqa stylesheets (takmeel) | Manifest ki sab | Mile hue scenario ki: `EN16931-UBL`, `XRechnung-UBL`; CII par `EN16931-CII`, `XRechnung-CII` | `EN16931-UBL`; CII par `EN16931-CII` |
+
+**Darja:** hamesha engine ke `severity` se, jis mein KoSIT ka `customLevel` lag chuka hota hai; `flag` se kabhi nahin.
+
+| Engine | Hamara |
+| --- | --- |
+| `Fatal` | `FATAL` |
+| `Warning` | `WARNING` |
+| `Other`, jab flag `information` ho ya scenario ne khud yeh darja diya ho | `INFO` |
+| `Other`, koi aur flag ya flag nahin | `FATAL` (anjaani cheez PASS nahin karwati) |
+
+Cross-check (test): `Complete` run par hamara PASS/FAIL = engine ka `verdict()`, siwaye `PROFILE_MISMATCH` ke.
+
+### Version Ka Chunao
+
+`load_profile` ko aaj ki UTC tareekh caller deta hai (`SystemTime` se; test apni tareekh deta hai). Tarteeb: `--profile` mein likha version, phir `rules use` ki file, phir tareekh wala default (BR-14). Machine ki ghari ghalat ho to default bhi ghalat ho sakta hai; is liye report mein version hamesha likha hota hai.
+
+### Compare
+
+Dono versions ke rules load hote hain (do `Validator`). Har document dono par chalta hai; masking dono par. Findings ka jor `(source, rule_id, location)` par, ginti samet:
+
+| Farq | Kab |
+| --- | --- |
+| `NEW` | Sirf next mein |
+| `GONE` | Sirf base mein |
+| `STRICTER` / `LOOSER` | Dono mein, darja barha / ghata |
+
+Dono mein se koi document adhoora ho to farq ki list nahin banti (`changes: null`), taa-ke adhoora nateeja "koi farq nahin" na lage. Rule ka naam badle (`BR-AF-*` → `BR-IG-*`) to `GONE` aur `NEW` dono dikhte hain.
+
+### Engine Ka Patch
+
+- Root `Cargo.toml`: `[patch.crates-io]` mein do `path` lines. `deny.toml` ki git wali pabandi nahin tootti.
+- `check_vendor.py`: crates.io se dono packages (SHA-256 `versions.lock.json` se), `bundles/`, `tests/`, `examples/` hata kar patch lagata hai aur `vendor/` se byte ba byte milata hai. Is se jaanchne wale ko sirf patch parhna parta hai.
+- Hatana: upstream mein 3.1.0 aa jaye to `vendor/`, patch lines aur script hatao, conformance chalao.
+
+### CI V1
+
+| Job | Kya |
+| --- | --- |
+| `checks` | + `check_vendor.py` |
+| `conformance` | Teen alag jobs saath saath: Peppol 3.0.22, Peppol 3.1.0, aur XRechnung ke saath EN16931 (KoSIT validator 1.6.3, Java sirf CI mein) |
+| `coverage` | Har profile ka har fatal rule, aur woh CEN warnings jinhein XRechnung error banata hai: wazahat maujood, sahi stylesheet |
+| `privacy`, `fetch-smoke` | Naye commands aur teeno packs |
+| `release-build` | 5 platforms ki binary, SHA-256, `LICENSES` file; har platform par farzi invoice ki jaanch. Sirf haath se chalta hai; na GitHub Release, na artifact upload (public repo ka artifact har signed-in GitHub user utaar sakta hai). Upload Phase 3 mein |
+
+Binaries: Linux x64 aur arm64, macOS Intel aur Apple, Windows x64. Binary mein koi OpenPeppol, CEN ya KoSIT rule nahin. UBL 2.1 XSD engine ke andar hai, is liye `LICENSES` mein OASIS, UN/CEFACT aur W3C ke matn bhi. macOS/Windows par code signing nahin (paid certificate); asar aur hal Phase 3 mein.

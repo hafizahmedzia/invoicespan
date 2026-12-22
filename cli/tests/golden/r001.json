@@ -1,5 +1,5 @@
 {
-  "schema_version": "0",
+  "schema_version": "1",
   "tool": {
     "name": "ispan",
     "version": "<version>"
@@ -11,6 +11,7 @@
   "profile": {
     "id": "peppol",
     "version": "3.0.22",
+    "selected_by": "ARGUMENT",
     "rules": {
       "release": "3.0.22",
       "sources": [
@@ -42,6 +43,8 @@
     }
   },
   "masked": true,
+  "notices": [],
+  "compare": null,
   "summary": {
     "entries": 1,
     "pass": 0,
@@ -50,7 +53,8 @@
     "unsupported": 0,
     "input_error": 0,
     "findings": 2,
-    "explained_findings": 1,
+    "info": 0,
+    "explained_findings": 2,
     "exit_code": 1
   },
   "documents": [
@@ -59,6 +63,7 @@
       "kind": "STDIN",
       "path": "<stdin>",
       "document_type": "UBL_INVOICE",
+      "scenario": null,
       "verdict": "FAIL",
       "checks": [
         {
@@ -107,12 +112,19 @@
           "location": "/*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]",
           "line": null,
           "column": null,
-          "bt": [],
+          "bt": [
+            "BT-23"
+          ],
           "message": "[PEPPOL-EN16931-R007]-Business process MUST have an approved identifier.",
-          "explanation": null
+          "explanation": {
+            "title": "Business process (BT-23) is not one that Peppol knows",
+            "why": "Peppol uses the process ID to route the invoice, so it must be one of its approved values.",
+            "fix": "Set cbc:ProfileID to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0, the Peppol BIS Billing 3.0 process ID."
+          }
         }
       ],
-      "error": null
+      "error": null,
+      "compare": null
     }
   ],
   "run_error": null

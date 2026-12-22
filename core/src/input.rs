@@ -13,9 +13,13 @@ pub enum Input {
     BufferedStdin(Vec<u8>),
 }
 #[derive(Default)]
-pub struct CheckOptions {
+pub struct CheckOptions<'a> {
     /// Only the CLI determines terminal eligibility. Library callers must explicitly opt in.
     pub show_values: bool,
+    /// Another version of the same profile to compare with.
+    pub compare: Option<&'a Rules>,
+    /// The exit code is then the worse of both versions.
+    pub fail_on_next: bool,
 }
 enum Entry<'a> {
     Buffered(&'a [u8]),
@@ -145,7 +149,7 @@ fn process(
     i: usize,
     kind: &'static str,
     data: Result<Vec<u8>, Problem>,
-    show_values: bool,
+    opts: &CheckOptions<'_>,
 ) -> DocumentReport {
     let mut d = DocumentReport::new(i, kind);
     let bytes = match data {
@@ -158,37 +162,84 @@ fn process(
     };
     let ty = classify(doc.root_element().tag_name());
     d.document_type = Some(ty);
-    if ty != "UBL_INVOICE" {
+    let unsupported = |p: &Profile| {
         let label = match ty {
+            "UBL_INVOICE" => "UBL Invoice",
             "UBL_CREDIT_NOTE" => "UBL Credit Note",
             "CII" => "CII",
             _ => "document type",
         };
-        return d.stop(
-            Verdict::Unsupported,
-            Problem::new(
-                "NOT_SUPPORTED",
-                format!("{label} is not supported in this version"),
-            ),
-        );
-    }
-    let mask = (!show_values).then(|| Mask::collect(&doc));
+        let text = format!("{label} is not supported for {} {}", p.id, p.version);
+        Problem::new("NOT_SUPPORTED", text)
+    };
+    let Some(set) = rules.profile.rules_for(ty) else {
+        return d.stop(Verdict::Unsupported, unsupported(&rules.profile));
+    };
+    let mask = (!opts.show_values).then(|| Mask::collect(&doc));
     drop(doc);
-    let out = match rules.adapter.validate(&bytes) {
+    let base = evaluate(rules, set, &bytes, mask.as_ref());
+    (d.scenario, d.verdict) = (base.scenario, base.verdict);
+    (d.checks, d.findings, d.error) = (base.checks, base.findings, base.error);
+    if let Some(next) = opts.compare {
+        let next = match next.profile.rules_for(ty) {
+            Some(set) => evaluate(next, set, &bytes, mask.as_ref()),
+            None => Outcome::stopped(Verdict::Unsupported, unsupported(&next.profile)),
+        };
+        let mut side = DocumentCompare {
+            verdict: next.verdict,
+            checks: next.checks,
+            findings: next.findings,
+            error: next.error,
+            changes: None,
+        };
+        side.changes = crate::compare::changes(&d, &side);
+        d.compare = Some(side);
+    }
+    d
+}
+
+/// What one rule set says about a document that D1-D5 accepted.
+struct Outcome {
+    scenario: Option<String>,
+    verdict: Verdict,
+    checks: Vec<CheckRun>,
+    findings: Vec<Finding>,
+    error: Option<Problem>,
+}
+impl Outcome {
+    fn stopped(verdict: Verdict, error: Problem) -> Self {
+        Self {
+            scenario: None,
+            verdict,
+            checks: vec![],
+            findings: vec![],
+            error: Some(error),
+        }
+    }
+}
+/// `set`: which of the rule sets of the profile is for this type of document.
+fn evaluate(rules: &Rules, set: usize, bytes: &[u8], mask: Option<&Mask>) -> Outcome {
+    let (engine, set) = (&rules.engines[set], &rules.profile.rule_set[set]);
+    let out = match engine.validate(bytes) {
         Ok(x) => x,
-        Err(EngineError::NotXml) => return d.stop(Verdict::InputError, xml_error()),
-        Err(EngineError::TooDeep) => return d.stop(Verdict::InputError, depth_error()),
+        Err(EngineError::NotXml) => return Outcome::stopped(Verdict::InputError, xml_error()),
+        Err(EngineError::TooDeep) => return Outcome::stopped(Verdict::InputError, depth_error()),
+        Err(EngineError::WrongProfile) => {
+            return Outcome::stopped(
+                Verdict::Fail,
+                Problem::new("PROFILE_MISMATCH", rules.profile.mismatch_text(&set.schema)),
+            );
+        }
         Err(EngineError::Failed) => {
-            return d.stop(
+            return Outcome::stopped(
                 Verdict::Incomplete,
                 Problem::new("ENGINE_FAILED", "engine failed"),
             );
         }
     };
-    d.checks = out.checks;
-    d.findings = out.findings;
+    let mut findings = out.findings;
     if let Some(mask) = mask {
-        for f in &mut d.findings {
+        for f in &mut findings {
             f.message = mask.apply(std::mem::take(&mut f.message));
             f.location = f
                 .location
@@ -197,27 +248,25 @@ fn process(
                 .map(|s| mask.apply(s));
         }
     }
-    crate::explain::attach(&mut d.findings);
-    if d.checks.len() != 1 + rules.adapter.rules().stylesheets.len()
-        || d.checks.iter().any(|c| c.status != CheckStatus::Ran)
-    {
-        return d.stop(
-            Verdict::Incomplete,
-            Problem::new("INCOMPLETE", "validation did not finish"),
-        );
-    }
-    d.verdict = if d
-        .findings
+    crate::explain::attach(&mut findings, &rules.profile, set);
+    let finished = out.checks.len() == 1 + set.stylesheets.len()
+        && out.checks.iter().all(|c| c.status == CheckStatus::Ran);
+    let rejected = findings
         .iter()
-        .any(|f| f.severity == "FATAL" || f.source == "SCHEMA")
-    {
-        Verdict::Fail
-    } else {
-        Verdict::Pass
-    };
-    d
+        .any(|f| f.severity == "FATAL" || f.source == "SCHEMA");
+    Outcome {
+        scenario: out.scenario,
+        verdict: match (finished, rejected) {
+            (false, _) => Verdict::Incomplete,
+            (true, true) => Verdict::Fail,
+            (true, false) => Verdict::Pass,
+        },
+        checks: out.checks,
+        findings,
+        error: (!finished).then(|| Problem::new("INCOMPLETE", "validation did not finish")),
+    }
 }
-pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions) -> RunReport {
+pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions<'_>) -> RunReport {
     let documents = expand(inputs)
         .into_iter()
         .enumerate()
@@ -237,7 +286,7 @@ pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions) -> RunReport 
                 ),
                 Entry::FolderError(_, e) => ("FOLDER", Err(e)),
             };
-            let mut doc = process(rules, i + 1, kind, data, opts.show_values);
+            let mut doc = process(rules, i + 1, kind, data, opts);
             if path.is_some() {
                 doc.path = path
             }
@@ -245,10 +294,115 @@ pub fn check(rules: &Rules, inputs: &[Input], opts: &CheckOptions) -> RunReport 
         })
         .collect();
     let mut report = RunReport::complete(
-        ProfileInfo::loaded(&rules.profile, Some(rules.adapter.rules().clone())),
-        rules.adapter.info(),
+        ProfileInfo::loaded(&rules.profile, Some(rules.info.clone())),
+        crate::engine::info(),
         documents,
     );
     report.masked = !opts.show_values;
+    if let Some(next) = opts.compare {
+        report.compared(CompareInfo::new(
+            &next.profile,
+            opts.fail_on_next,
+            Some(next),
+        ));
+    }
     report
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::{EngineOutput, ValidationEngine};
+
+    /// An engine that reports one rule, or stops before its last stylesheet.
+    struct Fixed(&'static str);
+    impl ValidationEngine for Fixed {
+        fn validate(&self, _: &[u8]) -> Result<EngineOutput, EngineError> {
+            let run = |name: &str, status| CheckRun {
+                name: name.into(),
+                kind: "STYLESHEET",
+                sha256: None,
+                status,
+            };
+            let last = if self.0 == "STOPPED" {
+                CheckStatus::NotRun
+            } else {
+                CheckStatus::Ran
+            };
+            let found = matches!(self.0, "FATAL" | "WARNING" | "INFO").then(|| Finding {
+                source: "SCHEMATRON",
+                rule_id: Some("XX-01".into()),
+                severity: self.0,
+                stylesheet: "S".into(),
+                location: Some("/Invoice/Secret Name".into()),
+                line: None,
+                column: None,
+                bt: vec![],
+                message: "of Secret  Name and Secret Name".into(),
+                explanation: None,
+            });
+            Ok(EngineOutput {
+                scenario: None,
+                checks: vec![
+                    run("schema", CheckStatus::Ran),
+                    run("one", CheckStatus::Ran),
+                    run("two", last),
+                ],
+                findings: found.into_iter().collect(),
+            })
+        }
+    }
+    fn rules(version: &str, says: &'static str) -> Rules {
+        let info = RulesInfo {
+            release: version.into(),
+            sources: vec![],
+            stylesheets: vec![],
+        };
+        Rules {
+            profile: load_profile(&format!("peppol@{version}"), &Choice::default()).unwrap(),
+            info,
+            engines: vec![Box::new(Fixed(says))],
+        }
+    }
+
+    #[test]
+    fn exit_code_and_changes_of_both_versions() {
+        let xml = r#"<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"><PartyName><Name>Secret  Name</Name></PartyName></Invoice>"#;
+        for (base, next, code, worse, change) in [
+            ("NOTHING", "NOTHING", 0, 0, Some("")),
+            ("NOTHING", "FATAL", 0, 1, Some("NEW")),
+            ("WARNING", "FATAL", 0, 1, Some("STRICTER")),
+            ("INFO", "WARNING", 0, 0, Some("STRICTER")),
+            ("FATAL", "WARNING", 1, 1, Some("LOOSER")),
+            ("FATAL", "NOTHING", 1, 1, Some("GONE")),
+            ("FATAL", "FATAL", 1, 1, Some("")),
+            ("NOTHING", "STOPPED", 0, 3, None),
+            ("STOPPED", "FATAL", 3, 3, None),
+        ] {
+            let (now, later) = (rules("3.0.22", base), rules("3.1.0", next));
+            for fail_on_next in [false, true] {
+                let options = CheckOptions {
+                    compare: Some(&later),
+                    fail_on_next,
+                    ..CheckOptions::default()
+                };
+                let input = Input::BufferedStdin(xml.as_bytes().to_vec());
+                let report = check(&now, &[input], &options);
+                assert_eq!(report.exit_code(), if fail_on_next { worse } else { code });
+                let side = report.documents[0].compare.as_ref().unwrap();
+                let names = side
+                    .changes
+                    .as_ref()
+                    .map(|c| c.iter().map(|c| c.change).collect::<String>());
+                assert_eq!(names.as_deref(), change, "{base} {next}");
+                let text = render_text(&report, false);
+                assert_eq!(text.contains("not compared: "), change.is_none());
+                assert!(change.is_none_or(|c| text.contains(c)));
+                assert_eq!(text.contains("the worse of"), fail_on_next);
+                for output in [text, render_json(&report)] {
+                    assert!(!output.contains("Secret"), "{base} {next}");
+                }
+            }
+        }
+    }
 }

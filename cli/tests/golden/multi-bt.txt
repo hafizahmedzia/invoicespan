@@ -1,5 +1,5 @@
 #1 <stdin>  FAIL  (1 fatal, 0 warnings)
-  FATAL  BR-CO-15  BT-112,BT-109,BT-110  /*:Invoice[namespace-uri()='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'][1]
+  FATAL  BR-CO-15  BT-112,BT-109,BT-110  /Invoice
          Total with VAT (BT-112) is not total without VAT plus VAT
          Why: The amount with VAT must equal the amount without VAT plus the total VAT in the invoice currency, and the invoice must give exactly one VAT total in that currency.
          Fix: Set cbc:TaxInclusiveAmount to cbc:TaxExclusiveAmount plus the cac:TaxTotal/cbc:TaxAmount in the invoice currency, rounded to two decimals.

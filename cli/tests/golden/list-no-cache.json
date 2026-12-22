@@ -1,10 +1,11 @@
 {
-  "schema_version": "0",
+  "schema_version": "1",
   "tool": {
     "name": "ispan",
     "version": "<version>"
   },
   "cache_dir": null,
+  "selection": [],
   "profiles": [],
   "run_error": {
     "code": "RULES_MISSING",

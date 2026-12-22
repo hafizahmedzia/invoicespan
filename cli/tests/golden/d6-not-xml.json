@@ -1,5 +1,5 @@
 {
-  "schema_version": "0",
+  "schema_version": "1",
   "tool": {
     "name": "ispan",
     "version": "<version>"
@@ -11,6 +11,7 @@
   "profile": {
     "id": "peppol",
     "version": "3.0.22",
+    "selected_by": "ARGUMENT",
     "rules": {
       "release": "3.0.22",
       "sources": [
@@ -42,6 +43,8 @@
     }
   },
   "masked": true,
+  "notices": [],
+  "compare": null,
   "summary": {
     "entries": 1,
     "pass": 0,
@@ -50,6 +53,7 @@
     "unsupported": 0,
     "input_error": 1,
     "findings": 0,
+    "info": 0,
     "explained_findings": 0,
     "exit_code": 2
   },
@@ -59,13 +63,15 @@
       "kind": "STDIN",
       "path": "<stdin>",
       "document_type": "UBL_INVOICE",
+      "scenario": null,
       "verdict": "INPUT_ERROR",
       "checks": [],
       "findings": [],
       "error": {
         "code": "NOT_XML",
         "message": "invalid XML"
-      }
+      },
+      "compare": null
     }
   ],
   "run_error": null

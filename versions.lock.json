@@ -1,5 +1,5 @@
 {
-  "workspace": "0.0.29",
+  "workspace": "0.1.0",
   "rust": "1.100.1",
   "edition": "2024",
   "engine": {
@@ -11,10 +11,47 @@
     ],
     "checksum": "36c8aa690ea73e43a4b74991dab223c9cfb229f02e20725770c75b43e2edcab0"
   },
+  "vendor": {
+    "einvoice-validator": "36c8aa690ea73e43a4b74991dab223c9cfb229f02e20725770c75b43e2edcab0",
+    "einvoice-xpath-eval": "9609315646405998d681ae5ddf6f3cd5e740d427b03af342afc78c4e4e171344"
+  },
   "peppol": {
     "version": "3.0.22",
     "commit": "38d693d71d28d813781323a6ca97324edcc4d239",
-    "cen": "1.3.16"
+    "cen": "1.3.16",
+    "commit_3_1_0": "35f81dfd97a01043af84e4c546686fd6ff824877",
+    "cen_3_1_0": "1.3.17"
+  },
+  "xrechnung": {
+    "version": "3.0.2",
+    "configuration": "2026-08-31",
+    "schematron": "2.6.0"
+  },
+  "test_sources": {
+    "xrechnung-config": {
+      "url": "https://projekte.kosit.org/api/v4/projects/356/packages/maven/de/xeinkauf/xrechnung-3.0.2-validator-configuration/2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
+      "sha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8"
+    },
+    "xrechnung-testsuite": {
+      "url": "https://projekte.kosit.org/api/v4/projects/356/packages/maven/de/xeinkauf/xrechnung-3.0.2-testsuite/2026-08-31/xrechnung-3.0.2-testsuite-2026-08-31.zip",
+      "sha256": "7af6425617fffde28e2f479f332224350c270570c23a11e2d0d4ca8621a14257"
+    },
+    "xrechnung-schematron": {
+      "url": "https://projekte.kosit.org/xrechnung/xrechnung-schematron/-/archive/v2.6.0/xrechnung-schematron-v2.6.0.zip",
+      "sha256": "fe0a6aa5f1e6f6d1036993937db78724f982f8189621abf59eb7b25e484f8c8c"
+    },
+    "cen-tests": {
+      "url": "https://codeload.github.com/ConnectingEurope/eInvoicing-EN16931/tar.gz/refs/tags/validation-1.3.16",
+      "sha256": "4871e22acbdabf876c68533f2e5f641b267b0bfe307da92032bcd5a16c76666e"
+    },
+    "kosit-validator": {
+      "url": "https://github.com/itplr-kosit/validator/releases/download/v1.6.3/validator-1.6.3-standalone.jar",
+      "sha256": "799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9"
+    },
+    "xml-mutate": {
+      "url": "https://projekte.kosit.org/api/v4/projects/356/packages/maven/de/kosit/xml-mutate/0.6/xml-mutate-0.6.jar",
+      "sha256": "b7cd05eb21c47e15dbb1d3ef38487aa65539b335e6d6c355015bbaf6ab573bec"
+    }
   },
   "dependencies": {
     "clap": "4.6.10",

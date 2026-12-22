@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-03/05/08 aur dobara jaanch P0R-01/03/05/07 aur P0S-01/04 ke baad; 2026-12-15 wazahat aur BT map ka contract, P0-04a).
 
 # Data Model (P0)
 
@@ -108,7 +108,7 @@ Koi database nahin. Teen cheezein: memory ki types, JSON output (schema v0) aur 
 | D7 | Engine ne report di magar adhoori | Saari mutawaqqa entries (Peppol: schema aur do stylesheets), kam az kam ek `FAILED` ya `NOT_RUN` | `INCOMPLETE` | 3 |
 
 - **Error codes (P0):** run: `BAD_ARGUMENT`, `NOT_SUPPORTED`, `SHOW_VALUES_NOT_ALLOWED` (P0-03 se), `RULES_MISSING`, `RULES_CORRUPT`, `RULES_MISMATCH`. Document: `READ_FAILED`, `TOO_LARGE`, `UNSUPPORTED_ENCODING`, `DOCTYPE_NOT_ALLOWED`, `NOT_XML`, `TOO_DEEP`, `NOT_SUPPORTED`, `ENGINE_FAILED`, `INCOMPLETE`, `EMPTY_INPUT`. Fetch (sirf exit code aur stderr): `FETCH_FAILED`. Har code ka kam az kam ek test, us unit mein jahan woh code banta hai ([roadmap](../roadmap/phase-00-roadmap.md)).
-- **Jaanch ka tareeqa:** naya tool nahin. `RunReport` serde types hain; Codex har haalat ka golden JSON (`cli/tests/golden/*.json`) rakhe aur test exact milaye (version jaise badalne wale fields normalize kar ke). Summary ka hisaab test mein documents se dobara gina jaye. Jahan stdout khaali hona chahiye (R1, panic) wahan test khaali-pan milaye, JSON parse na kare. P0 mein koi JSON Schema file (`report-v0.schema.json`) nahin; shakal ki jaanch sirf `cli/tests/golden/` ke 35 golden JSON se hoti hai (D-03 se bahar tool nahin). Schema file baad mein bane to documentation ke liye.
+- **Jaanch ka tareeqa:** naya tool nahin. `RunReport` serde types hain; Codex har haalat ka golden JSON (`cli/tests/golden/*.json`) rakhe aur test exact milaye (version jaise badalne wale fields normalize kar ke). Summary ka hisaab test mein documents se dobara gina jaye. Jahan stdout khaali hona chahiye (R1, panic) wahan test khaali-pan milaye, JSON parse na kare. P0 mein koi JSON Schema file (`report-v0.schema.json`) nahin; shakal ki jaanch sirf `cli/tests/golden/` ke 57 golden JSON se hoti hai (D-03 se bahar tool nahin). Schema file baad mein bane to documentation ke liye.
 
 ### Har Haalat Ka JSON (P0R-03)
 
@@ -249,3 +249,85 @@ Report ka `bt` **sirf** is map se; map mein ID nahin to `bt: []`, chahe wazahat 
 ## Memory Ki Types (core)
 
 `RunReport { schema_version, tool, engine, profile, masked, summary, documents, run_error }`, `DocumentReport { input, kind, path, document_type, verdict, checks, findings, error }`, `Check { name, kind, sha256, status }`, `Finding { source, rule_id, severity, stylesheet, location, line, column, bt, message, explanation }`. Yahi serde se JSON; text render bhi inhi se. Engine ki raw types sirf `core/src/engine/` ke andar.
+
+## V1: JSON Schema 1
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). `schema_version` `"1"`. P0 ke sab fields apni jagah, naam aur matlab wahi. Naya:
+
+| Field | Qeemat |
+| --- | --- |
+| `notices` (upar ki satah) | `[{ "code", "message" }]`, khaali ho sakti hai. V1 mein ek code: `RULES_OUTDATED` (chuna hua version aaj ke lazmi version se purana, BR-15) |
+| `profile.selected_by` | `ARGUMENT`, `RULES_USE` ya `DATE`; R2–R3 par `null` |
+| `documents[].scenario` | Mile hue XRechnung scenario ka naam; Peppol par aur scenario se pehle `null` |
+| `findings[].severity` | `FATAL`, `WARNING`, aur ab `INFO` (verdict par asar nahin) |
+| `summary.info` | `INFO` findings ki ginti |
+| `compare` (upar ki satah) | `--compare` na ho to `null`. Warna `{ "version", "mandatory_from", "rules", "fail_on_next", "summary" }`; `rules` ki shakal `profile.rules` jaisi |
+| `documents[].compare` | `--compare` na ho, ya document D1–D5 par ruka ho, to `null`. Warna `{ "verdict", "checks", "findings", "error", "changes" }` |
+| `documents[].compare.changes` | `[{ "change", "rule_id", "location", "bt", "base_severity", "next_severity" }]`; `change` = `NEW`, `GONE`, `STRICTER`, `LOOSER`. Kisi taraf jaanch adhoori ho to `null` (khaali list ka matlab "koi farq nahin") |
+
+- **`FAIL` par `error`:** P0 mein hamesha `null` tha. V1 mein ek istisna: `PROFILE_MISMATCH` par `checks: []`, `findings: []`, `error: { "code": "PROFILE_MISMATCH", … }`. Message mein BT-24 ka naam hota hai, invoice ki value nahin.
+- **Naye error codes:** document `PROFILE_MISMATCH`; run `RULES_SELECTION` (`rules use` ki file kharab ya us ka version supported nahin, exit 5).
+- `rules list` JSON: har row mein `"selected"`, `"mandatory_from"`; upar ki satah par `selection` (`[{ "id", "version" }]`).
+
+### Support Report
+
+`--support-report --format json` ([ADR-010](../decisions/ADR-010-cli-v1-poora.md)). Alag shakal, `check` ki report se chhoti; pehchan `"report": "SUPPORT"`. `core/src/support.rs` har field khud ginta hai: `RunReport` mein naya field aaye to yahan khud nahin aata.
+
+| Field | Qeemat |
+| --- | --- |
+| `schema_version`, `tool`, `engine`, `notices`, `summary`, `run_error` | `check` ki JSON jaise |
+| `platform` | `{ "os", "arch" }`, binary kis ke liye bani |
+| `profile` | `{ id, version, selected_by, rules }`; supported profile na mila ho to sab `null` (user ka likha hua lafz kuch bhi ho sakta hai) |
+| `compare` | `null`, ya `{ version, rules, fail_on_next, summary }` |
+| `documents[]` | `{ input, kind, document_type, scenario, verdict, checks, findings, error, compare }`; `path` nahin. `compare` = `null` ya `{ verdict, checks, findings, error }` |
+| `findings[]` | `{ source, rule_id, severity, stylesheet, location, line, column, bt, title }`; `message` nahin. `title` hamari wazahat ka, na ho to `null` |
+| `findings[].location` | Chhota raasta: `/Invoice/cac:TaxTotal[1]`, CII par `/rsm:CrossIndustryInvoice/rsm:ExchangedDocument[1]`, ya XSD par element ka naam. Anjaane namespace ka element `*`; kisi aur shakal par `null` |
+
+### profiles.toml, Schema 3
+
+Upar ka P0 wala `schema = 1` purana record hai. V1 mein har profile ke andar har format ka apna **rule set** (rules ka ek mukammal jorha) hai; file ki qism (`documents`) dekh kar `ispan` khud chunta hai.
+
+```toml
+[[profile]]
+id = "xrechnung"
+version = "3.0.2"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+# mandatory_from nahin: ek hi supported version hai, wahi default
+
+[[profile.rule_set]]
+engine_rule_set = "xrechnung-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+schema = "ubl-2.1"                    # engine ka XSD, aur checks[] mein yahi naam
+stylesheets = ["EN16931-UBL", "XRechnung-UBL"]
+fail_closed = false
+scenarios = ["…engine ke 5 XRechnung UBL naam…"]
+explanations = "explanations/xrechnung-3.0.2.toml"
+bt_map = "bt-map/xrechnung-3.0.2.toml"
+```
+
+CII ka rule set usi profile mein doosra `[[profile.rule_set]]` hai: `engine_rule_set = "xrechnung-cii"`, `documents = ["CII"]`, `schema = "cii-d16b"`, apni stylesheets aur `explanations/cii/…`, `bt-map/cii/…`.
+
+- **`part = true`** (sirf `en16931`): package mein se sirf `stylesheets` wali files, package ke scenarios ke baghair. Tab us stylesheet ka apna version (1.3.16) hi profile ka version hai, aur `scenarios` nahin ho sakte. Hamara chhota manifest raasta aur hash engine ke pinned manifest se leta hai; hash ki jaanch engine karta hai (BR-12).
+- Ek document ki qism ek profile ke do rule sets mein nahin; loader ka test.
+- `profile.rules` mein us profile ke sab rule sets ki stylesheets hain; kaunsi chali, woh `documents[].checks` mein.
+- `[[unsupported]]` mein ab sirf `zugferd` (PDF).
+
+`default = true` khatam; default `mandatory_from` se (BR-14). Jis `id` ka ek hi supported version ho us par yeh key lazmi nahin; ek se zyada hon to har ek par lazmi (loader ki jaanch).
+
+**XRechnung ka asal version do cheezon se banta hai:** `3.0.2` aur KoSIT configuration ki tareekh (`2026-08-31`). KoSIT ek hi 3.0.x par har kuch mahine nayi configuration deta hai. Tareekh `profile.rules.sources[].file` mein hai, aur text report ki rules wali line mein bhi likhi jati hai. `schema` yahan 2 hota hai; yeh file sirf `ispan` parhta hai. Wazahat aur BT map ki files `schema = 1` par hi.
+
+### Wazahat V1
+
+- Files: `peppol-3.0.22`, `peppol-3.1.0`, `xrechnung-3.0.2`, `en16931-1.3.16`, aur CII ki `cii/xrechnung-3.0.2`, `cii/en16931-1.3.16`; **har file apne aap mein mukammal**. Jo rule kai versions mein ek jaisa hai us ka matn dohraya jata hai: wazahat pages yahi files parhte hain aur `extends` jaisa key format badal deta.
+- Dohrane se farq na aaye is liye `coverage`: ek hi rule ID, ek hi stylesheet qism aur ek hi shart par do files ka matn alag ho to job fail.
+- Rule ID ka qaida: chhote harf wale hisse bhi jaiz (`BR-DE-23-a`, `BR-DE-CVD-06-b`). Yeh loader ki jaanch hai, file ka format nahin.
+- `stylesheet`: us profile ke `stylesheets` mein se.
+- Credit Note: wazahat mein `cac:InvoiceLine` jaisa naam ho to Credit Note ka naam bhi (`cac:CreditNoteLine`), ya dono par durust lafz.
+- **BT map ka saboot:** Peppol 3.1.0 ke liye us ki apni syntax binding; XRechnung mein binding file nahin, is liye rule ka apna message (`BT-n`) ya us ka context. CII ki bhi koi binding file nahin: wahi rule ID UBL mein jo BT rakhta hai, rule ka apna message, ya koi doosra official CII rule jo usi parent mein usi element ko dekhta aur BT ka naam leta ho (`by_field`, `scripts/p0_coverage.py`).
+- **CII ke element:** har raasta official CII schema (D16B) mein maujood ho; `cbc:`/`cac:` naam CII ki wazahat mein ho to job fail.
+- **Coverage:** Peppol 3.0.22 420, 3.1.0 548, XRechnung 348, EN16931 281; CII par XRechnung 401, EN16931 335 fatal rules; ginti Schematron se nikalti hai, haath se nahin likhi jati.
+
+### `rules use` Ki File
+
+`<cache folder>/ispan-selection.toml`: `schema = 1` aur `[selected]` mein `peppol = "3.0.22"`. Invoice ka kuch nahin. Pehle usi folder mein nayi file, phir rename.

@@ -416,8 +416,6 @@ dependencies = [
 [[package]]
 name = "einvoice-validator"
 version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36c8aa690ea73e43a4b74991dab223c9cfb229f02e20725770c75b43e2edcab0"
 dependencies = [
  "aes-gcm",
  "chacha20poly1305",
@@ -469,8 +467,6 @@ checksum = "84ffe92c34dbb1010b51d0824bf36f5d95c1d19ad71f9fc92ecb8bfc7c86b5c2"
 [[package]]
 name = "einvoice-xpath-eval"
 version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9609315646405998d681ae5ddf6f3cd5e740d427b03af342afc78c4e4e171344"
 dependencies = [
  "einvoice-xdm",
  "einvoice-xml",
@@ -686,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "invoicespan"
-version = "0.0.29"
+version = "0.1.0"
 dependencies = [
  "assert_cmd",
  "clap",
@@ -697,19 +693,20 @@ dependencies = [
 
 [[package]]
 name = "invoicespan-core"
-version = "0.0.29"
+version = "0.1.0"
 dependencies = [
  "einvoice-validator",
  "invoicespan-rules",
  "roxmltree",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror",
 ]
 
 [[package]]
 name = "invoicespan-rules"
-version = "0.0.29"
+version = "0.1.0"
 dependencies = [
  "serde",
  "toml",

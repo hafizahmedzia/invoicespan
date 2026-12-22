@@ -1,0 +1,192 @@
+//! The version that `ispan rules use` records (BR-14, BR-20). Holds profile names and
+//! versions only, never anything of an invoice.
+use crate::{engine::cache_dir, *};
+use std::{
+    collections::BTreeMap,
+    fs,
+    io::{ErrorKind, Read},
+    path::Path,
+};
+
+const FILE: &str = "ispan-selection.toml";
+const MAX: u64 = 64 * 1024;
+
+fn broken(text: &str) -> Problem {
+    Problem::new("RULES_SELECTION", text)
+}
+
+/// No file, or no folder to hold one, means no choice. Anything else that cannot be read
+/// stops the run: silently using another version would be worse.
+pub(crate) fn read(dir: Option<&Path>) -> Result<BTreeMap<String, String>, Problem> {
+    let Ok(folder) = cache_dir(dir) else {
+        return Ok(BTreeMap::new());
+    };
+    let damaged = || broken("cannot read ispan-selection.toml, the file of \"ispan rules use\"");
+    let file = match fs::File::open(folder.join(FILE)) {
+        Ok(file) => file,
+        Err(e) if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => {
+            return Ok(BTreeMap::new());
+        }
+        Err(_) => return Err(damaged()),
+    };
+    let mut text = String::new();
+    file.take(MAX)
+        .read_to_string(&mut text)
+        .map_err(|_| damaged())?;
+    invoicespan_rules::selection(&text).map_err(|_| damaged())
+}
+
+/// The only place where ispan itself writes to disk. A new file, then a rename: readers
+/// see the old choice or the new one, never half of one.
+#[allow(clippy::disallowed_methods)]
+fn write(folder: &Path, selected: &BTreeMap<String, String>) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut text = String::from("# Written by \"ispan rules use\".\nschema = 1\n\n[selected]\n");
+    for (id, version) in selected {
+        text.push_str(&format!("{id} = \"{version}\"\n"));
+    }
+    fs::create_dir_all(folder)?;
+    let draft = folder.join(format!("{FILE}.{}.tmp", std::process::id()));
+    let result = fs::File::create(&draft)
+        .and_then(|mut file| {
+            file.write_all(text.as_bytes())?;
+            file.sync_all()
+        })
+        .and_then(|()| fs::rename(&draft, folder.join(FILE)));
+    if result.is_err() {
+        let _ = fs::remove_file(&draft);
+    }
+    result
+}
+
+/// What `ispan rules use` did.
+#[derive(Debug)]
+pub struct Used {
+    pub profile: Profile,
+    /// A damaged file was replaced; choices for other profiles are gone.
+    pub repaired: bool,
+}
+
+/// Records `ID@VERSION`, or removes the choice for `ID`.
+pub fn use_rules(spec: &str, today: &str, dir: Option<&Path>) -> Result<Used, RunError> {
+    let profile = load_profile(spec, &Choice::on(today))?;
+    let refused = || broken("cannot write ispan-selection.toml in the rules cache");
+    let folder = cache_dir(dir).map_err(|_| refused())?;
+    let before = read(dir);
+    let repaired = before.is_err();
+    let mut selected = before.unwrap_or_default();
+    if profile.selected_by == "ARGUMENT" {
+        selected.insert(profile.id.clone(), profile.version.clone());
+    } else if selected.remove(&profile.id).is_none() && !repaired {
+        return Ok(Used { profile, repaired });
+    }
+    write(&folder, &selected).map_err(|_| refused())?;
+    Ok(Used { profile, repaired })
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods)]
+mod tests {
+    use super::*;
+
+    const DAY: &str = "2026-12-22";
+    fn resolve(spec: &str, dir: &Path) -> Result<(String, &'static str), &'static str> {
+        resolve_profile(spec, DAY, Some(dir))
+            .map(|(p, _)| (p.version.clone(), p.selected_by))
+            .map_err(|e| e.code)
+    }
+
+    #[test]
+    fn a_choice_lasts_until_it_is_removed() {
+        let temp = tempfile::tempdir().unwrap();
+        // The folder does not exist yet: `use` works before the first fetch.
+        let dir = temp.path().join("cache");
+        assert_eq!(resolve("peppol", &dir), Ok(("3.0.22".into(), "DATE")));
+        use_rules("peppol", DAY, Some(&dir)).unwrap();
+        assert!(!dir.exists());
+        use_rules("peppol@3.1.0", DAY, Some(&dir)).unwrap();
+        use_rules("xrechnung@3.0.2", DAY, Some(&dir)).unwrap();
+        assert_eq!(resolve("peppol", &dir), Ok(("3.1.0".into(), "RULES_USE")));
+        assert_eq!(
+            resolve("xrechnung", &dir),
+            Ok(("3.0.2".into(), "RULES_USE"))
+        );
+        assert_eq!(
+            resolve("peppol@3.0.22", &dir),
+            Ok(("3.0.22".into(), "ARGUMENT"))
+        );
+        use_rules("peppol", DAY, Some(&dir)).unwrap();
+        assert_eq!(resolve("peppol", &dir), Ok(("3.0.22".into(), "DATE")));
+        assert_eq!(
+            resolve("xrechnung", &dir),
+            Ok(("3.0.2".into(), "RULES_USE"))
+        );
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        for (spec, code) in [
+            ("", "BAD_ARGUMENT"),
+            ("peppol@9.9", "BAD_ARGUMENT"),
+            ("zugferd", "NOT_SUPPORTED"),
+        ] {
+            assert_eq!(use_rules(spec, DAY, Some(&dir)).unwrap_err().code, code);
+        }
+    }
+
+    #[test]
+    fn a_damaged_file_never_selects_another_version() {
+        let temp = tempfile::tempdir().unwrap();
+        let (dir, file) = (temp.path(), temp.path().join(FILE));
+        for text in [
+            "",
+            "schema = 1",
+            "schema = 2\n[selected]\n",
+            "schema = 1\n[selected]\npeppol = 3\n",
+            "schema = 1\n[selected]\npeppol = \"3.0.22",
+            "schema = 1\nextra = 1\n[selected]\n",
+            // Well-formed, but this ispan does not have the version.
+            "schema = 1\n[selected]\npeppol = \"3.0.21\"\n",
+            "schema = 1\n[selected]\npeppol = \"\"\n",
+        ] {
+            fs::write(&file, text).unwrap();
+            assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"), "{text}");
+            // The version is written out, so the file is not read.
+            assert_eq!(
+                resolve("peppol@3.1.0", dir),
+                Ok(("3.1.0".into(), "ARGUMENT"))
+            );
+            // A mistake in the argument is reported first.
+            assert_eq!(resolve("other", dir), Err("BAD_ARGUMENT"));
+        }
+        fs::write(&file, "schema = 1\n[selected]\npeppol = \"3.0.21\"\n").unwrap();
+        assert_eq!(resolve("xrechnung", dir), Ok(("3.0.2".into(), "DATE")));
+        fs::write(&file, [0xff, 0xfe]).unwrap();
+        assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"));
+        assert!(use_rules("peppol", DAY, Some(dir)).unwrap().repaired);
+        assert_eq!(resolve("peppol", dir), Ok(("3.0.22".into(), "DATE")));
+        fs::remove_file(&file).unwrap();
+        fs::create_dir(&file).unwrap();
+        assert_eq!(resolve("peppol", dir), Err("RULES_SELECTION"));
+        let e = use_rules("peppol@3.1.0", DAY, Some(dir)).unwrap_err();
+        assert_eq!((e.code, e.exit()), ("RULES_SELECTION", 5));
+        assert_eq!(fs::read_dir(dir).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn readers_never_see_half_a_file() {
+        let temp = tempfile::tempdir().unwrap();
+        let choice = |v: &str| BTreeMap::from([("peppol".to_owned(), v.repeat(200))]);
+        write(temp.path(), &choice("3")).unwrap();
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                for _ in 0..50 {
+                    for v in ["3", "4"] {
+                        write(temp.path(), &choice(v)).unwrap();
+                    }
+                }
+            });
+            for _ in 0..500 {
+                let seen = read(Some(temp.path())).unwrap();
+                assert!(seen == choice("3") || seen == choice("4"));
+            }
+        });
+    }
+}

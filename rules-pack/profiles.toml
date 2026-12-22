@@ -1,28 +1,107 @@
-schema = 1
+# Read only by ispan. Rule hashes stay in the engine's pins (BR-12).
+# A profile has one rule set for each syntax; the type of the document selects it.
+schema = 3
 
 [[profile]]
 id = "peppol"
 version = "3.0.22"
-default = true
 engine = "einvoice-validator"
 engine_version = "0.4.0"
-engine_rule_set = "peppol-bis-billing-ubl"
-documents = ["UBL_INVOICE"]
 mandatory_from = "2026-12-14"
+
+[[profile.rule_set]]
+engine_rule_set = "peppol-bis-billing-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+schema = "ubl-2.1"
+stylesheets = ["CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"]
+fail_closed = true
 explanations = "explanations/peppol-3.0.22.toml"
 bt_map = "bt-map/peppol-3.0.22.toml"
 
-[[unsupported]]
+[[profile]]
 id = "peppol"
 version = "3.1.0"
-reason = "engine cannot load PEPPOL-COMMON-R058 (format-integer)"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+mandatory_from = "2027-02-22"
 
-[[unsupported]]
+[[profile.rule_set]]
+engine_rule_set = "peppol-bis-billing-ubl-3.1.0"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+schema = "ubl-2.1"
+stylesheets = ["CEN-EN16931-UBL", "PEPPOL-EN16931-UBL"]
+fail_closed = true
+explanations = "explanations/peppol-3.1.0.toml"
+bt_map = "bt-map/peppol-3.1.0.toml"
+
+[[profile]]
 id = "xrechnung"
-version = "*"
-reason = "not in this version"
+version = "3.0.2"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+
+[[profile.rule_set]]
+engine_rule_set = "xrechnung-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+schema = "ubl-2.1"
+stylesheets = ["EN16931-UBL", "XRechnung-UBL"]
+# KoSIT gives some rules the level "information"; core/src/engine/policy.rs keeps
+# everything unknown fatal.
+fail_closed = false
+# The rule set also knows plain EN 16931 documents. They are not XRechnung.
+scenarios = [
+    "EN16931 XRechnung (UBL Invoice)",
+    "EN16931 XRechnung Extension (UBL Invoice)",
+    "EN16931 XRechnung CVD (UBL Invoice)",
+    "EN16931 XRechnung (UBL CreditNote)",
+    "EN16931 XRechnung CVD (UBL CreditNote)",
+]
+explanations = "explanations/xrechnung-3.0.2.toml"
+bt_map = "bt-map/xrechnung-3.0.2.toml"
+
+[[profile.rule_set]]
+engine_rule_set = "xrechnung-cii"
+documents = ["CII"]
+schema = "cii-d16b"
+stylesheets = ["EN16931-CII", "XRechnung-CII"]
+fail_closed = false
+scenarios = [
+    "EN16931 XRechnung (CII)",
+    "EN16931 XRechnung Extension (CII)",
+    "EN16931 XRechnung CVD (CII)",
+]
+explanations = "explanations/cii/xrechnung-3.0.2.toml"
+bt_map = "bt-map/cii/xrechnung-3.0.2.toml"
+
+[[profile]]
+id = "en16931"
+# The CEN release in the KoSIT package, which is where these rules come from (ADR-010).
+version = "1.3.16"
+engine = "einvoice-validator"
+engine_version = "0.4.0"
+
+[[profile.rule_set]]
+engine_rule_set = "xrechnung-ubl"
+documents = ["UBL_INVOICE", "UBL_CREDIT_NOTE"]
+schema = "ubl-2.1"
+stylesheets = ["EN16931-UBL"]
+# Only this stylesheet, and for every document: the scenarios of the package do not decide.
+part = true
+fail_closed = true
+explanations = "explanations/en16931-1.3.16.toml"
+bt_map = "bt-map/en16931-1.3.16.toml"
+
+[[profile.rule_set]]
+engine_rule_set = "xrechnung-cii"
+documents = ["CII"]
+schema = "cii-d16b"
+stylesheets = ["EN16931-CII"]
+part = true
+fail_closed = true
+explanations = "explanations/cii/en16931-1.3.16.toml"
+bt_map = "bt-map/cii/en16931-1.3.16.toml"
 
 [[unsupported]]
-id = "en16931"
+id = "zugferd"
 version = "*"
 reason = "not in this version"

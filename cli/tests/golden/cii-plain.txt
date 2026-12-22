@@ -1,0 +1,4 @@
+#1 <stdin>  FAIL  not an XRechnung 3.0 document: check the specification identifier, ram:GuidelineSpecifiedDocumentContextParameter/ram:ID (BT-24) (PROFILE_MISMATCH)
+1 entries: 0 pass, 1 fail, 0 incomplete, 0 unsupported, 0 input errors. 0 of 0 findings explained.
+Profile xrechnung 3.0.2 · configuration 2026-08-31 · rules archive sha256 2530cd107c41 · einvoice-validator 0.4.0 · values and file names masked
+Exit code 1

@@ -18,9 +18,10 @@ P0 ka dhancha aur versions Stage 7 par tay ho kar ban chuke (0.0.25): structure 
 
 | Layer | Folder | Kaam | Build |
 | --- | --- | --- | --- |
-| Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | P0 mein bana; V1 Phase 1 |
-| CLI | `cli/` | `ispan` command, terminal aur CI ke liye | P0 mein bana; V1 Phase 1 |
-| Rules pack | `rules-pack/` | Profiles, wazahat aur BT map (P0: Peppol 3.0.22); code se alag versions | P0 mein bana; V1 Phase 1 |
+| Core library | `core/` | Invoice parhna, rules chalana, har error ki saaf wazahat | V1 bana (Phase 1) |
+| CLI | `cli/` | `ispan` command, terminal aur CI ke liye | V1 bana (Phase 1) |
+| Rules pack | `rules-pack/` | Profiles, wazahat aur BT map (Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2); code se alag versions | V1 bana (Phase 1) |
+| Engine ki copy | `vendor/` | `einvoice-validator` 0.4.0 aur `einvoice-xpath-eval`, sirf Peppol 3.1.0 ke patch ke saath ([ADR-008](Docs/decisions/ADR-008-cli-v1.md) V1-A); haath se nahin badalna | V1 bana (Phase 1) |
 | Web | `web/` | Static site: wazahat pages (W0); browser checker (W1) baad mein | Phase 2 W0 `Approved`; Phase 4 W1 `Deferred` |
 | Hosted API | `server/` (khaali) | Owner ka server, sirf jab demand barhe ([ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)); naam sirf `server/`, `api/` nahin | Phase 5 `Deferred` |
 
@@ -38,7 +39,7 @@ Database aur mobile layer nahin.
 - **Exact Versions:** `versions.lock.json` akela owner; manifests aur lockfiles us ke mutabiq.
 - **New Dependency:** Sirf wazeh zaroorat aur owner ki manzoori se. Har dependency ka license project license ke saath chalna chahiye.
 - **Engineering Rules:** Locked (Console 0.2.11) (owner, 2026-12-14; [ADR-004](Docs/decisions/ADR-004-p0-prototype.md) D-08). CLI par login, API, database, files, email aur mobile ke hisse `Not applicable`.
-- **P0 Dhancha (manzoor, bana):** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)). Engine `einvoice-validator` 0.4.0 (`default-features = false`, `fetch`), Peppol 3.0.22 commit `38d693d`; sab exact versions `versions.lock.json` mein.
+- **Dhancha (manzoor, bana):** Cargo workspace; `core/` → `invoicespan-core`, `cli/` → `invoicespan` (binary `ispan`), `rules-pack/` → `invoicespan-rules` ([01-system-architecture](Docs/architecture/01-system-architecture.md)). Engine `einvoice-validator` 0.4.0 (`default-features = false`, `fetch`), `vendor/` ki patch wali copy se (ADR-008 V1-A); Peppol 3.0.22 aur 3.1.0, XRechnung 3.0.2. Sab exact versions aur commits `versions.lock.json` mein.
 
 ## Architecture Boundaries
 
@@ -57,7 +58,10 @@ Database aur mobile layer nahin.
   - `cargo clippy --workspace --all-targets -- -D warnings`
   - `cargo test --workspace`
   - `cargo deny check`
-- **Conformance (CI job, aur engine ya rules badlein to local):** Peppol official unit tests pinned commit se; ghalat pass, ghalat reject, ghalat darja aur adhoore case 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#testing-ke-do-darje-p0g-01-p0r-02)).
+  - `python3 scripts/check_versions.py` aur `python3 scripts/check_vendor.py`
+- **Conformance (CI job, aur engine ya rules badlein to local):** Peppol 3.0.22 aur 3.1.0 ke official unit tests pinned commits se, aur XRechnung ka KoSIT validator se muqabla (`scripts/v1_xrechnung.py`, Java sirf yahan); ghalat pass, ghalat reject, ghalat darja aur adhoore case 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#testing-ke-do-darje-p0g-01-p0r-02)).
+- **Wazahat:** matan ya rules badlein to `scripts/p0_coverage.py` (har fatal rule ki wazahat, sirf official BT, asal elements).
+- **Binaries:** `.github/workflows/release-build.yml`, sirf haath se; kuch upload nahin karta. Shaya karna Phase 3 aur owner ki haan.
 - **Secrets Scan:** `gitleaks git . --redact` push se pehle (aur CI mein).
 
 ## Environments

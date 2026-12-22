@@ -1,4 +1,4 @@
-Document Status: Draft (P0, 2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
+Document Status: Locked ("Architecture Baseline v1 — Locked", owner, 2026-12-22, chat; [ADR-008](../decisions/ADR-008-cli-v1.md)). Badalna sirf owner ki haan se. P0 ka hissa (2026-12-14; gap-finder P0G-04/05/07/10/13 aur dobara jaanch P0R-01/03/04/06, P0S-01/02 ke baad). V1 mein network API nahin; yeh `ispan` CLI aur `invoicespan-core` ka contract hai. Hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md), owner 2026-12-17, `Deferred`); wazahat pages (Phase 2) aur browser checker (Phase 4, `Deferred`) bhi network API nahin.
 
 # CLI Contract (P0)
 
@@ -60,7 +60,7 @@ Run ruke (R2–R6) to `documents` khaali, koi file nahin parhi jati, exit wahi c
 | D3 | DOCTYPE | Document mein `<!DOCTYPE` | `INPUT_ERROR` | `DOCTYPE_NOT_ALLOWED` | 2 |
 | D4 | XML parse (roxmltree, depth 256) | Kharab XML | `INPUT_ERROR` | `NOT_XML` | 2 |
 | D4 | | Depth 257 ya zyada | `INPUT_ERROR` | `TOO_DEEP` | 2 |
-| D5 | Root element aur namespace | UBL `CreditNote`, CII, ya koi aur root/namespace | `UNSUPPORTED` | `NOT_SUPPORTED` | 4 |
+| D5 | Root element aur namespace | Us profile mein na ho (P0 mein UBL `CreditNote` aur CII bhi), ya koi aur root/namespace | `UNSUPPORTED` | `NOT_SUPPORTED` | 4 |
 | D6 | Engine validate | Engine ne report ke bajaye seedhi ghalti di ([01](01-system-architecture.md#engine-errors)); `checks: []` | `INCOMPLETE` | `ENGINE_FAILED` | 3 |
 | D6 | | Engine ki `NotXml` ya depth ghalti; `checks: []` | `INPUT_ERROR` | `NOT_XML` / `TOO_DEEP` | 2 |
 | D7 | Mukammal jaanch | Engine ne report di, magar koi stylesheet ya schema `FAILED`/`NOT_RUN` ([02](02-data-model.md#fields)) | `INCOMPLETE` | `INCOMPLETE` | 3 |
@@ -160,4 +160,47 @@ impl RunReport { pub fn exit_code(&self) -> u8 }
 
 ## P0 Mein Nahin
 
-Version compare, support report, `rules update`/`use`, doosra engine: Phase 1 ([product design](../prd/00-product-design.md) section 7).
+Version compare, `rules update`/`use` aur support report: neeche V1. Doosra engine: baad mein.
+
+## V1: Naye Commands
+
+`Approved` ([ADR-008](../decisions/ADR-008-cli-v1.md)). P0 ke commands waise hi.
+
+```text
+ispan check <PATH>... --profile <ID[@VERSION]> [--compare <VERSION|next>] [--fail-on-next] [--support-report] …
+ispan rules update [<ID>]
+ispan rules use <ID[@VERSION]>
+```
+
+| Command | Kya karta hai | Exit |
+| --- | --- | --- |
+| `--compare 3.1.0` | Dono versions par jaanch aur farq. `next` = agla version jis ki lazmi tareekh abhi aani hai | Sirf base version se |
+| `--fail-on-next` | Sirf `--compare` ke saath; dono mein se bura code | 5 > 4 > 3 > 2 > 1 > 0 |
+| `--support-report` | `check` ki report ki jagah support report ([02](02-data-model.md#support-report)): sirf ginay hue fields, hamesha masked. `--format` dono. Run ruk jaye to bhi stdout par, taa-ke woh bhi bheji ja sake. `--show-values` ke saath R1, exit 2 | `check` jaisa hi |
+| `rules update` | Is `ispan` ko maloom har supported version laata hai (`<ID>` ho to sirf us ke). Pehle se `ready` pack ko nahin chhoota. **Naye versions internet se khud nahin dhoondta:** naya version naye `ispan` ke saath aata hai, kyunke us ke hash aur jaanch pehle hamari taraf hoti hai | 0; koi ek bhi fail ho to 5, baqi phir bhi mukammal |
+| `rules use peppol@3.0.22` | Chunao likhta hai. Pack fetch na hua ho to bhi likhta hai, aur `rules fetch` ka ishara deta hai | 0; anjaana 2; unsupported 4; likh na sake 5 |
+| `rules use peppol` | Chunao hatata hai; wapas tareekh wala default | 0 |
+
+`rules fetch peppol` wohi version laata hai jo `check` us waqt chunega. `xrechnung` aur `en16931` KoSIT ke ek hi package se hain: ek laao to doosra bhi `ready`.
+
+Profiles ki qismein V1 mein: supported `peppol` (3.0.22, 3.1.0), `xrechnung` (3.0.2), `en16931` (1.3.16); maloom magar unsupported `zugferd` (exit 4); baqi anjaane (exit 2).
+
+## V1: Naye Marhale
+
+P0 ka silsila wahi; yeh marhale jorte hain:
+
+| # | Marhala | Rukawat | Code | Exit |
+| --- | --- | --- | --- | --- |
+| R2 | `--compare` us hi version se, purane version se, `next` jab agla na ho, ya `--fail-on-next` akela | `BAD_ARGUMENT` | run_error | 2 |
+| R2a | `rules use` ki file kharab, ya us ka version ab supported nahin | `RULES_SELECTION` | run_error | 5 |
+| R3 | `--compare` ka version maloom magar unsupported | `NOT_SUPPORTED` | run_error | 4 |
+| R6 | Compare ka pack `Missing`/`Invalid`/mismatch | P0 wale codes, message mein us version ka naam | run_error | 5 |
+| D5 | Document ki qism profile ke kisi rule set mein nahin (maslan CII `peppol` par) | `NOT_SUPPORTED` | `UNSUPPORTED` | 4 |
+| D6a | XRechnung ka scenario nahin mila, ya aam EN16931 wala mila | `PROFILE_MISMATCH` | `FAIL` | 1 |
+
+- R2a sirf tab jab `--profile` mein version na likha ho; warna file nahin parhi jati.
+- D6a engine ki report ke baad aur D7 se pehle. Engine khud ghalti de to D6 (`INCOMPLETE`), kyunke tab scenario ka pata nahin.
+
+### Library API
+
+`load_profile(spec, today, selection)`; `check` ko `CheckOptions.compare: Option<&Rules>` aur `fail_on_next`; naye `update_rules`, `use_rules`. API V1 mein bhi stable nahin (crates.io baad mein).

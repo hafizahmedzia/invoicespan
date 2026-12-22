@@ -21,7 +21,7 @@ def wrapped(command):
 
 
 def suite(root):
-    cli = ["target/debug/ispan", "rules", "fetch", "peppol"]
+    cli = ["target/debug/ispan", "rules", "fetch", "peppol@3.0.22"]
     cache = root / "XX00TEST-cache"
     source = root / "XX00TEST-source"
     source.mkdir()

@@ -1,0 +1,2363 @@
+# InvoiceSpan explanations for EN 16931 (CEN rules 1.3.16), CII invoices.
+# Written by Claude, 2026-12-22. Apache-2.0. Our own words; no rule text is copied.
+# Every fix names CII elements; the UBL file of this profile is separate.
+# Every fix is a hint only. InvoiceSpan never edits an invoice.
+
+schema = 1
+profile = "en16931"
+version = "1.3.16"
+
+# --- Business rules ---
+
+[rule."BR-01"]
+stylesheet = "EN16931-CII"
+title = "Specification identifier (BT-24) is missing"
+why = "The identifier tells the receiver which set of rules the invoice follows."
+fix = "Fill ram:GuidelineSpecifiedDocumentContextParameter/ram:ID with the identifier of the specification that your invoice follows."
+reviewed = "2026-12-22"
+
+[rule."BR-02"]
+stylesheet = "EN16931-CII"
+title = "Invoice number (BT-1) is missing"
+why = "Every invoice needs its own number, so that both sides can refer to it."
+fix = "Fill rsm:ExchangedDocument/ram:ID with the number of the invoice or credit note."
+reviewed = "2026-12-22"
+
+[rule."BR-03"]
+stylesheet = "EN16931-CII"
+title = "Issue date (BT-2) is missing or not in format 102"
+why = "Payment and tax dates are worked out from the day of issue, so the invoice must state it in the one format that is allowed."
+fix = "Fill rsm:ExchangedDocument/ram:IssueDateTime/udt:DateTimeString with the day of issue, written as YYYYMMDD, and set its format attribute to 102."
+reviewed = "2026-12-22"
+
+[rule."BR-04"]
+stylesheet = "EN16931-CII"
+title = "Document type code (BT-3) is missing"
+why = "The code says what kind of document this is, for example 380 for an invoice and 381 for a credit note."
+fix = "Fill rsm:ExchangedDocument/ram:TypeCode."
+reviewed = "2026-12-22"
+
+[rule."BR-05"]
+stylesheet = "EN16931-CII"
+title = "Invoice currency (BT-5) is missing"
+why = "Without the currency, the amounts in the invoice have no clear meaning."
+fix = "Fill ram:InvoiceCurrencyCode with the three-letter ISO 4217 code, for example EUR."
+reviewed = "2026-12-22"
+
+[rule."BR-06"]
+stylesheet = "EN16931-CII"
+title = "Seller name (BT-27) is missing"
+why = "Every invoice must state the legal name of the seller."
+fix = "Fill ram:SellerTradeParty/ram:Name with the seller's legal name."
+reviewed = "2026-12-22"
+
+[rule."BR-07"]
+stylesheet = "EN16931-CII"
+title = "Buyer name (BT-44) is missing"
+why = "Every invoice must state the legal name of the buyer."
+fix = "Fill ram:BuyerTradeParty/ram:Name with the buyer's legal name."
+reviewed = "2026-12-22"
+
+[rule."BR-08"]
+stylesheet = "EN16931-CII"
+title = "Seller postal address (BG-5) is missing"
+why = "The seller's address, with at least its country, is part of every invoice."
+fix = "Add ram:PostalTradeAddress to ram:SellerTradeParty and fill in at least the country code."
+reviewed = "2026-12-22"
+
+[rule."BR-09"]
+stylesheet = "EN16931-CII"
+title = "Seller country code (BT-40) is missing"
+why = "The address of the seller must say in which country it is."
+fix = "Fill ram:CountryID in the ram:PostalTradeAddress of ram:SellerTradeParty with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-10"]
+stylesheet = "EN16931-CII"
+title = "Buyer postal address (BG-8) is missing"
+why = "The buyer's address, with at least its country, is part of every invoice."
+fix = "Add ram:PostalTradeAddress to ram:BuyerTradeParty and fill in at least the country code."
+reviewed = "2026-12-22"
+
+[rule."BR-11"]
+stylesheet = "EN16931-CII"
+title = "Buyer country code (BT-55) is missing"
+why = "The address of the buyer must say in which country it is."
+fix = "Fill ram:CountryID in the ram:PostalTradeAddress of ram:BuyerTradeParty with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-12"]
+stylesheet = "EN16931-CII"
+title = "Sum of line net amounts (BT-106) is missing"
+why = "The totals section must start from the sum of all lines."
+fix = "Add ram:LineTotalAmount to ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the sum of the net amounts of all lines."
+reviewed = "2026-12-22"
+
+[rule."BR-13"]
+stylesheet = "EN16931-CII"
+title = "Total without VAT (BT-109) is missing"
+why = "The totals section must state the amount before VAT."
+fix = "Add ram:TaxBasisTotalAmount to ram:SpecifiedTradeSettlementHeaderMonetarySummation."
+reviewed = "2026-12-22"
+
+[rule."BR-14"]
+stylesheet = "EN16931-CII"
+title = "Total with VAT (BT-112) is missing"
+why = "The totals section must state the amount including VAT."
+fix = "Add ram:GrandTotalAmount to ram:SpecifiedTradeSettlementHeaderMonetarySummation."
+reviewed = "2026-12-22"
+
+[rule."BR-15"]
+stylesheet = "EN16931-CII"
+title = "Amount due (BT-115) is missing"
+why = "The buyer must be able to see how much is still to be paid."
+fix = "Add ram:DuePayableAmount to ram:SpecifiedTradeSettlementHeaderMonetarySummation; write 0 when nothing is left to pay."
+reviewed = "2026-12-22"
+
+[rule."BR-16"]
+stylesheet = "EN16931-CII"
+title = "The invoice has no lines (BG-25)"
+why = "An invoice must bill at least one item or service."
+fix = "Add a ram:IncludedSupplyChainTradeLineItem for each item or service."
+reviewed = "2026-12-22"
+
+[rule."BR-17"]
+stylesheet = "EN16931-CII"
+title = "Payee name (BT-59) is missing, or the payee repeats the seller"
+why = "A payee is given only when someone other than the seller is paid. It then needs a name, and its name and identifier must differ from the seller's."
+fix = "Fill ram:PayeeTradeParty/ram:Name, or remove ram:PayeeTradeParty when the seller receives the payment."
+reviewed = "2026-12-22"
+
+[rule."BR-18"]
+stylesheet = "EN16931-CII"
+title = "Name of the seller's tax representative (BT-62) is missing"
+why = "An invoice that names a tax representative must say who that is."
+fix = "Fill ram:SellerTaxRepresentativeTradeParty/ram:Name, or remove the block if there is no representative."
+reviewed = "2026-12-22"
+
+[rule."BR-19"]
+stylesheet = "EN16931-CII"
+title = "Address of the seller's tax representative (BG-12) is missing"
+why = "An invoice that names a tax representative must also give the representative's address."
+fix = "Add ram:PostalTradeAddress to ram:SellerTaxRepresentativeTradeParty and fill in at least the country code."
+reviewed = "2026-12-22"
+
+[rule."BR-20"]
+stylesheet = "EN16931-CII"
+title = "Country code of the tax representative (BT-69) is missing"
+why = "The address of the tax representative must say in which country it is."
+fix = "Fill ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress/ram:CountryID with the two-letter code."
+reviewed = "2026-12-22"
+
+[rule."BR-21"]
+stylesheet = "EN16931-CII"
+title = "Line identifier (BT-126) is missing"
+why = "Every line needs an identifier, so that buyer and seller can refer to it."
+fix = "Fill ram:AssociatedDocumentLineDocument/ram:LineID of the line, for example with 1, 2, 3 and so on."
+reviewed = "2026-12-22"
+
+[rule."BR-22"]
+stylesheet = "EN16931-CII"
+title = "Invoiced quantity (BT-129) is missing on a line"
+why = "Every line must say how much of the item is billed."
+fix = "Add ram:SpecifiedLineTradeDelivery/ram:BilledQuantity to the line; use 1 for a flat fee."
+reviewed = "2026-12-22"
+
+[rule."BR-23"]
+stylesheet = "EN16931-CII"
+title = "Unit of the invoiced quantity (BT-130) is missing"
+why = "A quantity has no meaning without its unit, such as pieces or hours."
+fix = "Add the unitCode attribute to ram:BilledQuantity, for example C62 for units or HUR for hours."
+reviewed = "2026-12-22"
+
+[rule."BR-24"]
+stylesheet = "EN16931-CII"
+title = "Line net amount (BT-131) is missing"
+why = "Every line must state its amount without VAT."
+fix = "Add ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount to the line, with the quantity times the net price, plus charges and minus allowances of the line."
+reviewed = "2026-12-22"
+
+[rule."BR-25"]
+stylesheet = "EN16931-CII"
+title = "Item name (BT-153) is missing on a line"
+why = "Every line must say what is being billed."
+fix = "Fill ram:SpecifiedTradeProduct/ram:Name of the line with a short name of the item or service."
+reviewed = "2026-12-22"
+
+[rule."BR-26"]
+stylesheet = "EN16931-CII"
+title = "Item net price (BT-146) is missing on a line"
+why = "Every line must state the price of one unit without VAT."
+fix = "Add ram:NetPriceProductTradePrice/ram:ChargeAmount to the ram:SpecifiedLineTradeAgreement of the line."
+reviewed = "2026-12-22"
+
+[rule."BR-27"]
+stylesheet = "EN16931-CII"
+title = "Item net price (BT-146) is negative"
+why = "A price must be zero or more; returned items are shown with the quantity, not with the price."
+fix = "Give ram:NetPriceProductTradePrice/ram:ChargeAmount as a positive value. If the line takes something back, make the quantity negative."
+reviewed = "2026-12-22"
+
+[rule."BR-28"]
+stylesheet = "EN16931-CII"
+title = "Item gross price (BT-148) is negative"
+why = "The price before discount must be zero or more."
+fix = "Give ram:GrossPriceProductTradePrice/ram:ChargeAmount as a positive value, or remove ram:GrossPriceProductTradePrice."
+reviewed = "2026-12-22"
+
+[rule."BR-29"]
+stylesheet = "EN16931-CII"
+title = "Invoicing period ends (BT-74) before it starts (BT-73)"
+why = "The end of the billed period cannot be earlier than its start."
+fix = "Correct ram:StartDateTime or ram:EndDateTime in the ram:BillingSpecifiedPeriod of ram:ApplicableHeaderTradeSettlement; write both as YYYYMMDD with format 102."
+reviewed = "2026-12-22"
+
+[rule."BR-30"]
+stylesheet = "EN16931-CII"
+title = "Line period ends (BT-135) before it starts (BT-134)"
+why = "The end of the period billed on a line cannot be earlier than its start."
+fix = "Correct ram:StartDateTime or ram:EndDateTime in the ram:BillingSpecifiedPeriod of that line; write both as YYYYMMDD with format 102."
+reviewed = "2026-12-22"
+
+[rule."BR-31"]
+stylesheet = "EN16931-CII"
+title = "Amount of a document-level allowance (BT-92) is missing"
+why = "A discount on the whole invoice must state its amount."
+fix = "Add ram:ActualAmount to the document-level ram:SpecifiedTradeAllowanceCharge that has ram:ChargeIndicator/udt:Indicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-32"]
+stylesheet = "EN16931-CII"
+title = "VAT category of a document-level allowance (BT-95) is missing"
+why = "A discount on the whole invoice changes the VAT base, so it must say which VAT category it belongs to."
+fix = "Add ram:CategoryTradeTax to that ram:SpecifiedTradeAllowanceCharge, with ram:TypeCode VAT and the category code in ram:CategoryCode."
+reviewed = "2026-12-22"
+
+[rule."BR-33"]
+stylesheet = "EN16931-CII"
+title = "Reason for a document-level allowance (BT-97 or BT-98) is missing"
+why = "The buyer must be able to see why the whole invoice is reduced."
+fix = "Add ram:Reason with a short text, or ram:ReasonCode with a code from the UNTDID 5189 list, to that ram:SpecifiedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."BR-36"]
+stylesheet = "EN16931-CII"
+title = "Amount of a document-level charge (BT-99) is missing"
+why = "An extra charge on the whole invoice must state its amount."
+fix = "Add ram:ActualAmount to the document-level ram:SpecifiedTradeAllowanceCharge that has ram:ChargeIndicator/udt:Indicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-37"]
+stylesheet = "EN16931-CII"
+title = "VAT category of a document-level charge (BT-102) is missing"
+why = "A charge on the whole invoice changes the VAT base, so it must say which VAT category it belongs to."
+fix = "Add ram:CategoryTradeTax to that ram:SpecifiedTradeAllowanceCharge, with ram:TypeCode VAT and the category code in ram:CategoryCode."
+reviewed = "2026-12-22"
+
+[rule."BR-38"]
+stylesheet = "EN16931-CII"
+title = "Reason for a document-level charge (BT-104 or BT-105) is missing"
+why = "The buyer must be able to see why something is added to the whole invoice."
+fix = "Add ram:Reason with a short text, or ram:ReasonCode with a code from the UNTDID 7161 list, to that ram:SpecifiedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."BR-41"]
+stylesheet = "EN16931-CII"
+title = "Amount of a line allowance (BT-136) is missing"
+why = "A discount on a line must state its amount."
+fix = "Add ram:ActualAmount to the ram:SpecifiedTradeAllowanceCharge of that line that has ram:ChargeIndicator/udt:Indicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-42"]
+stylesheet = "EN16931-CII"
+title = "Reason for a line allowance (BT-139 or BT-140) is missing"
+why = "The buyer must be able to see why the line is reduced."
+fix = "Add ram:Reason with a short text, or ram:ReasonCode with a code from the UNTDID 5189 list, to that ram:SpecifiedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."BR-43"]
+stylesheet = "EN16931-CII"
+title = "Amount of a line charge (BT-141) is missing"
+why = "An extra charge on a line must state its amount."
+fix = "Add ram:ActualAmount to the ram:SpecifiedTradeAllowanceCharge of that line that has ram:ChargeIndicator/udt:Indicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-44"]
+stylesheet = "EN16931-CII"
+title = "Reason for a line charge (BT-144 or BT-145) is missing"
+why = "The buyer must be able to see why something is added to the line."
+fix = "Add ram:Reason with a short text, or ram:ReasonCode with a code from the UNTDID 7161 list, to that ram:SpecifiedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."BR-45"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount (BT-116) is missing in a VAT breakdown"
+why = "Each VAT breakdown must state the amount on which the VAT is worked out."
+fix = "Add ram:BasisAmount to that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax."
+reviewed = "2026-12-22"
+
+[rule."BR-46"]
+stylesheet = "EN16931-CII"
+title = "VAT amount (BT-117) is missing in a VAT breakdown"
+why = "Each VAT breakdown must state its VAT, even when that is zero."
+fix = "Add ram:CalculatedAmount to that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax; write 0 when no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-47"]
+stylesheet = "EN16931-CII"
+title = "VAT category code (BT-118) is missing in a VAT breakdown"
+why = "Each VAT breakdown must say which VAT category it adds up."
+fix = "Fill ram:CategoryCode of that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax, and set its ram:TypeCode to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-48"]
+stylesheet = "EN16931-CII"
+title = "VAT rate (BT-119) is missing in a VAT breakdown"
+why = "Each VAT breakdown needs its rate; only category O, not subject to VAT, has none."
+fix = "Add ram:RateApplicablePercent to that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax; write 0 for zero-rated, exempt or reverse charge items."
+reviewed = "2026-12-22"
+
+[rule."BR-49"]
+stylesheet = "EN16931-CII"
+title = "Payment means code (BT-81) is missing"
+why = "Payment instructions must say how to pay, for example by credit transfer or by card."
+fix = "Fill ram:TypeCode of that ram:SpecifiedTradeSettlementPaymentMeans, for example with 30 for a credit transfer or 58 for a SEPA credit transfer."
+reviewed = "2026-12-22"
+
+[rule."BR-50"]
+stylesheet = "EN16931-CII"
+title = "Payment account (BT-84) is empty in a credit transfer"
+why = "The buyer cannot make the transfer without the account number."
+fix = "Fill ram:IBANID, or ram:ProprietaryID for another account number, in the ram:PayeePartyCreditorFinancialAccount of that ram:SpecifiedTradeSettlementPaymentMeans."
+reviewed = "2026-12-22"
+
+[rule."BR-51"]
+stylesheet = "EN16931-CII"
+title = "Payment card number is too long"
+why = "For security, an invoice must never show a full card number; ten characters are the most that is accepted."
+fix = "Shorten ram:ApplicableTradeSettlementFinancialCard/ram:ID, for example to the last four digits of the card number."
+reviewed = "2026-12-22"
+
+[rule."BR-52"]
+stylesheet = "EN16931-CII"
+title = "Document reference has no number (BT-122)"
+why = "Each referenced document needs an identifier, so that it can be found. This applies to supporting documents (BG-24), tenders and invoiced objects alike."
+fix = "Fill ram:IssuerAssignedID of that ram:AdditionalReferencedDocument, for example with the document number or file name."
+reviewed = "2026-12-22"
+
+[rule."BR-53"]
+stylesheet = "EN16931-CII"
+title = "VAT total (BT-111) in the accounting currency (BT-6) is missing"
+why = "When the invoice names a currency for VAT accounting (BT-6), that must differ from the invoice currency, and the VAT total must also be given in it."
+fix = "Add a second ram:TaxTotalAmount with currencyID equal to ram:TaxCurrencyCode, or remove ram:TaxCurrencyCode if it is the same as ram:InvoiceCurrencyCode."
+reviewed = "2026-12-22"
+
+[rule."BR-54"]
+stylesheet = "EN16931-CII"
+title = "Item attribute has no name (BT-160) or no value (BT-161)"
+why = "An item attribute, such as size or material, is only useful when both its name and its value are given."
+fix = "Fill both ram:Description, the name, and ram:Value of that ram:ApplicableProductCharacteristic, or remove it."
+reviewed = "2026-12-22"
+
+[rule."BR-55"]
+stylesheet = "EN16931-CII"
+title = "Number of the preceding invoice (BT-25) is missing"
+why = "A reference to an earlier invoice must say which invoice is meant."
+fix = "Fill ram:InvoiceReferencedDocument/ram:IssuerAssignedID with the number of the earlier invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-56"]
+stylesheet = "EN16931-CII"
+title = "VAT ID of the seller's tax representative (BT-63) is missing"
+why = "A tax representative acts for the seller towards the tax office, so its VAT ID must be given."
+fix = "Fill ram:SellerTaxRepresentativeTradeParty/ram:SpecifiedTaxRegistration/ram:ID with the VAT ID, and set its schemeID to VA."
+reviewed = "2026-12-22"
+
+[rule."BR-57"]
+stylesheet = "EN16931-CII"
+title = "Country of the delivery address (BT-80) is missing"
+why = "A delivery address must say in which country it is, because this can decide the VAT treatment."
+fix = "Fill ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID with the two-letter country code."
+reviewed = "2026-12-22"
+
+[rule."BR-61"]
+stylesheet = "EN16931-CII"
+title = "Payment account (BT-84) is missing for a credit transfer"
+why = "Payment means 30 and 58 are credit transfers, and the buyer cannot make one without the account."
+fix = "Fill ram:IBANID, or ram:ProprietaryID for another account number, in ram:PayeePartyCreditorFinancialAccount, or correct ram:TypeCode of that payment block."
+reviewed = "2026-12-22"
+
+[rule."BR-62"]
+stylesheet = "EN16931-CII"
+title = "Seller electronic address (BT-34) has no scheme"
+why = "An electronic address can only be used when it says what kind of address it is."
+fix = "Add the schemeID attribute, with a code from the EAS list, to ram:SellerTradeParty/ram:URIUniversalCommunication/ram:URIID."
+reviewed = "2026-12-22"
+
+[rule."BR-63"]
+stylesheet = "EN16931-CII"
+title = "Buyer electronic address (BT-49) has no scheme"
+why = "An electronic address can only be used when it says what kind of address it is."
+fix = "Add the schemeID attribute, with a code from the EAS list, to ram:BuyerTradeParty/ram:URIUniversalCommunication/ram:URIID."
+reviewed = "2026-12-22"
+
+[rule."BR-64"]
+stylesheet = "EN16931-CII"
+title = "Standard item identifier (BT-157) has no scheme"
+why = "An item number can only be looked up when it says which numbering system it comes from."
+fix = "Add the schemeID attribute to ram:SpecifiedTradeProduct/ram:GlobalID, for example 0160 for a GTIN."
+reviewed = "2026-12-22"
+
+[rule."BR-65"]
+stylesheet = "EN16931-CII"
+title = "Item classification code (BT-158) has no list identifier"
+why = "A classification code can only be understood together with the list that it comes from."
+fix = "Add the listID attribute to ram:DesignatedProductClassification/ram:ClassCode, with a code from the UNTDID 7143 list."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-03"]
+stylesheet = "EN16931-CII"
+title = "Both a tax point date (BT-7) and a tax point date code (BT-8) are given"
+why = "The two say the same thing in different ways, so only one of them is allowed."
+fix = "Keep either ram:TaxPointDate or ram:DueDateTypeCode in the ram:ApplicableTradeTax blocks, and remove the other everywhere."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-04"]
+stylesheet = "EN16931-CII"
+title = "Invoice line has no VAT category (BT-151)"
+why = "Every invoice line must say which VAT category applies to it."
+fix = "Add ram:ApplicableTradeTax to the ram:SpecifiedLineTradeSettlement of each line, with ram:TypeCode VAT and the category code in ram:CategoryCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-05"]
+stylesheet = "EN16931-CII"
+title = "Reason text (BT-97) and code (BT-98) of a document allowance must agree"
+why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-06"]
+stylesheet = "EN16931-CII"
+title = "Reason text (BT-104) and code (BT-105) of a document charge must agree"
+why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-07"]
+stylesheet = "EN16931-CII"
+title = "Reason text (BT-139) and code (BT-140) of a line allowance must agree"
+why = "Both describe the same discount. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-08"]
+stylesheet = "EN16931-CII"
+title = "Reason text (BT-144) and code (BT-145) of a line charge must agree"
+why = "Both describe the same charge. The official rules cannot test this by machine, so a validator does not report it."
+fix = "Compare ram:Reason with the meaning of ram:ReasonCode, and correct the one that is wrong."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-09"]
+stylesheet = "EN16931-CII"
+title = "VAT ID does not start with a country code (BT-31, BT-48, BT-63)"
+why = "The first two letters of a VAT ID show which country issued it."
+fix = "Write ram:SpecifiedTaxRegistration/ram:ID (schemeID VA) with its two-letter country prefix, for example DE or FR; Greece uses EL."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-10"]
+stylesheet = "EN16931-CII"
+title = "Sum of line net amounts (BT-106) is wrong"
+why = "The total of the lines must equal the sum of every invoice line net amount, rounded to two decimals."
+fix = "Set ram:LineTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to the sum of the ram:LineTotalAmount values of all lines."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-11"]
+stylesheet = "EN16931-CII"
+title = "Sum of document-level allowances (BT-107) is wrong or missing"
+why = "The total of the allowances must equal the sum of all allowances given for the whole invoice, rounded to two decimals."
+fix = "Set ram:AllowanceTotalAmount in the totals to the sum of ram:ActualAmount of each document-level ram:SpecifiedTradeAllowanceCharge with ram:ChargeIndicator/udt:Indicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-12"]
+stylesheet = "EN16931-CII"
+title = "Sum of document-level charges (BT-108) is wrong or missing"
+why = "The total of the charges must equal the sum of all charges given for the whole invoice, rounded to two decimals."
+fix = "Set ram:ChargeTotalAmount in the totals to the sum of ram:ActualAmount of each document-level ram:SpecifiedTradeAllowanceCharge with ram:ChargeIndicator/udt:Indicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-13"]
+stylesheet = "EN16931-CII"
+title = "Total without VAT (BT-109) does not match lines, allowances and charges"
+why = "The amount without VAT must equal the line total, minus document-level allowances, plus document-level charges, rounded to two decimals."
+fix = "Recalculate ram:TaxBasisTotalAmount from ram:LineTotalAmount, ram:AllowanceTotalAmount and ram:ChargeTotalAmount."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-14"]
+stylesheet = "EN16931-CII"
+title = "Total VAT (BT-110) is not the sum of the VAT breakdown"
+why = "The invoice VAT total must equal the sum of the VAT amounts in all VAT breakdowns, rounded to two decimals."
+fix = "Set the ram:TaxTotalAmount in the invoice currency to the sum of ram:CalculatedAmount in all ram:ApplicableTradeTax blocks of ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-15"]
+stylesheet = "EN16931-CII"
+title = "Total with VAT (BT-112) is not total without VAT plus VAT"
+why = "The amount with VAT must equal the amount without VAT plus the total VAT in the invoice currency, and the invoice must give exactly one VAT total in that currency."
+fix = "Set ram:GrandTotalAmount to ram:TaxBasisTotalAmount plus the ram:TaxTotalAmount in the invoice currency, rounded to two decimals."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-16"]
+stylesheet = "EN16931-CII"
+title = "Amount due (BT-115) does not match the totals"
+why = "The amount due must equal the total with VAT, minus any amount already paid, plus any rounding amount."
+fix = "Recalculate ram:DuePayableAmount from ram:GrandTotalAmount, ram:TotalPrepaidAmount and ram:RoundingAmount."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-17"]
+stylesheet = "EN16931-CII"
+title = "VAT amount (BT-117) does not match taxable amount and rate"
+why = "In each VAT breakdown, the VAT amount must equal the taxable amount times the rate, rounded to two decimals."
+fix = "Recalculate ram:CalculatedAmount of that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax from its ram:BasisAmount and ram:RateApplicablePercent."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-18"]
+stylesheet = "EN16931-CII"
+title = "The invoice has no VAT breakdown (BG-23)"
+why = "Every invoice must show its VAT per category and rate, even when no VAT is due."
+fix = "Add one ram:ApplicableTradeTax to ram:ApplicableHeaderTradeSettlement for each combination of VAT category and rate used in the invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-19"]
+stylesheet = "EN16931-CII"
+title = "Invoicing period (BG-14) has neither a start (BT-73) nor an end (BT-74)"
+why = "A period says nothing unless at least one of its two dates is given."
+fix = "Fill ram:StartDateTime, ram:EndDateTime or both in the ram:BillingSpecifiedPeriod of ram:ApplicableHeaderTradeSettlement, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-20"]
+stylesheet = "EN16931-CII"
+title = "Line period (BG-26) has neither a start (BT-134) nor an end (BT-135)"
+why = "A period says nothing unless at least one of its two dates is given."
+fix = "Fill ram:StartDateTime, ram:EndDateTime or both in the ram:BillingSpecifiedPeriod of that line, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-21"]
+stylesheet = "EN16931-CII"
+title = "Document-level allowance gives no reason (BT-97 or BT-98)"
+why = "The buyer must be able to see why the whole invoice is reduced; a text, a code or both will do."
+fix = "Add ram:Reason or ram:ReasonCode to the document-level ram:SpecifiedTradeAllowanceCharge that has ram:ChargeIndicator/udt:Indicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-22"]
+stylesheet = "EN16931-CII"
+title = "Document-level charge gives no reason (BT-104 or BT-105)"
+why = "The buyer must be able to see why something is added to the whole invoice; a text, a code or both will do."
+fix = "Add ram:Reason or ram:ReasonCode to the document-level ram:SpecifiedTradeAllowanceCharge that has ram:ChargeIndicator/udt:Indicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-23"]
+stylesheet = "EN16931-CII"
+title = "Line allowance gives no reason (BT-139 or BT-140)"
+why = "The buyer must be able to see why the line is reduced; a text, a code or both will do."
+fix = "Add ram:Reason or ram:ReasonCode to the ram:SpecifiedTradeAllowanceCharge of that line that has ram:ChargeIndicator/udt:Indicator false."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-24"]
+stylesheet = "EN16931-CII"
+title = "Line charge gives no reason (BT-144 or BT-145)"
+why = "The buyer must be able to see why something is added to the line; a text, a code or both will do."
+fix = "Add ram:Reason or ram:ReasonCode to the ram:SpecifiedTradeAllowanceCharge of that line that has ram:ChargeIndicator/udt:Indicator true."
+reviewed = "2026-12-22"
+
+[rule."BR-CO-26"]
+stylesheet = "EN16931-CII"
+title = "Seller has no identifier (BT-29, BT-30 or BT-31)"
+why = "The buyer's system needs at least one identifier to identify the seller."
+fix = "In ram:SellerTradeParty, fill ram:ID, ram:GlobalID, ram:SpecifiedLegalOrganization/ram:ID, or ram:SpecifiedTaxRegistration/ram:ID with schemeID VA."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-01"]
+stylesheet = "EN16931-CII"
+title = "Amount of a document-level allowance (BT-92) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:ActualAmount of the document-level ram:SpecifiedTradeAllowanceCharge with ram:ChargeIndicator/udt:Indicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-02"]
+stylesheet = "EN16931-CII"
+title = "Base amount of a document-level allowance (BT-93) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:BasisAmount of the document-level ram:SpecifiedTradeAllowanceCharge with ram:ChargeIndicator/udt:Indicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-05"]
+stylesheet = "EN16931-CII"
+title = "Amount of a document-level charge (BT-99) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:ActualAmount of the document-level ram:SpecifiedTradeAllowanceCharge with ram:ChargeIndicator/udt:Indicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-06"]
+stylesheet = "EN16931-CII"
+title = "Base amount of a document-level charge (BT-100) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:BasisAmount of the document-level ram:SpecifiedTradeAllowanceCharge with ram:ChargeIndicator/udt:Indicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-09"]
+stylesheet = "EN16931-CII"
+title = "Sum of line net amounts (BT-106) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:LineTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-10"]
+stylesheet = "EN16931-CII"
+title = "Sum of document-level allowances (BT-107) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:AllowanceTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-11"]
+stylesheet = "EN16931-CII"
+title = "Sum of document-level charges (BT-108) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:ChargeTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-12"]
+stylesheet = "EN16931-CII"
+title = "Total without VAT (BT-109) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:TaxBasisTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-13"]
+stylesheet = "EN16931-CII"
+title = "Total VAT (BT-110) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round the ram:TaxTotalAmount in the invoice currency to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-14"]
+stylesheet = "EN16931-CII"
+title = "Total with VAT (BT-112) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:GrandTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-15"]
+stylesheet = "EN16931-CII"
+title = "Total VAT in the accounting currency (BT-111) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round the ram:TaxTotalAmount in the currency of ram:TaxCurrencyCode to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-16"]
+stylesheet = "EN16931-CII"
+title = "Paid amount (BT-113) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:TotalPrepaidAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-17"]
+stylesheet = "EN16931-CII"
+title = "Rounding amount (BT-114) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:RoundingAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-18"]
+stylesheet = "EN16931-CII"
+title = "Amount due (BT-115) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:DuePayableAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-19"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount of a VAT breakdown (BT-116) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:BasisAmount of that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-20"]
+stylesheet = "EN16931-CII"
+title = "VAT amount of a VAT breakdown (BT-117) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:CalculatedAmount of that ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-23"]
+stylesheet = "EN16931-CII"
+title = "Line net amount (BT-131) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount of that line to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-24"]
+stylesheet = "EN16931-CII"
+title = "Amount of a line allowance (BT-136) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:ActualAmount of the ram:SpecifiedTradeAllowanceCharge of that line with ram:ChargeIndicator/udt:Indicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-25"]
+stylesheet = "EN16931-CII"
+title = "Base amount of a line allowance (BT-137) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:BasisAmount of the ram:SpecifiedTradeAllowanceCharge of that line with ram:ChargeIndicator/udt:Indicator false to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-27"]
+stylesheet = "EN16931-CII"
+title = "Amount of a line charge (BT-141) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:ActualAmount of the ram:SpecifiedTradeAllowanceCharge of that line with ram:ChargeIndicator/udt:Indicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+[rule."BR-DEC-28"]
+stylesheet = "EN16931-CII"
+title = "Base amount of a line charge (BT-142) has more than two decimals"
+why = "Only item prices may be more exact; this amount can have at most two digits after the decimal point."
+fix = "Round ram:BasisAmount of the ram:SpecifiedTradeAllowanceCharge of that line with ram:ChargeIndicator/udt:Indicator true to two decimals, and check that the totals still add up."
+reviewed = "2026-12-22"
+
+# --- VAT categories ---
+
+[rule."BR-B-01"]
+stylesheet = "EN16931-CII"
+title = "Split payment VAT (category B) is used outside an Italian domestic invoice"
+why = "Category B exists only for the Italian split payment scheme, so every country code in the invoice must be IT when it is used."
+fix = "Choose another VAT category in the lines, allowances, charges and VAT breakdown, or correct the country code that is not IT."
+reviewed = "2026-12-22"
+
+[rule."BR-B-02"]
+stylesheet = "EN16931-CII"
+title = "Split payment (category B) and standard rate (category S) are mixed"
+why = "One invoice cannot use split payment for some items and the standard VAT rate for others."
+fix = "Use one of the two categories throughout, or issue separate invoices for the split payment items and the standard rated items."
+reviewed = "2026-12-22"
+
+[rule."BR-E-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for category E (BT-118) is missing, repeated or unused"
+why = "The VAT breakdown must have exactly one entry for category E (exempt from VAT) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Keep exactly one ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax with ram:CategoryCode E and add up all category E amounts in it, or remove it if nothing uses E."
+reviewed = "2026-12-22"
+
+[rule."BR-E-02"]
+stylesheet = "EN16931-CII"
+title = "VAT-exempt line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category E (exempt from VAT), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-E-03"]
+stylesheet = "EN16931-CII"
+title = "VAT-exempt document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category E (exempt from VAT), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-E-04"]
+stylesheet = "EN16931-CII"
+title = "VAT-exempt document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category E (exempt from VAT), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-E-05"]
+stylesheet = "EN16931-CII"
+title = "VAT-exempt line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category E (exempt from VAT), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-06"]
+stylesheet = "EN16931-CII"
+title = "VAT-exempt document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category E (exempt from VAT), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-07"]
+stylesheet = "EN16931-CII"
+title = "VAT-exempt document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category E (exempt from VAT), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for VAT-exempt items (BT-116) does not match the lines"
+why = "The taxable amount of category E must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category E ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-E-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for VAT-exempt items (BT-117) must be 0"
+why = "The seller does not charge VAT for category E (exempt from VAT)."
+fix = "Set ram:CalculatedAmount of that ram:ApplicableTradeTax to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-E-10"]
+stylesheet = "EN16931-CII"
+title = "No reason given for VAT-exempt items (BT-120 or BT-121)"
+why = "When no VAT is charged because of category E (exempt from VAT), the VAT breakdown must say why."
+fix = "Add ram:ExemptionReasonCode with a code from the VATEX list, or a short ram:ExemptionReason, to that ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-G-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for category G (BT-118) is missing, repeated or unused"
+why = "The VAT breakdown must have exactly one entry for category G (export outside the EU) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Keep exactly one ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax with ram:CategoryCode G and add up all category G amounts in it, or remove it if nothing uses G."
+reviewed = "2026-12-22"
+
+[rule."BR-G-02"]
+stylesheet = "EN16931-CII"
+title = "Export line: VAT ID of the seller is missing (BT-31 or BT-63)"
+why = "When a line uses category G (export outside the EU), the invoice must give the VAT ID of the seller or of its tax representative."
+fix = "Fill ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID with schemeID VA, or add a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-G-03"]
+stylesheet = "EN16931-CII"
+title = "Export document allowance: VAT ID of the seller is missing (BT-31 or BT-63)"
+why = "When a document-level allowance uses category G (export outside the EU), the invoice must give the VAT ID of the seller or of its tax representative."
+fix = "Fill ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID with schemeID VA, or add a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-G-04"]
+stylesheet = "EN16931-CII"
+title = "Export document charge: VAT ID of the seller is missing (BT-31 or BT-63)"
+why = "When a document-level charge uses category G (export outside the EU), the invoice must give the VAT ID of the seller or of its tax representative."
+fix = "Fill ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID with schemeID VA, or add a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-G-05"]
+stylesheet = "EN16931-CII"
+title = "Export line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category G (export outside the EU), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-06"]
+stylesheet = "EN16931-CII"
+title = "Export document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category G (export outside the EU), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-07"]
+stylesheet = "EN16931-CII"
+title = "Export document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category G (export outside the EU), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for export items (BT-116) does not match the lines"
+why = "The taxable amount of category G must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category G ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-G-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for export items (BT-117) must be 0"
+why = "The seller does not charge VAT for category G (export outside the EU)."
+fix = "Set ram:CalculatedAmount of that ram:ApplicableTradeTax to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-G-10"]
+stylesheet = "EN16931-CII"
+title = "Reason why no VAT is charged is missing for export items (BT-120, BT-121)"
+why = "When no VAT is charged because of category G (export outside the EU), the VAT breakdown must say why."
+fix = "Add ram:ExemptionReasonCode VATEX-EU-G, or a short ram:ExemptionReason, to that ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-O-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for category O (BT-118) is repeated or unused"
+why = "The VAT breakdown must have exactly one entry for category O (not subject to VAT) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Keep exactly one ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax with ram:CategoryCode O and add up all category O amounts in it, or remove it if nothing uses O."
+reviewed = "2026-12-22"
+
+[rule."BR-O-02"]
+stylesheet = "EN16931-CII"
+title = "VAT ID given (BT-31, BT-63, BT-48), but a line has category O"
+why = "When a line uses category O (not subject to VAT), the invoice must not contain a VAT ID of the seller, its tax representative or the buyer."
+fix = "Remove each ram:SpecifiedTaxRegistration/ram:ID with schemeID VA from the seller, tax representative and buyer, or correct the VAT category."
+reviewed = "2026-12-22"
+
+[rule."BR-O-03"]
+stylesheet = "EN16931-CII"
+title = "VAT ID given (BT-31, BT-63, BT-48), but a document allowance has category O"
+why = "When a document-level allowance uses category O (not subject to VAT), the invoice must not contain a VAT ID of the seller, its tax representative or the buyer."
+fix = "Remove each ram:SpecifiedTaxRegistration/ram:ID with schemeID VA from the seller, tax representative and buyer, or correct the VAT category."
+reviewed = "2026-12-22"
+
+[rule."BR-O-04"]
+stylesheet = "EN16931-CII"
+title = "VAT ID given (BT-31, BT-63, BT-48), but a document charge has category O"
+why = "When a document-level charge uses category O (not subject to VAT), the invoice must not contain a VAT ID of the seller, its tax representative or the buyer."
+fix = "Remove each ram:SpecifiedTaxRegistration/ram:ID with schemeID VA from the seller, tax representative and buyer, or correct the VAT category."
+reviewed = "2026-12-22"
+
+[rule."BR-O-05"]
+stylesheet = "EN16931-CII"
+title = "VAT rate (BT-152) given for a line that is not subject to VAT"
+why = "Category O means that the item is outside VAT, so there is no rate, not even 0."
+fix = "Remove ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line, or correct the category code if the item is subject to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-O-06"]
+stylesheet = "EN16931-CII"
+title = "VAT rate (BT-96) given for a document allowance that is not subject to VAT"
+why = "Category O means that the item is outside VAT, so there is no rate, not even 0."
+fix = "Remove ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge, or correct the category code if the item is subject to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-O-07"]
+stylesheet = "EN16931-CII"
+title = "VAT rate (BT-103) given for a document charge that is not subject to VAT"
+why = "Category O means that the item is outside VAT, so there is no rate, not even 0."
+fix = "Remove ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge, or correct the category code if the item is subject to VAT."
+reviewed = "2026-12-22"
+
+[rule."BR-O-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for items not subject to VAT (BT-116) does not match the lines"
+why = "The taxable amount of category O must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category O ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-O-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for items not subject to VAT (BT-117) must be 0"
+why = "The seller does not charge VAT for category O (not subject to VAT)."
+fix = "Set ram:CalculatedAmount of that ram:ApplicableTradeTax to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-O-10"]
+stylesheet = "EN16931-CII"
+title = "No reason given for items not subject to VAT (BT-120 or BT-121)"
+why = "When no VAT is charged because of category O (not subject to VAT), the VAT breakdown must say why."
+fix = "Add ram:ExemptionReasonCode VATEX-EU-O, or a short ram:ExemptionReason, to that ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-O-11"]
+stylesheet = "EN16931-CII"
+title = "Category O (BT-118) is mixed with other VAT breakdowns (BG-23)"
+why = "An invoice that is not subject to VAT cannot contain amounts of any other VAT category."
+fix = "Use category O in every ram:ApplicableTradeTax, or bill the other items in a separate invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-O-12"]
+stylesheet = "EN16931-CII"
+title = "Category O is used, but a line or breakdown has another category (BT-151)"
+why = "An invoice that is not subject to VAT cannot contain lines of any other VAT category."
+fix = "Set ram:CategoryCode to O in the ram:ApplicableTradeTax of every line, or bill the other lines in a separate invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-O-13"]
+stylesheet = "EN16931-CII"
+title = "Category O is used, but an allowance or charge has another VAT category"
+why = "An invoice that is not subject to VAT cannot contain document-level allowances of any other VAT category."
+fix = "Set ram:CategoryTradeTax/ram:CategoryCode to O in every ram:SpecifiedTradeAllowanceCharge, or bill the other items in a separate invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-O-14"]
+stylesheet = "EN16931-CII"
+title = "Category O is used, but a charge or allowance has another VAT category"
+why = "An invoice that is not subject to VAT cannot contain document-level charges of any other VAT category."
+fix = "Set ram:CategoryTradeTax/ram:CategoryCode to O in every ram:SpecifiedTradeAllowanceCharge, or bill the other items in a separate invoice."
+reviewed = "2026-12-22"
+
+[rule."BR-S-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for standard-rated items (BT-118 S) is missing"
+why = "The VAT breakdown must have an entry for category S (standard rate) when a line, allowance or charge uses it."
+fix = "Add a ram:ApplicableTradeTax with ram:CategoryCode S to ram:ApplicableHeaderTradeSettlement for each rate used."
+reviewed = "2026-12-22"
+
+[rule."BR-S-02"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated invoice has no seller VAT or tax ID (BT-31, BT-32, BT-63)"
+why = "When any line is standard rated, the invoice must identify the seller for VAT, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-S-03"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category S (standard rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-S-04"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category S (standard rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-S-05"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated line must have a VAT rate above 0 (BT-152)"
+why = "Category S is for items that are taxed at a normal or reduced rate, so the rate must be more than zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to the rate that applies, or correct the category code if no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-S-06"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated document allowance must have a VAT rate above 0 (BT-96)"
+why = "Category S is for items that are taxed at a normal or reduced rate, so the rate must be more than zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to the rate that applies, or correct the category code if no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-S-07"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated document charge must have a VAT rate above 0 (BT-103)"
+why = "Category S is for items that are taxed at a normal or reduced rate, so the rate must be more than zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to the rate that applies, or correct the category code if no VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-S-08"]
+stylesheet = "EN16931-CII"
+title = "Standard-rated VAT base (BT-116) does not match the lines"
+why = "For each standard VAT rate, the taxable amount in the VAT breakdown must equal the line net amounts at that rate, plus document charges and minus document allowances at that rate."
+fix = "Recalculate ram:BasisAmount of the category S ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement for that rate, and check the category and rate of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-S-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for standard-rated items (BT-117) does not match amount and rate"
+why = "The VAT of a category S entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
+fix = "Recalculate ram:CalculatedAmount of that ram:ApplicableTradeTax from its ram:BasisAmount and ram:RateApplicablePercent."
+reviewed = "2026-12-22"
+
+[rule."BR-S-10"]
+stylesheet = "EN16931-CII"
+title = "Exemption reason (BT-120, BT-121) given for standard-rated items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category S (standard rate)."
+fix = "Remove ram:ExemptionReason and ram:ExemptionReasonCode from that ram:ApplicableTradeTax, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for category Z (BT-118) is missing, repeated or unused"
+why = "The VAT breakdown must have exactly one entry for category Z (zero rate) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Keep exactly one ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax with ram:CategoryCode Z and add up all category Z amounts in it, or remove it if nothing uses Z."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-02"]
+stylesheet = "EN16931-CII"
+title = "Zero-rated line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category Z (zero rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-03"]
+stylesheet = "EN16931-CII"
+title = "Zero-rated document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category Z (zero rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-04"]
+stylesheet = "EN16931-CII"
+title = "Zero-rated document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category Z (zero rate), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-05"]
+stylesheet = "EN16931-CII"
+title = "Zero-rated line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category Z (zero rate), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-06"]
+stylesheet = "EN16931-CII"
+title = "Zero-rated document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category Z (zero rate), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-07"]
+stylesheet = "EN16931-CII"
+title = "Zero-rated document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category Z (zero rate), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for zero-rated items (BT-116) does not match the lines"
+why = "The taxable amount of category Z must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category Z ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for zero-rated items (BT-117) must be 0"
+why = "The seller does not charge VAT for category Z (zero rate)."
+fix = "Set ram:CalculatedAmount of that ram:ApplicableTradeTax to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-Z-10"]
+stylesheet = "EN16931-CII"
+title = "Exemption reason (BT-120, BT-121) given for zero-rated items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category Z (zero rate)."
+fix = "Remove ram:ExemptionReason and ram:ExemptionReasonCode from that ram:ApplicableTradeTax, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for category AE (BT-118) is missing, repeated or unused"
+why = "The VAT breakdown must have exactly one entry for category AE (reverse charge) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Keep exactly one ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax with ram:CategoryCode AE and add up all category AE amounts in it, or remove it if nothing uses AE."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-02"]
+stylesheet = "EN16931-CII"
+title = "Reverse charge line: tax ID of the seller or buyer is missing"
+why = "When a line uses reverse charge, the buyer pays the VAT, so the invoice must identify both the seller (BT-31, BT-32 or BT-63) and the buyer (BT-48 or BT-47)."
+fix = "Fill ram:SpecifiedTaxRegistration/ram:ID with schemeID VA for the seller and the buyer; for the buyer, ram:SpecifiedLegalOrganization/ram:ID is accepted too."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-03"]
+stylesheet = "EN16931-CII"
+title = "Reverse charge document allowance: tax ID of the seller or buyer is missing"
+why = "When a document-level allowance uses reverse charge, the buyer pays the VAT, so the invoice must identify both the seller (BT-31, BT-32 or BT-63) and the buyer (BT-48 or BT-47)."
+fix = "Fill ram:SpecifiedTaxRegistration/ram:ID with schemeID VA for the seller and the buyer; for the buyer, ram:SpecifiedLegalOrganization/ram:ID is accepted too."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-04"]
+stylesheet = "EN16931-CII"
+title = "Reverse charge document charge: tax ID of the seller or buyer is missing"
+why = "When a document-level charge uses reverse charge, the buyer pays the VAT, so the invoice must identify both the seller (BT-31, BT-32 or BT-63) and the buyer (BT-48 or BT-47)."
+fix = "Fill ram:SpecifiedTaxRegistration/ram:ID with schemeID VA for the seller and the buyer; for the buyer, ram:SpecifiedLegalOrganization/ram:ID is accepted too."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-05"]
+stylesheet = "EN16931-CII"
+title = "Reverse charge line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category AE (reverse charge), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-06"]
+stylesheet = "EN16931-CII"
+title = "Reverse charge document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category AE (reverse charge), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-07"]
+stylesheet = "EN16931-CII"
+title = "Reverse charge document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category AE (reverse charge), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for reverse charge items (BT-116) does not match the lines"
+why = "The taxable amount of category AE must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category AE ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for reverse charge items (BT-117) must be 0"
+why = "The seller does not charge VAT for category AE (reverse charge)."
+fix = "Set ram:CalculatedAmount of that ram:ApplicableTradeTax to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-AE-10"]
+stylesheet = "EN16931-CII"
+title = "No reason given for reverse charge items (BT-120 or BT-121)"
+why = "When no VAT is charged because of category AE (reverse charge), the VAT breakdown must say why."
+fix = "Add ram:ExemptionReasonCode VATEX-EU-AE, or a short ram:ExemptionReason, to that ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for IGIC items (BT-118 L) is missing"
+why = "The VAT breakdown must have an entry for category L (IGIC, the tax of the Canary Islands) when a line, allowance or charge uses it."
+fix = "Add a ram:ApplicableTradeTax with ram:CategoryCode L to ram:ApplicableHeaderTradeSettlement for each rate used."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-02"]
+stylesheet = "EN16931-CII"
+title = "IGIC line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category L (IGIC, the tax of the Canary Islands), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-03"]
+stylesheet = "EN16931-CII"
+title = "IGIC document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category L (IGIC, the tax of the Canary Islands), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-04"]
+stylesheet = "EN16931-CII"
+title = "IGIC document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category L (IGIC, the tax of the Canary Islands), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-05"]
+stylesheet = "EN16931-CII"
+title = "IGIC line must have a rate above 0 (BT-152)"
+why = "Category L (IGIC, the tax of the Canary Islands) needs a rate of more than zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to the rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-06"]
+stylesheet = "EN16931-CII"
+title = "IGIC document allowance must have a rate above 0 (BT-96)"
+why = "Category L (IGIC, the tax of the Canary Islands) needs a rate of more than zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to the rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-07"]
+stylesheet = "EN16931-CII"
+title = "IGIC document charge must have a rate above 0 (BT-103)"
+why = "Category L (IGIC, the tax of the Canary Islands) needs a rate of more than zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to the rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for IGIC items (BT-116) does not match the lines"
+why = "For each rate of category L, the taxable amount must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category L ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement for that rate, and check the category and rate of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for IGIC items (BT-117) does not match amount and rate"
+why = "The VAT of a category L entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
+fix = "Recalculate ram:CalculatedAmount of that ram:ApplicableTradeTax from its ram:BasisAmount and ram:RateApplicablePercent."
+reviewed = "2026-12-22"
+
+[rule."BR-AF-10"]
+stylesheet = "EN16931-CII"
+title = "Exemption reason (BT-120, BT-121) given for IGIC items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category L (IGIC, the tax of the Canary Islands)."
+fix = "Remove ram:ExemptionReason and ram:ExemptionReasonCode from that ram:ApplicableTradeTax, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for IPSI items (BT-118 M) is missing"
+why = "The VAT breakdown must have an entry for category M (IPSI, the tax of Ceuta and Melilla) when a line, allowance or charge uses it."
+fix = "Add a ram:ApplicableTradeTax with ram:CategoryCode M to ram:ApplicableHeaderTradeSettlement for each rate used."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-02"]
+stylesheet = "EN16931-CII"
+title = "IPSI line: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a line uses VAT category M (IPSI, the tax of Ceuta and Melilla), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-03"]
+stylesheet = "EN16931-CII"
+title = "IPSI document allowance: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level allowance uses VAT category M (IPSI, the tax of Ceuta and Melilla), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-04"]
+stylesheet = "EN16931-CII"
+title = "IPSI document charge: no tax ID of the seller (BT-31, BT-32, BT-63)"
+why = "When a document-level charge uses VAT category M (IPSI, the tax of Ceuta and Melilla), the invoice must identify the seller for tax, directly or through a tax representative."
+fix = "Add the seller's VAT ID (schemeID VA) or tax number (schemeID FC) in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID, or a ram:SellerTaxRepresentativeTradeParty with a VAT ID."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-05"]
+stylesheet = "EN16931-CII"
+title = "IPSI line has no valid rate (BT-152)"
+why = "Category M (IPSI, the tax of Ceuta and Melilla) needs a rate of zero or more."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to the rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-06"]
+stylesheet = "EN16931-CII"
+title = "IPSI document allowance has no valid rate (BT-96)"
+why = "Category M (IPSI, the tax of Ceuta and Melilla) needs a rate of zero or more."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to the rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-07"]
+stylesheet = "EN16931-CII"
+title = "IPSI document charge has no valid rate (BT-103)"
+why = "Category M (IPSI, the tax of Ceuta and Melilla) needs a rate of zero or more."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to the rate that applies."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for IPSI items (BT-116) does not match the lines"
+why = "For each rate of category M, the taxable amount must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category M ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement for that rate, and check the category and rate of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for IPSI items (BT-117) does not match amount and rate"
+why = "The VAT of a category M entry must be its taxable amount times its rate; a difference of less than 1 is accepted."
+fix = "Recalculate ram:CalculatedAmount of that ram:ApplicableTradeTax from its ram:BasisAmount and ram:RateApplicablePercent."
+reviewed = "2026-12-22"
+
+[rule."BR-AG-10"]
+stylesheet = "EN16931-CII"
+title = "Exemption reason (BT-120, BT-121) given for IPSI items"
+why = "An exemption reason explains why an item is free of VAT, which does not fit category M (IPSI, the tax of Ceuta and Melilla)."
+fix = "Remove ram:ExemptionReason and ram:ExemptionReasonCode from that ram:ApplicableTradeTax, or correct its category code."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-01"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdown for category K (BT-118) is missing, repeated or unused"
+why = "The VAT breakdown must have exactly one entry for category K (intra-community supply) when a line, allowance or charge uses it, and none when nothing does."
+fix = "Keep exactly one ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax with ram:CategoryCode K and add up all category K amounts in it, or remove it if nothing uses K."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-02"]
+stylesheet = "EN16931-CII"
+title = "Intra-community line: VAT ID of the seller or buyer is missing"
+why = "When a line uses category K, the invoice needs the VAT ID of the seller or its tax representative (BT-31 or BT-63) and of the buyer (BT-48)."
+fix = "Fill ram:SpecifiedTaxRegistration/ram:ID, with schemeID VA, for both the seller and the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-03"]
+stylesheet = "EN16931-CII"
+title = "Intra-community document allowance: VAT ID of the seller or buyer is missing"
+why = "When a document-level allowance uses category K, the invoice needs the VAT ID of the seller or its tax representative (BT-31 or BT-63) and of the buyer (BT-48)."
+fix = "Fill ram:SpecifiedTaxRegistration/ram:ID, with schemeID VA, for both the seller and the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-04"]
+stylesheet = "EN16931-CII"
+title = "Intra-community document charge: VAT ID of the seller or buyer is missing"
+why = "When a document-level charge uses category K, the invoice needs the VAT ID of the seller or its tax representative (BT-31 or BT-63) and of the buyer (BT-48)."
+fix = "Fill ram:SpecifiedTaxRegistration/ram:ID, with schemeID VA, for both the seller and the buyer."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-05"]
+stylesheet = "EN16931-CII"
+title = "Intra-community line must have VAT rate 0 (BT-152)"
+why = "The seller does not add VAT for category K (intra-community supply), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:ApplicableTradeTax of that line to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-06"]
+stylesheet = "EN16931-CII"
+title = "Intra-community document allowance must have VAT rate 0 (BT-96)"
+why = "The seller does not add VAT for category K (intra-community supply), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-07"]
+stylesheet = "EN16931-CII"
+title = "Intra-community document charge must have VAT rate 0 (BT-103)"
+why = "The seller does not add VAT for category K (intra-community supply), so the rate must be given as zero."
+fix = "Set ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge to 0, or correct the category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-08"]
+stylesheet = "EN16931-CII"
+title = "Taxable amount for intra-community items (BT-116) does not match the lines"
+why = "The taxable amount of category K must equal the net amounts of its lines, plus its document-level charges, minus its document-level allowances."
+fix = "Recalculate ram:BasisAmount of the category K ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement, and check the category code of each line, allowance and charge."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-09"]
+stylesheet = "EN16931-CII"
+title = "VAT amount for intra-community items (BT-117) must be 0"
+why = "The seller does not charge VAT for category K (intra-community supply)."
+fix = "Set ram:CalculatedAmount of that ram:ApplicableTradeTax to 0, or correct its category code if VAT is due."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-10"]
+stylesheet = "EN16931-CII"
+title = "No reason given for intra-community items (BT-120 or BT-121)"
+why = "When no VAT is charged because of category K (intra-community supply), the VAT breakdown must say why."
+fix = "Add ram:ExemptionReasonCode VATEX-EU-IC, or a short ram:ExemptionReason, to that ram:ApplicableTradeTax in ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-11"]
+stylesheet = "EN16931-CII"
+title = "Intra-community supply has no delivery date (BT-72) or period (BG-14)"
+why = "The date of the supply decides in which period both sides report it."
+fix = "Fill ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime with the date of the delivery, or add a ram:BillingSpecifiedPeriod with its dates to ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."BR-IC-12"]
+stylesheet = "EN16931-CII"
+title = "Intra-community supply has no delivery country (BT-80)"
+why = "The goods must go to another EU country, so the invoice must say to which one."
+fix = "Fill ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID with the two-letter country code."
+reviewed = "2026-12-22"
+
+# --- Code lists ---
+
+[rule."BR-CL-01"]
+stylesheet = "EN16931-CII"
+title = "Document type code (BT-3) is not valid"
+why = "The code must come from the invoice and credit note codes of the UNTDID 1001 list, and must fit the kind of document."
+fix = "Correct rsm:ExchangedDocument/ram:TypeCode, for example to 380 for an invoice or 381 for a credit note."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-03"]
+stylesheet = "EN16931-CII"
+title = "Currency of a VAT total is not a valid ISO 4217 code"
+why = "The currencyID of a VAT total must be a three-letter code from the ISO 4217 list."
+fix = "Correct the currencyID attribute of that ram:TaxTotalAmount, for example to EUR; use capitals and no spaces."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-04"]
+stylesheet = "EN16931-CII"
+title = "Invoice currency (BT-5) is not a valid ISO 4217 code"
+why = "The currency must be a three-letter code from the ISO 4217 list."
+fix = "Correct ram:InvoiceCurrencyCode, for example to EUR; use capitals and no spaces."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-05"]
+stylesheet = "EN16931-CII"
+title = "VAT accounting currency (BT-6) is not a valid ISO 4217 code"
+why = "The currency must be a three-letter code from the ISO 4217 list."
+fix = "Correct ram:TaxCurrencyCode, for example to EUR, or remove it when VAT is reported in the invoice currency."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-06"]
+stylesheet = "EN16931-CII"
+title = "Tax point date code (BT-8) is not valid"
+why = "In this format only three codes are allowed: 5 (invoice date), 29 (delivery date) and 72 (payment date)."
+fix = "Set ram:DueDateTypeCode to 5, 29 or 72, or remove it."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-07"]
+stylesheet = "EN16931-CII"
+title = "Scheme of the invoiced object identifier is not valid"
+why = "The scheme must be a code from the UNTDID 1153 list, which says what kind of number is given."
+fix = "Correct ram:ReferenceTypeCode of the ram:AdditionalReferencedDocument with ram:TypeCode 130, or remove ram:ReferenceTypeCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-08"]
+stylesheet = "EN16931-CII"
+title = "Invoice note has an unknown subject code"
+why = "The subject code of a note must come from the UNTDID 4451 list."
+fix = "Correct ram:IncludedNote/ram:SubjectCode, for example to AAI for general information, or remove ram:SubjectCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-10"]
+stylesheet = "EN16931-CII"
+title = "Scheme of a party identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of ram:GlobalID, or give a number without a scheme in ram:ID instead."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-11"]
+stylesheet = "EN16931-CII"
+title = "Scheme of a registration number (BT-30, BT-47, BT-61) is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of ram:SpecifiedLegalOrganization/ram:ID, or remove the attribute if the number has no scheme."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-13"]
+stylesheet = "EN16931-CII"
+title = "List of an item classification code is not valid"
+why = "The list identifier must be a code from the UNTDID 7143 list."
+fix = "Correct the listID of ram:DesignatedProductClassification/ram:ClassCode."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-14"]
+stylesheet = "EN16931-CII"
+title = "Country code is not a valid ISO 3166-1 code"
+why = "Country codes in the invoice must come from the ISO 3166-1 alpha-2 list."
+fix = "Use the two-letter ISO 3166-1 alpha-2 code in capitals, without spaces, in ram:PostalTradeAddress/ram:CountryID."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-15"]
+stylesheet = "EN16931-CII"
+title = "Country of origin of the item (BT-159) is not a valid country code"
+why = "The code must come from the ISO 3166-1 alpha-2 list."
+fix = "Use the two-letter code in capitals, without spaces, in ram:SpecifiedTradeProduct/ram:OriginTradeCountry/ram:ID."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-16"]
+stylesheet = "EN16931-CII"
+title = "Payment means code (BT-81) is not valid"
+why = "The code must come from the UNTDID 4461 list."
+fix = "Correct ram:TypeCode of that ram:SpecifiedTradeSettlementPaymentMeans, for example to 30 for a credit transfer or 58 for a SEPA credit transfer."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-17"]
+stylesheet = "EN16931-CII"
+title = "VAT category code of an allowance or charge (BT-95, BT-102) is not valid"
+why = "Only the codes AE, B, E, G, K, L, M, O, S and Z are allowed."
+fix = "Correct ram:CategoryTradeTax/ram:CategoryCode at the reported location, for example to S for the standard rate."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-18"]
+stylesheet = "EN16931-CII"
+title = "VAT category code (BT-118 or BT-151) is not valid"
+why = "Only the codes AE, B, E, G, K, L, M, O, S and Z are allowed, in the lines and in the VAT breakdown."
+fix = "Correct ram:ApplicableTradeTax/ram:CategoryCode at the reported location, for example to S for the standard rate."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-19"]
+stylesheet = "EN16931-CII"
+title = "Reason code of an allowance (BT-98 or BT-140) is not valid"
+why = "The code must come from the UNTDID 5189 list; charges use a different list."
+fix = "Correct ram:ReasonCode, for example to 95 for a discount, or give only ram:Reason as text."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-20"]
+stylesheet = "EN16931-CII"
+title = "Reason code of a charge (BT-105 or BT-145) is not valid"
+why = "The code must come from the UNTDID 7161 list; allowances use a different list."
+fix = "Correct ram:ReasonCode, for example to FC for freight, or give only ram:Reason as text."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-21"]
+stylesheet = "EN16931-CII"
+title = "Scheme of the standard item identifier (BT-157) is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of ram:SpecifiedTradeProduct/ram:GlobalID, for example to 0160 for a GTIN."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-22"]
+stylesheet = "EN16931-CII"
+title = "VAT exemption reason code (BT-121) is not valid"
+why = "The code must come from the VATEX code list of the European Commission."
+fix = "Correct ram:ExemptionReasonCode, for example to VATEX-EU-AE for reverse charge, or give only ram:ExemptionReason as text."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-23"]
+stylesheet = "EN16931-CII"
+title = "Unit code of a quantity (BT-129 or BT-149) is not valid"
+why = "The unit must be a code from UN/ECE Recommendation 20 or 21; a word such as piece or hour is not a code."
+fix = "Correct the unitCode attribute at the reported location, for example to C62 for units, HUR for hours or KGM for kilograms."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-24"]
+stylesheet = "EN16931-CII"
+title = "File type of an attachment is not allowed"
+why = "Only PDF, PNG, JPEG, CSV, Excel (xlsx) and OpenDocument spreadsheet files can be attached."
+fix = "Convert the file to one of these types and set the mimeCode of ram:AttachmentBinaryObject to match, for example application/pdf."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-25"]
+stylesheet = "EN16931-CII"
+title = "Scheme of an electronic address (BT-34 or BT-49) is not valid"
+why = "The scheme must be a code from the EAS list of electronic address schemes."
+fix = "Correct the schemeID of ram:URIUniversalCommunication/ram:URIID, for example to 0088 for a GLN."
+reviewed = "2026-12-22"
+
+[rule."BR-CL-26"]
+stylesheet = "EN16931-CII"
+title = "Scheme of the delivery location identifier is not valid"
+why = "The scheme must be a four-digit code from the ISO 6523 list."
+fix = "Correct the schemeID of ram:ShipToTradeParty/ram:GlobalID, for example to 0088 for a GLN."
+reviewed = "2026-12-22"
+
+# --- CII structure ---
+
+[rule."CII-SR-009"]
+stylesheet = "EN16931-CII"
+title = "Specification identifier (BT-24) is missing or repeated"
+why = "The invoice must name exactly one specification, so that the receiver knows which rules it follows."
+fix = "Keep exactly one ram:GuidelineSpecifiedDocumentContextParameter, with one ram:ID, in rsm:ExchangedDocumentContext."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-010"]
+stylesheet = "EN16931-CII"
+title = "Specification block does not have exactly one identifier (BT-24)"
+why = "The invoice must name exactly one specification, so that the receiver knows which rules it follows."
+fix = "Keep exactly one ram:ID in ram:GuidelineSpecifiedDocumentContextParameter."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-014"]
+stylesheet = "EN16931-CII"
+title = "Document type code (BT-3) is missing or repeated"
+why = "The code says what kind of document this is, so there must be exactly one."
+fix = "Keep exactly one rsm:ExchangedDocument/ram:TypeCode, for example 380 for an invoice or 381 for a credit note."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-046"]
+stylesheet = "EN16931-CII"
+title = "Standard item identifier (BT-157) needs a scheme"
+why = "An item number can only be looked up when it says which numbering system it comes from."
+fix = "Add the schemeID attribute to ram:SpecifiedTradeProduct/ram:GlobalID, for example 0160 for a GTIN."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-069"]
+stylesheet = "EN16931-CII"
+title = "Item attribute does not have exactly one name (BT-160)"
+why = "An item attribute, such as size or material, is one pair of a name and a value."
+fix = "Keep exactly one ram:Description in that ram:ApplicableProductCharacteristic; use a block of its own for each attribute."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-072"]
+stylesheet = "EN16931-CII"
+title = "Item attribute does not have exactly one value (BT-161)"
+why = "An item attribute, such as size or material, is one pair of a name and a value."
+fix = "Keep exactly one ram:Value in that ram:ApplicableProductCharacteristic; use a block of its own for each attribute."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-090"]
+stylesheet = "EN16931-CII"
+title = "Country of origin of an item (BT-159) does not have exactly one code"
+why = "A country of origin block without its code says nothing, and an item has only one country of origin here."
+fix = "Keep exactly one ram:ID, the two-letter code, in ram:OriginTradeCountry, or remove the block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-439"]
+stylesheet = "EN16931-CII"
+title = "Line does not have exactly one item net price (BT-146)"
+why = "Every line must state the price of one unit without VAT, and only one such price can apply."
+fix = "Keep exactly one ram:NetPriceProductTradePrice/ram:ChargeAmount in the ram:SpecifiedLineTradeAgreement of the line."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-440"]
+stylesheet = "EN16931-CII"
+title = "Price discount has more than one amount"
+why = "The discount on a price is one amount per unit."
+fix = "Add the amounts together in one ram:ActualAmount in ram:GrossPriceProductTradePrice/ram:AppliedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-441"]
+stylesheet = "EN16931-CII"
+title = "Item net price (BT-146) is given more than once on a line"
+why = "Only one price can apply to a line."
+fix = "Keep one ram:NetPriceProductTradePrice/ram:ChargeAmount; split the line if parts of it have different prices."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-455"]
+stylesheet = "EN16931-CII"
+title = "Seller has more than one contact (BG-6)"
+why = "The invoice can name only one contact of the seller."
+fix = "Keep one ram:DefinedTradeContact in ram:SellerTradeParty."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-456"]
+stylesheet = "EN16931-CII"
+title = "Buyer has more than one contact"
+why = "The invoice can name only one contact of the buyer."
+fix = "Keep one ram:DefinedTradeContact in ram:BuyerTradeParty."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-459"]
+stylesheet = "EN16931-CII"
+title = "Seller has more than one electronic address (BT-34)"
+why = "The seller can be reached at only one electronic address in an invoice."
+fix = "Keep one ram:URIUniversalCommunication in ram:SellerTradeParty."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-460"]
+stylesheet = "EN16931-CII"
+title = "Buyer has more than one electronic address (BT-49)"
+why = "The invoice is sent to one electronic address."
+fix = "Keep one ram:URIUniversalCommunication in ram:BuyerTradeParty."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-461"]
+stylesheet = "EN16931-CII"
+title = "Tax point date (BT-7) is given more than once"
+why = "The whole invoice has one tax point date, even when it has several VAT breakdowns."
+fix = "Keep ram:TaxPointDate in only one ram:ApplicableTradeTax of ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-462"]
+stylesheet = "EN16931-CII"
+title = "VAT breakdowns have different tax point date codes (BT-8)"
+why = "The code applies to the whole invoice, so it must be the same wherever it is given."
+fix = "Give ram:DueDateTypeCode the same value in every ram:ApplicableTradeTax of ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-463"]
+stylesheet = "EN16931-CII"
+title = "Allowance (BG-20) or charge (BG-21) does not say which of the two it is"
+why = "The indicator decides whether the amount is subtracted or added."
+fix = "Add ram:ChargeIndicator/udt:Indicator to that ram:SpecifiedTradeAllowanceCharge: false for an allowance, true for a charge."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-467"]
+stylesheet = "EN16931-CII"
+title = "Payment blocks have different payment means codes (BT-81)"
+why = "An invoice can repeat the payment block, for example for a second account, but always with the same way of paying."
+fix = "Give ram:TypeCode the same value in every ram:SpecifiedTradeSettlementPaymentMeans, or keep only one block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-468"]
+stylesheet = "EN16931-CII"
+title = "Payment blocks have different payment means texts (BT-82)"
+why = "An invoice can repeat the payment block, for example for a second account, but always with the same way of paying."
+fix = "Give ram:Information the same text in every ram:SpecifiedTradeSettlementPaymentMeans, or keep only one block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-469"]
+stylesheet = "EN16931-CII"
+title = "Payment reference (BT-83) is given more than once"
+why = "The buyer quotes one reference in the payment, so there can be only one."
+fix = "Keep one ram:PaymentReference in ram:ApplicableHeaderTradeSettlement."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-470"]
+stylesheet = "EN16931-CII"
+title = "Credit transfer has no payment account (BT-84)"
+why = "Payment means 30 and 58 are credit transfers, and the buyer cannot make one without the account."
+fix = "Fill ram:PayeePartyCreditorFinancialAccount/ram:IBANID, or ram:ProprietaryID for another account number, or correct ram:TypeCode of that payment block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-471"]
+stylesheet = "EN16931-CII"
+title = "Allowance (BG-20) or charge (BG-21) has more than one VAT rate"
+why = "The amount changes the VAT base of one category and rate, so it can name only that one."
+fix = "Keep one rate, as ram:RateApplicablePercent in the ram:CategoryTradeTax of that ram:SpecifiedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-472"]
+stylesheet = "EN16931-CII"
+title = "Allowance (BG-20) or charge (BG-21) has more than one VAT category"
+why = "The amount changes the VAT base of one category, so it can name only that one."
+fix = "Keep one ram:CategoryTradeTax in that ram:SpecifiedTradeAllowanceCharge; if the amount belongs to several categories, give one such block for each."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-473"]
+stylesheet = "EN16931-CII"
+title = "Allowance or charge has more than one amount (BT-92, BT-99)"
+why = "Each allowance or charge is one amount."
+fix = "Keep one ram:ActualAmount in that ram:SpecifiedTradeAllowanceCharge, and give a further amount in a block of its own."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-477"]
+stylesheet = "EN16931-CII"
+title = "Sum of line net amounts (BT-106) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:LineTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-478"]
+stylesheet = "EN16931-CII"
+title = "Sum of document-level charges (BT-108) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:ChargeTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-479"]
+stylesheet = "EN16931-CII"
+title = "Sum of document-level allowances (BT-107) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:AllowanceTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-480"]
+stylesheet = "EN16931-CII"
+title = "Total without VAT (BT-109) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:TaxBasisTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-481"]
+stylesheet = "EN16931-CII"
+title = "Rounding amount (BT-114) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:RoundingAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-482"]
+stylesheet = "EN16931-CII"
+title = "Total with VAT (BT-112) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:GrandTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-483"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:InformationAmount, and repeating it is an error."
+fix = "Remove every ram:InformationAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-484"]
+stylesheet = "EN16931-CII"
+title = "Paid amount (BT-113) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:TotalPrepaidAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-485"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:TotalDiscountAmount, and repeating it is an error."
+fix = "Remove every ram:TotalDiscountAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-486"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:TotalAllowanceChargeAmount, and repeating it is an error."
+fix = "Remove every ram:TotalAllowanceChargeAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-487"]
+stylesheet = "EN16931-CII"
+title = "Amount due (BT-115) is given more than once"
+why = "Each amount can appear only once in the totals."
+fix = "Keep one ram:DuePayableAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation, with the correct amount."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-488"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:RetailValueExcludingTaxInformationAmount, and repeating it is an error."
+fix = "Remove every ram:RetailValueExcludingTaxInformationAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-489"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:TotalDepositFeeInformationAmount, and repeating it is an error."
+fix = "Remove every ram:TotalDepositFeeInformationAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-490"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:ProductValueExcludingTobaccoTaxInformationAmount, and repeating it is an error."
+fix = "Remove every ram:ProductValueExcludingTobaccoTaxInformationAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-491"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:TotalRetailValueInformationAmount, and repeating it is an error."
+fix = "Remove every ram:TotalRetailValueInformationAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-492"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:GrossLineTotalAmount, and repeating it is an error."
+fix = "Remove every ram:GrossLineTotalAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-493"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:NetLineTotalAmount, and repeating it is an error."
+fix = "Remove every ram:NetLineTotalAmount from the totals block."
+reviewed = "2026-12-22"
+
+[rule."CII-SR-494"]
+stylesheet = "EN16931-CII"
+title = "An extra total is given more than once"
+why = "EN 16931 has no use for ram:NetIncludingTaxesLineTotalAmount, and repeating it is an error."
+fix = "Remove every ram:NetIncludingTaxesLineTotalAmount from the totals block."
+reviewed = "2026-12-22"
+
+# --- CII parts that EN 16931 leaves out ---
+
+[rule."CII-DT-001"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeName, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeName attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-002"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeAgencyName, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeAgencyName attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-003"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeDataURI, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeDataURI attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-004"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeURI, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeURI attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-005"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeID, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeID attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-006"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeAgencyID, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeAgencyID attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-007"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeVersionID, which is not allowed here"
+why = "Specification identifier, invoice number, line number and the seller's item number are plain values without attributes."
+fix = "Remove the schemeVersionID attribute from the element at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-008"]
+stylesheet = "EN16931-CII"
+title = "Type code has the attribute name"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the name attribute from the ram:TypeCode at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-009"]
+stylesheet = "EN16931-CII"
+title = "Type code has the attribute listURI"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the listURI attribute from the ram:TypeCode at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-010"]
+stylesheet = "EN16931-CII"
+title = "Document type code has the attribute listID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the listID attribute from rsm:ExchangedDocument/ram:TypeCode."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-011"]
+stylesheet = "EN16931-CII"
+title = "Document type code has the attribute listAgencyID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the listAgencyID attribute from rsm:ExchangedDocument/ram:TypeCode."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-012"]
+stylesheet = "EN16931-CII"
+title = "Document type code has the attribute listVersionID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the listVersionID attribute from rsm:ExchangedDocument/ram:TypeCode."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-013"]
+stylesheet = "EN16931-CII"
+title = "Root element has the attribute languageID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the languageID attribute from rsm:CrossIndustryInvoice."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-014"]
+stylesheet = "EN16931-CII"
+title = "Root element has the attribute languageLocaleID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the languageLocaleID attribute from rsm:CrossIndustryInvoice."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-015"]
+stylesheet = "EN16931-CII"
+title = "Document reference has a web address, which is not allowed here"
+why = "Only a supporting document can have a web address."
+fix = "Remove ram:URIID from that reference. For a supporting document, use ram:AdditionalReferencedDocument with ram:TypeCode 916."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-016"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains StatusCode"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:StatusCode from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-017"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains CopyIndicator"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:CopyIndicator from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-018"]
+stylesheet = "EN16931-CII"
+title = "Document reference has a type code that is not allowed"
+why = "Only additional documents have a type code: 50 for a tender or lot, 130 for an invoiced object and 916 for a supporting document."
+fix = "Remove ram:TypeCode from that reference, or, in ram:AdditionalReferencedDocument, set it to 50, 130 or 916."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-019"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains GlobalID"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:GlobalID from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-020"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains RevisionID"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:RevisionID from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-021"]
+stylesheet = "EN16931-CII"
+title = "Document reference has a name, which is not allowed here"
+why = "Only a supporting document can have a description."
+fix = "Remove ram:Name from that reference. For a supporting document, use ram:AdditionalReferencedDocument with ram:TypeCode 916."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-022"]
+stylesheet = "EN16931-CII"
+title = "Document reference has an attached file, which is not allowed here"
+why = "Only a supporting document can contain a file."
+fix = "Move ram:AttachmentBinaryObject to an ram:AdditionalReferencedDocument with ram:TypeCode 916."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-023"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains Information"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:Information from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-024"]
+stylesheet = "EN16931-CII"
+title = "Document reference has a reference type, which is not allowed here"
+why = "Only the identifier of an invoiced object can say what kind of number it is."
+fix = "Remove ram:ReferenceTypeCode from that reference. For an invoiced object, use ram:AdditionalReferencedDocument with ram:TypeCode 130."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-025"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains SectionName"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:SectionName from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-026"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains PreviousRevisionID"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:PreviousRevisionID from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-027"]
+stylesheet = "EN16931-CII"
+title = "Document reference has a date, which is not allowed here"
+why = "Only the reference to an earlier invoice can have a date."
+fix = "Remove ram:FormattedIssueDateTime from that reference; it is allowed only in ram:InvoiceReferencedDocument."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-028"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains EffectiveSpecifiedPeriod"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:EffectiveSpecifiedPeriod from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-029"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains IssuerTradeParty"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:IssuerTradeParty from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-030"]
+stylesheet = "EN16931-CII"
+title = "Document reference contains AttachedSpecifiedBinaryFile"
+why = "EN 16931 uses only a part of the CII format, and this element is not in that part."
+fix = "Remove ram:AttachedSpecifiedBinaryFile from the document reference at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-031"]
+stylesheet = "EN16931-CII"
+title = "Amount has the attribute currencyID"
+why = "All amounts are in the invoice currency; only the VAT totals in ram:TaxTotalAmount say which currency they are in."
+fix = "Remove the currencyID attribute from the amount at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-032"]
+stylesheet = "EN16931-CII"
+title = "Amount has the attribute currencyCodeListVersionID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the currencyCodeListVersionID attribute from the amount at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-033"]
+stylesheet = "EN16931-CII"
+title = "Price quantity has a unit, but the invoiced quantity has none (BT-130)"
+why = "A price can be compared with the invoiced quantity only when that quantity has a unit too."
+fix = "Add the unitCode attribute to ram:SpecifiedLineTradeDelivery/ram:BilledQuantity, for example C62 for units or HUR for hours."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-034"]
+stylesheet = "EN16931-CII"
+title = "Quantity has the attribute unitCodeListID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the unitCodeListID attribute from the quantity at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-035"]
+stylesheet = "EN16931-CII"
+title = "Quantity has the attribute unitCodeListAgencyID"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the unitCodeListAgencyID attribute from the quantity at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-036"]
+stylesheet = "EN16931-CII"
+title = "Quantity has the attribute unitCodeListAgencyName"
+why = "EN 16931 uses only a part of the CII format, and this attribute is not in that part."
+fix = "Remove the unitCodeListAgencyName attribute from the quantity at the reported location."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-037"]
+stylesheet = "EN16931-CII"
+title = "Tax block is not for VAT"
+why = "An EN 16931 invoice can show only VAT as a tax; other taxes and duties are given as charges."
+fix = "Set ram:TypeCode of that tax block to VAT, or show the other tax as a ram:SpecifiedTradeAllowanceCharge."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-068"]
+stylesheet = "EN16931-CII"
+title = "Date in StartDateTime of a period has the wrong form"
+why = "A period uses dates without a time of day, in one fixed form."
+fix = "In ram:StartDateTime, replace udt:DateTime with udt:DateTimeString, written as YYYYMMDD with the format attribute 102."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-069"]
+stylesheet = "EN16931-CII"
+title = "Period contains DurationMeasure"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:DurationMeasure from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-070"]
+stylesheet = "EN16931-CII"
+title = "Period contains InclusiveIndicator"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:InclusiveIndicator from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-071"]
+stylesheet = "EN16931-CII"
+title = "Period contains Description"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:Description from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-072"]
+stylesheet = "EN16931-CII"
+title = "Date in EndDateTime of a period has the wrong form"
+why = "A period uses dates without a time of day, in one fixed form."
+fix = "In ram:EndDateTime, replace udt:DateTime with udt:DateTimeString, written as YYYYMMDD with the format attribute 102."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-073"]
+stylesheet = "EN16931-CII"
+title = "Period contains CompleteDateTime"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:CompleteDateTime from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-074"]
+stylesheet = "EN16931-CII"
+title = "Period contains OpenIndicator"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:OpenIndicator from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-075"]
+stylesheet = "EN16931-CII"
+title = "Period contains SeasonCode"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:SeasonCode from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-076"]
+stylesheet = "EN16931-CII"
+title = "Period contains ID"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:ID from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-077"]
+stylesheet = "EN16931-CII"
+title = "Period contains Name"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:Name from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-078"]
+stylesheet = "EN16931-CII"
+title = "Period contains SequenceNumeric"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:SequenceNumeric from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-079"]
+stylesheet = "EN16931-CII"
+title = "Period contains StartDateFlexibilityCode"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:StartDateFlexibilityCode from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-080"]
+stylesheet = "EN16931-CII"
+title = "Period contains ContinuousIndicator"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:ContinuousIndicator from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-081"]
+stylesheet = "EN16931-CII"
+title = "Period contains PurposeCode"
+why = "In an EN 16931 invoice, a period has only a start date and an end date."
+fix = "Remove ram:PurposeCode from that ram:BillingSpecifiedPeriod."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-082"]
+stylesheet = "EN16931-CII"
+title = "Address contains an ID"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Remove ram:ID from that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-083"]
+stylesheet = "EN16931-CII"
+title = "Address contains PostOfficeBox"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:PostOfficeBox to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-084"]
+stylesheet = "EN16931-CII"
+title = "Address contains BuildingName"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:BuildingName to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-086"]
+stylesheet = "EN16931-CII"
+title = "Address contains LineFour"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:LineFour to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-087"]
+stylesheet = "EN16931-CII"
+title = "Address contains LineFive"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:LineFive to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-088"]
+stylesheet = "EN16931-CII"
+title = "Address contains StreetName"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:StreetName to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-089"]
+stylesheet = "EN16931-CII"
+title = "Address contains CitySubDivisionName"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:CitySubDivisionName to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-090"]
+stylesheet = "EN16931-CII"
+title = "Address contains CountryName"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Remove ram:CountryName from that ram:PostalTradeAddress, and give the two-letter country code in ram:CountryID."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-091"]
+stylesheet = "EN16931-CII"
+title = "Address contains CountrySubDivisionID"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Remove ram:CountrySubDivisionID from that ram:PostalTradeAddress, and write the region in ram:CountrySubDivisionName."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-092"]
+stylesheet = "EN16931-CII"
+title = "Address contains AttentionOf"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:AttentionOf to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-093"]
+stylesheet = "EN16931-CII"
+title = "Address contains CareOf"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:CareOf to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-094"]
+stylesheet = "EN16931-CII"
+title = "Address contains BuildingNumber"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:BuildingNumber to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-095"]
+stylesheet = "EN16931-CII"
+title = "Address contains DepartmentName"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:DepartmentName to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-096"]
+stylesheet = "EN16931-CII"
+title = "Address contains AdditionalStreetName"
+why = "In an EN 16931 invoice, an address has only three lines, a city, a post code, a region and a country."
+fix = "Move the text of ram:AdditionalStreetName to ram:LineOne, ram:LineTwo or ram:LineThree of that ram:PostalTradeAddress."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-097"]
+stylesheet = "EN16931-CII"
+title = "Date is not a valid day in the form YYYYMMDD"
+why = "Dates with the format attribute 102 have eight digits: year, month and day, without separators."
+fix = "Write the date at the reported location as eight digits, for example 20270131."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-101"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeName"
+why = "In an EN 16931 invoice, an identifier can describe its scheme only with the attribute schemeID."
+fix = "Remove the schemeName attribute at the reported location; where the scheme matters, give its code in schemeID."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-102"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeAgencyName"
+why = "In an EN 16931 invoice, an identifier can describe its scheme only with the attribute schemeID."
+fix = "Remove the schemeAgencyName attribute at the reported location; where the scheme matters, give its code in schemeID."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-103"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeDataURI"
+why = "In an EN 16931 invoice, an identifier can describe its scheme only with the attribute schemeID."
+fix = "Remove the schemeDataURI attribute at the reported location; where the scheme matters, give its code in schemeID."
+reviewed = "2026-12-22"
+
+[rule."CII-DT-104"]
+stylesheet = "EN16931-CII"
+title = "Identifier has the attribute schemeURI"
+why = "In an EN 16931 invoice, an identifier can describe its scheme only with the attribute schemeID."
+fix = "Remove the schemeURI attribute at the reported location; where the scheme matters, give its code in schemeID."
+reviewed = "2026-12-22"
