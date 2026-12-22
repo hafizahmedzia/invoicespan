@@ -48,7 +48,7 @@
     "input_error": 0,
     "findings": 3,
     "info": 2,
-    "explained_findings": 1,
+    "explained_findings": 2,
     "exit_code": 1
   },
   "documents": [
@@ -121,9 +121,18 @@
           "location": "/Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}LegalMonetaryTotal[1]",
           "line": null,
           "column": null,
-          "bt": [],
+          "bt": [
+            "BT-115",
+            "BT-112",
+            "BT-113",
+            "BT-114"
+          ],
           "message": "[BR-DEX-09] Amount due for payment (BT-115) = Invoice total amount with VAT (BT-112) - Paid amount (BT-113) + Rounding amount (BT-114) + Σ Third party payment amount (BT-DEX-002).",
-          "explanation": null
+          "explanation": {
+            "title": "Amount due (BT-115) does not match the other totals",
+            "why": "It must be the total with VAT (BT-112), minus the paid amount (BT-113), plus the rounding amount (BT-114), plus the payments for third parties.",
+            "fix": "Recalculate cbc:PayableAmount in cac:LegalMonetaryTotal, and add the cbc:PaidAmount of each cac:PrepaidPayment to it."
+          }
         }
       ],
       "error": null,

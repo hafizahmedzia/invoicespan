@@ -170,7 +170,7 @@ mod tests {
     fn shipped_and_boundaries() {
         let count = |p| explanations(p).entries.len();
         let counts: Vec<_> = catalogue().unwrap().profile.iter().map(count).collect();
-        assert_eq!(counts, [420, 548, 11]);
+        assert_eq!(counts, [420, 548, 347]);
         let pack = explanations(&catalogue().unwrap().profile[0]);
         assert_eq!(
             pack.get("BR-CO-15").unwrap().1,

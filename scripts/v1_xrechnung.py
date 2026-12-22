@@ -133,6 +133,8 @@ def compare(ours, theirs):
         return "same schema rejection"
     if Counter((f["rule_id"], f["severity"]) for f in ours["findings"]) != theirs["rules"]:
         return "WRONG RULES"
+    if any(f["severity"] == "FATAL" and not f["explanation"] for f in ours["findings"]):
+        return "WRONG, NOT EXPLAINED"
     levels = {level for _, level in theirs["rules"]}
     return "same, passes with INFO" if theirs["accept"] and "INFO" in levels else f"same, {expected.lower()}"
 

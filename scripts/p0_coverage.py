@@ -21,8 +21,6 @@ NAME = r"c[ab]c:[A-Za-z]+"
 PATHS = re.compile(rf"{NAME}(?:/{NAME})*")
 XSL = "{http://www.w3.org/1999/XSL/Transform}"
 PACK = Path("rules-pack")
-# Profiles whose explanations are finished. The others may still miss rules.
-COMPLETE = {"peppol@3.0.22", "peppol@3.1.0"}
 # An element of one document type, and what a text that names it must also name.
 COUNTERPART = {"cac:InvoiceLine": "cac:CreditNoteLine", "cbc:InvoicedQuantity": "cbc:CreditedQuantity",
                "cbc:InvoiceTypeCode": "cbc:CreditNoteTypeCode"}
@@ -42,6 +40,7 @@ def compiled(folder):
     rules = {}
     for path in sorted(folder.rglob("*.xsl*")):
         for template in ET.parse(path).iter(XSL + "template"):
+            lets = {v.get("name"): flat(v.get("select")) for v in template.iter(XSL + "variable")}
             for node in template.iterfind(".//{*}failed-assert"):
                 attrs = dict(node.attrib)
                 attrs.update((a.get("name"), flat("".join(a.itertext()))) for a in node.findall(XSL + "attribute"))
@@ -49,7 +48,8 @@ def compiled(folder):
                     text = node.find("{*}text")
                     rules[path.stem.removesuffix("-validation"), attrs["id"]] = {
                         "flag": attrs.get("flag") or "fatal", "message": flat("".join(text.itertext())),
-                        "test": flat(attrs.get("test")), "context": flat(template.get("match"))}
+                        "test": flat(attrs.get("test")), "context": flat(template.get("match")),
+                        "lets": " ".join(v for k, v in lets.items() if re.search(rf"\${k}\b", attrs.get("test") or ""))}
     return rules
 
 
@@ -144,7 +144,7 @@ def verify(entries, mapping, rules, bindings, known):
         require(normalized(body) and normalized(body) not in normalized(text), f"{rid}: copied message")
         require(set(TERM.findall(text)) <= terms, f"{rid}: unmapped BT/BG in text")
         own = set()
-        for path in PATHS.findall(re.sub(r"\[[^]]*\]", "", " ".join(rule[k] for k in ("test", "context", "message")))):
+        for path in PATHS.findall(re.sub(r"\[[^]]*\]", "", " ".join(rule[k] for k in ("test", "lets", "context", "message")))):
             steps = path.split("/")
             own |= set(zip(steps, steps[1:])) | {("", step) for step in steps}
         for path in PATHS.findall(text):
@@ -191,13 +191,20 @@ def negative_tests(rules, bindings, known):
 
 
 def same_text(texts, sources):
-    """One rule with one test in one context has one explanation, whatever the profile."""
+    """One rule with one test in one context has one explanation, whatever the profile.
+
+    A text that speaks of Peppol is no help in an XRechnung, so that profile has its own.
+    """
     first, compared = {}, 0
     for spec, entries in texts.items():
         for rid, entry in entries.items():
             rule = sources[spec][0][entry["stylesheet"], rid]
             key = rid, rule["test"], rule["context"]
             text = [entry[k] for k in ("title", "why", "fix")]
+            if spec.startswith("xrechnung"):
+                require("Peppol" not in " ".join(text), f"{rid}: speaks of Peppol in {spec}")
+                if "Peppol" in " ".join(first.get(key, [])):
+                    continue
             compared += key in first
             require(first.setdefault(key, text) == text, f"{rid}: different text in {spec}")
     return compared
@@ -218,6 +225,6 @@ if __name__ == "__main__":
         count, linked = verify(texts[spec], files[1]["rule"], official, bound, known_pairs)
         fatal = {rid for (_, rid), rule in official.items() if rule["flag"] == "fatal"}
         missing = sorted(fatal - texts[spec].keys())
-        require(not missing or spec not in COMPLETE, f"{spec}: no explanation for {missing}")
+        require(not missing, f"{spec}: no explanation for {missing}")
         print(f"{spec}: {count} of {len(fatal)} fatal rules explained, {linked} BT/BG links, {len(official)} rules")
     print(f"{same_text(texts, sources)} entries checked for one text per rule and test")
