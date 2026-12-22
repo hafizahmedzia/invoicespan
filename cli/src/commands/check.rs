@@ -7,6 +7,12 @@ pub struct Args {
     paths: Vec<PathBuf>,
     #[arg(long)]
     profile: Option<String>,
+    /// Also check with a later version of the profile, and show what changes.
+    #[arg(long, value_name = "VERSION|next")]
+    compare: Option<String>,
+    /// With --compare: use the worse exit code of both versions.
+    #[arg(long)]
+    fail_on_next: bool,
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
     #[arg(long)]
@@ -40,6 +46,8 @@ pub fn run(args: Args) -> Output {
     let dir = cache();
     let request = Request {
         profile: args.profile.as_deref(),
+        compare: args.compare.as_deref(),
+        fail_on_next: args.fail_on_next,
         choice: Choice::today(),
         rules_dir: dir.as_deref(),
         disclosure,

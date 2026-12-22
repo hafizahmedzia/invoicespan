@@ -171,19 +171,15 @@ pub struct Summary {
     pub exit_code: u8,
 }
 impl Summary {
-    fn count(docs: &[DocumentReport]) -> Self {
+    fn count<'a>(documents: impl Iterator<Item = (Verdict, &'a [Finding])>) -> Self {
         let mut s = Self::default();
-        for d in docs {
+        for (verdict, findings) in documents {
             s.entries += 1;
-            s.exit_code = s.exit_code.max(d.verdict.exit());
-            s.findings += d.findings.len();
-            s.info += d.findings.iter().filter(|f| f.severity == "INFO").count();
-            s.explained_findings += d
-                .findings
-                .iter()
-                .filter(|f| f.explanation.is_some())
-                .count();
-            match d.verdict {
+            s.exit_code = s.exit_code.max(verdict.exit());
+            s.findings += findings.len();
+            s.info += findings.iter().filter(|f| f.severity == "INFO").count();
+            s.explained_findings += findings.iter().filter(|f| f.explanation.is_some()).count();
+            match verdict {
                 Verdict::Pass => s.pass += 1,
                 Verdict::Fail => s.fail += 1,
                 Verdict::Unsupported => s.unsupported += 1,
@@ -202,6 +198,17 @@ pub struct CompareInfo {
     pub rules: Option<RulesInfo>,
     pub fail_on_next: bool,
     pub summary: Summary,
+}
+impl CompareInfo {
+    pub(crate) fn new(p: &Profile, fail_on_next: bool, rules: Option<&Rules>) -> Self {
+        Self {
+            version: p.version.clone(),
+            mandatory_from: p.mandatory_from.clone(),
+            rules: rules.map(|r| r.adapter.rules().clone()),
+            fail_on_next,
+            summary: Summary::default(),
+        }
+    }
 }
 #[derive(Debug, Serialize)]
 pub struct DocumentCompare {
@@ -261,7 +268,7 @@ impl RunReport {
         engine: Info,
         documents: Vec<DocumentReport>,
     ) -> Self {
-        let summary = Summary::count(&documents);
+        let summary = Summary::count(documents.iter().map(|d| (d.verdict, &d.findings[..])));
         Self {
             schema_version: SCHEMA_VERSION,
             tool: tool(),
@@ -274,6 +281,17 @@ impl RunReport {
             documents,
             run_error: None,
         }
+    }
+    /// Adds the other version. A document that stopped before the rules counts for both.
+    pub(crate) fn compared(&mut self, mut info: CompareInfo) {
+        info.summary = Summary::count(self.documents.iter().map(|d| match &d.compare {
+            Some(next) => (next.verdict, &next.findings[..]),
+            None => (d.verdict, &d.findings[..]),
+        }));
+        if info.fail_on_next {
+            self.summary.exit_code = self.summary.exit_code.max(info.summary.exit_code);
+        }
+        self.compare = Some(info);
     }
     pub fn exit_code(&self) -> u8 {
         self.summary.exit_code

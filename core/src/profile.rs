@@ -32,7 +32,7 @@ impl Profile {
 }
 
 /// What decides the version when `--profile` names none.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Choice {
     /// ISO date, UTC.
     pub today: String,
@@ -123,6 +123,33 @@ pub(crate) fn parts(spec: &str) -> (&str, Option<&str>) {
         .map_or((spec, None), |(id, v)| (id, Some(v)))
 }
 
+/// The version that `--compare` names. It must be later than the one the run uses.
+fn load_compared(base: &Profile, version: &str, choice: &Choice) -> Result<Profile, RunError> {
+    let refuse = |text: String| Problem::new("BAD_ARGUMENT", text);
+    let profile = if version == "next" {
+        let data = catalogue()?;
+        let since = base.mandatory_from.as_deref().unwrap_or_default();
+        let next = data
+            .next(&base.id, since.max(&choice.today))
+            .ok_or_else(|| {
+                refuse(format!(
+                    "{} has no version that becomes mandatory after today",
+                    base.id
+                ))
+            })?;
+        load_profile(&format!("{}@{}", next.id, next.version), choice)?
+    } else {
+        load_profile(&format!("{}@{version}", base.id), choice)?
+    };
+    if profile.mandatory_from <= base.mandatory_from {
+        return Err(refuse(format!(
+            "--compare needs a version later than {} {}",
+            base.id, base.version
+        )));
+    }
+    Ok(profile)
+}
+
 /// Advice about the whole run. Never changes a verdict or the exit code (BR-15).
 fn notices(profile: &Profile, choice: &Choice) -> Vec<Notice> {
     let Ok(data) = catalogue() else {
@@ -154,8 +181,12 @@ pub enum Disclosure {
 }
 
 /// One `ispan check`.
+#[derive(Default)]
 pub struct Request<'a> {
     pub profile: Option<&'a str>,
+    /// A version of the same profile, or `next`.
+    pub compare: Option<&'a str>,
+    pub fail_on_next: bool,
     pub choice: Choice,
     pub rules_dir: Option<&'a Path>,
     pub disclosure: Disclosure,
@@ -168,7 +199,33 @@ pub fn run(request: &Request<'_>, inputs: &[Input]) -> RunReport {
         Ok(p) => p,
         Err(e) => return RunReport::stopped(ProfileInfo::requested(spec), e),
     };
-    let fail = |e| RunReport::stopped(ProfileInfo::loaded(&p, None), e);
+    let mut next = None;
+    let refused = match (request.compare, request.fail_on_next) {
+        (None, true) => Some(Problem::new(
+            "BAD_ARGUMENT",
+            "--fail-on-next needs --compare",
+        )),
+        (None, false) => None,
+        (Some(version), _) => match load_compared(&p, version, &request.choice) {
+            Ok(found) => {
+                next = Some(found);
+                None
+            }
+            Err(e) => Some(e),
+        },
+    };
+    let fail = |e| {
+        let mut report = RunReport::stopped(ProfileInfo::loaded(&p, None), e);
+        report.compare = next.as_ref().map(|n| {
+            let mut info = CompareInfo::new(n, request.fail_on_next, None);
+            info.summary.exit_code = report.summary.exit_code;
+            info
+        });
+        report
+    };
+    if let Some(e) = refused {
+        return fail(e);
+    }
     if request.disclosure == Disclosure::Denied {
         return fail(Problem::new(
             "SHOW_VALUES_NOT_ALLOWED",
@@ -183,17 +240,20 @@ pub fn run(request: &Request<'_>, inputs: &[Input]) -> RunReport {
     {
         return fail(Problem::new("BAD_ARGUMENT", "stdin may be used only once"));
     }
-    match load_rules(&p, request.rules_dir) {
-        Ok(r) => {
-            let options = CheckOptions {
-                show_values: request.disclosure == Disclosure::Allowed,
-            };
-            let mut report = check(&r, inputs, &options);
-            report.notices = notices(&p, &request.choice);
-            report
-        }
-        Err(e) => fail(e),
-    }
+    let load = |p: &Profile| load_rules(p, request.rules_dir);
+    let (rules, compared) =
+        match load(&p).and_then(|r| Ok((r, next.as_ref().map(load).transpose()?))) {
+            Ok(loaded) => loaded,
+            Err(e) => return fail(e),
+        };
+    let options = CheckOptions {
+        show_values: request.disclosure == Disclosure::Allowed,
+        compare: compared.as_ref(),
+        fail_on_next: request.fail_on_next,
+    };
+    let mut report = check(&rules, inputs, &options);
+    report.notices = notices(&p, &request.choice);
+    report
 }
 
 #[cfg(test)]
@@ -244,6 +304,49 @@ mod tests {
             assert_eq!(
                 (xr.version.as_str(), notices(&xr, &choice)),
                 ("3.0.2", vec![])
+            );
+        }
+    }
+
+    #[test]
+    fn compare_needs_a_later_version() {
+        let run = |profile, compare, day, fail_on_next| {
+            let request = Request {
+                profile: Some(profile),
+                compare,
+                fail_on_next,
+                choice: Choice::on(day),
+                rules_dir: Some(Path::new("not-a-cache")),
+                ..Request::default()
+            };
+            let r = run(&request, &[]);
+            let e = r.run_error.unwrap();
+            assert_eq!(r.summary.exit_code, e.exit());
+            assert!(r.documents.is_empty());
+            (e.code, r.compare.map(|c| c.version))
+        };
+        let (day, late) = ("2026-12-22", "2027-02-22");
+        let found = ("RULES_MISSING", Some("3.1.0".to_owned()));
+        assert_eq!(run("peppol", Some("next"), day, false), found);
+        assert_eq!(run("peppol", Some("3.1.0"), day, true), found);
+        // The date has passed, but naming the version still works.
+        assert_eq!(run("peppol@3.0.22", Some("3.1.0"), late, false), found);
+        for (profile, compare, day, fail_on_next) in [
+            ("peppol", None, day, true),
+            ("peppol", Some("3.0.22"), day, false),
+            ("peppol", Some("9.9"), day, false),
+            ("peppol", Some(""), day, false),
+            ("peppol@3.1.0", Some("3.0.22"), day, false),
+            ("peppol@3.1.0", Some("3.1.0"), day, false),
+            ("peppol@3.1.0", Some("next"), day, false),
+            ("peppol@3.0.22", Some("next"), late, false),
+            ("peppol", Some("next"), late, false),
+            ("xrechnung", Some("next"), day, false),
+            ("xrechnung", Some("3.0.2"), day, false),
+        ] {
+            assert_eq!(
+                run(profile, compare, day, fail_on_next),
+                ("BAD_ARGUMENT", None)
             );
         }
     }

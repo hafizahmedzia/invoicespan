@@ -182,6 +182,65 @@ def next_release():
         totals["next-release"] += 1
 
 
+def both(data, versions, code, change, gold=None, extra=()):
+    """One document under two versions: JSON, text and exit code agree."""
+    args = ["-", "--profile", "peppol@3.0.22", "--compare", "3.1.0", *extra]
+    doc = check(args, code, data=data, gold=gold)[0]
+    report = json.loads(run(["check", *args, *JSON], code, data=data).stdout)
+    info, side = report["compare"], doc["compare"]
+    assert (info["version"], info["mandatory_from"]) == ("3.1.0", "2027-02-22")
+    assert info["rules"]["release"] == "3.1.0" and info["fail_on_next"] == ("--fail-on-next" in extra)
+    if side:
+        assert (doc["verdict"], side["verdict"]) == versions
+        assert info["summary"]["findings"] == len(side["findings"])
+        if change is None:
+            assert side["changes"] is None
+        else:
+            assert Counter((c["change"], c["rule_id"]) for c in side["changes"]) == Counter(change)
+            for c in side["changes"]:
+                assert (c["base_severity"] is None) == (c["change"] == "NEW")
+                assert (c["next_severity"] is None) == (c["change"] == "GONE")
+    else:
+        assert versions == (doc["verdict"],) * 2 and not doc["checks"]
+    assert info["summary"][versions[1].lower()] == 1
+    text = run(["check", *args, "--no-color"], code, data=data).stdout.decode()
+    if gold:
+        assert text == (GOLD / (gold + ".txt")).read_text(), gold
+    totals["compare"] += 1
+
+
+def comparisons():
+    kvk = GOOD.replace(b'schemeID="0088">0000000000000', b'schemeID="0106">0000')
+    canary = (GOOD.replace(b"<cbc:ID>S<", b"<cbc:ID>L<")
+              .replace(b"10.00</cbc:TaxableAmount>", b"11.00</cbc:TaxableAmount>"))
+    profile = next(line for line in GOOD.splitlines(keepends=True) if b"<cbc:ProfileID>" in line)
+    for data, versions, code, worse, change, gold in [
+        (GOOD, ("PASS", "PASS"), 0, 0, [], None),
+        (CREDIT, ("PASS", "PASS"), 0, 0, [], None),
+        (kvk, ("PASS", "FAIL"), 0, 1, [("STRICTER", "PEPPOL-COMMON-R054")], "compare-stricter"),
+        (canary, ("FAIL", "FAIL"), 1, 1, [("NEW", "BR-IG-08"), ("GONE", "BR-AF-08")], "compare-family"),
+        (GOOD.replace(profile, b""), ("FAIL", "FAIL"), 1, 1, [("NEW", "PEPPOL-EN16931-R276")], None),
+        (GOOD.replace(b"10.00", b"XX00TESTBAD"), ("INCOMPLETE", "INCOMPLETE"), 3, 3, None, None),
+        (b"<", ("INPUT_ERROR", "INPUT_ERROR"), 2, 2, None, None),
+    ]:
+        both(data, versions, code, change, gold)
+        both(data, versions, worse, change, extra=["--fail-on-next"])
+
+
+def compare_rules(root):
+    """The later pack is missing: say which one, and check nothing."""
+    only_base = root / "only-base"
+    shutil.copytree(READY, only_base, ignore=lambda _, names: [n for n in names if n.endswith("-3.1.0")])
+    args = ["-", *PROFILE, "--compare", "3.1.0"]
+    check(args, 5, only_base, data=GOOD, run_error="RULES_MISSING", gold="compare-missing")
+    report = json.loads(run(["check", *args, *JSON], 5, only_base, GOOD).stdout)
+    assert report["run_error"]["message"].endswith("ispan rules fetch peppol@3.1.0")
+    for extra in (["--fail-on-next"], ["--compare", "3.0.22"], ["--compare", "9.9"], ["--compare", ""]):
+        check(["-", *PROFILE, *extra], 2, data=GOOD, run_error="BAD_ARGUMENT")
+    check(["-", "--profile", "xrechnung@3.0.2", "--compare", "next"], 2, data=GOOD, run_error="BAD_ARGUMENT")
+    totals["compare"] += 7
+
+
 def suite(root):
     missing = root / "none"
     hidden = root / (SENTINEL + ".xml")
@@ -246,7 +305,8 @@ def suite(root):
 
     # Each group only reads the verified cache.
     with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, next_release)]:
+        for job in [pool.submit(group) for group in (explanations, credit_notes, xrechnung, next_release,
+                                                       comparisons, lambda: compare_rules(root))]:
             job.result()
 
     def depth(n):
