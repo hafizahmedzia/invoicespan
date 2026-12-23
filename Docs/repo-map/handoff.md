@@ -2,6 +2,8 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-23 · Claude, `0.3.4` CI ka cache** — Teen jobs rules ki mehfooz copy lete hain ([01](../architecture/01-system-architecture.md)); `fetch-smoke` asal download hi karta hai, is liye Maven ka 429 wahan ab bhi aa sakta hai (tab job dobara chalao).
+
 **2026-12-23 · Claude, AI tool ka naam** — Owner ka qaida: code, comments aur public files mein kisi AI tool ko likhne wala nahin batana (Console `rules/github-rules.md`).
 - **Mila:** `rules-pack/` ki 12 files ke note mein "Written by Claude" (14 lines); `production` aur `0.3.0` ke program mein bhi. Commits aur tags `production` par saaf.
 - **Tay:** owner ne kaha yeh files abhi waisi hi rahen. Agli release se pehle owner se poochna.

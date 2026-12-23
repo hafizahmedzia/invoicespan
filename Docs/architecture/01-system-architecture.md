@@ -166,6 +166,8 @@ Claude ke mutation test ke 12 Saxon crashes kisi ginti mein "match" nahin gine j
 | `privacy` | P0-03 | Farzi pehchani values aur file ke naam; stdout, stderr, JSON, panic aur disk mein na milen ([roadmap](../roadmap/phase-00-roadmap.md) Test 6) |
 | `coverage` | P0-04 (P0-04a ki files ke saath) | Official 3.0.22 Schematron download kar ke (repo se bahar): har wazahat ID usi `stylesheet` mein `fatal` ke saath; har BT/BG syntax binding ya rule ke message se; dono files ke keys ek; ginti report mein. [02](02-data-model.md#rules-packexplanationspeppol-3022toml) ka contract |
 
+**Rules ki mehfooz copy (2026-12-23):** `conformance`, `privacy` aur `coverage` rules ka folder GitHub ke cache se lete hain, taa-ke Maven Central har run par na roke (HTTP 429). Key engine (`vendor/`, `core/src/engine/`), Rust aur dependencies se banti hai, is liye engine badle to naya download. `ispan rules update` copy ko har dafa dobara jaanchta hai. `fetch-smoke` cache kabhi istemal nahin karta: asal download ki jaanch wahi hai.
+
 Actions full SHA par pinned, `permissions: contents: read`, secrets nahin. `production` mein `.github/workflows/` jaye ya nahin, owner Release phase mein tay karein.
 
 ## Aage: Phase 2 Wazahat Pages (W0)

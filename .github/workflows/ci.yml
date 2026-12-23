@@ -128,15 +128,34 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check_versions.py
       - run: cargo build --locked -p invoicespan
-      - name: Fetch verified rules and official cases outside the checkout
+      # Verified rules of the last run with the same engine. `rules update` checks them again and gets what is missing.
+      # Only `fetch-smoke` tests the download, so it never uses this copy.
+      - name: Name the rules copy after the engine
+        id: rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Versions of our own packages change with each commit and say nothing about the rules.
+          deps="$(sed '/^name = "invoicespan/,/^$/d' Cargo.lock | sha256sum | cut -c1-16)"
+          echo "key=rules-$deps-${{ hashFiles('vendor/**', 'core/src/engine/**', 'rust-toolchain.toml') }}" >> "$GITHUB_OUTPUT"
+          echo "ISPAN_RULES_DIR=$RUNNER_TEMP/ispan-rules" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: copy
+        with:
+          path: ${{ runner.temp }}/ispan-rules
+          key: ${{ steps.rules.outputs.key }}
+      - name: Install every verified rules version
+        run: python3 scripts/fetch_retry.py target/debug/ispan rules update
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.copy.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ispan-rules
+          key: ${{ steps.rules.outputs.key }}
+      - name: Fetch official cases outside the checkout
         shell: bash
         run: |
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/conformance.XXXXXXXX")"
-          export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.0.22
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch xrechnung@3.0.2
-          python3 scripts/fetch_retry.py target/debug/ispan rules fetch peppol@3.1.0
           for key in commit commit_3_1_0; do
             pin="$(jq -er --arg key "$key" '.peppol[$key] | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
             mkdir "$base/$key"
@@ -146,7 +165,6 @@ jobs:
           done
           echo "ISPAN_CONFORMANCE_DIR=$base/commit/rules" >> "$GITHUB_ENV"
           echo "ISPAN_CONFORMANCE_DIR_3_1_0=$base/commit_3_1_0/rules" >> "$GITHUB_ENV"
-          echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check every Invoice and Credit Note expectation and both negative controls
         run: cargo test --locked -p invoicespan-core -- --include-ignored --nocapture
       - name: Check failure causes and bounded retries without network
@@ -199,11 +217,29 @@ jobs:
           panic_bin="$(cargo test --locked --no-run -p invoicespan --test panic --message-format=json | jq -r 'select(.target.name=="panic" and .executable!=null)|.executable')"
           test -x "$panic_bin"
           echo "PANIC_BIN=$panic_bin" >> "$GITHUB_ENV"
-      - name: Install verified rules in temporary storage
+      # Verified rules of the last run with the same engine. `rules update` checks them again and gets what is missing.
+      # Only `fetch-smoke` tests the download, so it never uses this copy.
+      - name: Name the rules copy after the engine
+        id: rules
+        shell: bash
         run: |
-          export ISPAN_RULES_DIR="$(mktemp -d "$RUNNER_TEMP/privacy.XXXXXXXX")"
-          python3 scripts/fetch_retry.py target/debug/ispan rules update
-          echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
+          set -euo pipefail
+          # Versions of our own packages change with each commit and say nothing about the rules.
+          deps="$(sed '/^name = "invoicespan/,/^$/d' Cargo.lock | sha256sum | cut -c1-16)"
+          echo "key=rules-$deps-${{ hashFiles('vendor/**', 'core/src/engine/**', 'rust-toolchain.toml') }}" >> "$GITHUB_OUTPUT"
+          echo "ISPAN_RULES_DIR=$RUNNER_TEMP/ispan-rules" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: copy
+        with:
+          path: ${{ runner.temp }}/ispan-rules
+          key: ${{ steps.rules.outputs.key }}
+      - name: Install every verified rules version
+        run: python3 scripts/fetch_retry.py target/debug/ispan rules update
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.copy.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ispan-rules
+          key: ${{ steps.rules.outputs.key }}
       - name: Test terminals, redirects, masking, disk and panic without network
         run: |
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
@@ -219,13 +255,34 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check_versions.py
       - run: cargo build --locked -p invoicespan
+      # Verified rules of the last run with the same engine. `rules update` checks them again and gets what is missing.
+      # Only `fetch-smoke` tests the download, so it never uses this copy.
+      - name: Name the rules copy after the engine
+        id: rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Versions of our own packages change with each commit and say nothing about the rules.
+          deps="$(sed '/^name = "invoicespan/,/^$/d' Cargo.lock | sha256sum | cut -c1-16)"
+          echo "key=rules-$deps-${{ hashFiles('vendor/**', 'core/src/engine/**', 'rust-toolchain.toml') }}" >> "$GITHUB_OUTPUT"
+          echo "ISPAN_RULES_DIR=$RUNNER_TEMP/ispan-rules" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: copy
+        with:
+          path: ${{ runner.temp }}/ispan-rules
+          key: ${{ steps.rules.outputs.key }}
+      - name: Install every verified rules version
+        run: python3 scripts/fetch_retry.py target/debug/ispan rules update
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.copy.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ispan-rules
+          key: ${{ steps.rules.outputs.key }}
       - name: Verify explanations against pinned sources and compiled rules
         shell: bash
         run: |
           set -euo pipefail
           base="$(mktemp -d "$RUNNER_TEMP/coverage.XXXXXXXX")"
-          export ISPAN_RULES_DIR="$base/cache"
-          python3 scripts/fetch_retry.py target/debug/ispan rules update
           while read -r version key; do
             pin="$(jq -er --arg key "$key" '.peppol[$key] | select(test("^[a-f0-9]{40}$"))' versions.lock.json)"
             curl -fsSL --retry 3 "https://codeload.github.com/OpenPeppol/peppol-bis-invoice-3/tar.gz/$pin" -o "$base/cases.tar.gz"
@@ -234,7 +291,6 @@ jobs:
           done <<< $'3.0.22 commit\n3.1.0 commit_3_1_0'
           python3 -B scripts/v1_sources.py "$base" xrechnung-config xrechnung-schematron
           python3 -B scripts/p0_coverage.py "$base"
-          echo "ISPAN_RULES_DIR=$ISPAN_RULES_DIR" >> "$GITHUB_ENV"
       - name: Check each synthetic sample with this build
         run: python3 -B scripts/p0_samples.py  # with the verified cache of the step before
       - name: Take the steps of a fix and see the rule go away

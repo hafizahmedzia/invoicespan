@@ -1,5 +1,5 @@
 {
-  "workspace": "0.3.3",
+  "workspace": "0.3.4",
   "rust": "1.100.1",
   "edition": "2024",
   "engine": {
@@ -76,6 +76,10 @@
     "actions/checkout": {
       "version": "v7.0.1",
       "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+    },
+    "actions/cache": {
+      "version": "v6.1.0",
+      "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
     }
   },
   "web": {
