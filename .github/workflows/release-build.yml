@@ -1,5 +1,6 @@
 # Builds ispan for five platforms and uses each archive the way a new user does.
-# Started by a version tag, or by hand. It publishes no release and cannot: it may only read. A tag keeps the
+# Started by the version tag of a `release:` commit, or by hand. Every commit has a tag; the others are skipped.
+# It publishes no release and cannot: it may only read. A tag keeps the
 # tested archives for one day, so that the same files can go into the release. Until then every GitHub user
 # can download them, as with all artifacts of a public repository.
 name: Release build
@@ -19,6 +20,8 @@ env:
 
 jobs:
   binary:
+    # Without a message to read, build: a release must never lack its packages in silence.
+    if: github.event_name != 'push' || !github.event.head_commit.message || startsWith(github.event.head_commit.message, 'release:')
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30

@@ -12,6 +12,6 @@ Document Status: In Use (2026-12-14).
 | `web/` | Static site: wazahat pages (Phase 2); browser checker baad mein (Phase 4) | Phase 2 `Approved`; Phase 4 `Deferred` |
 | `server/` | Khaali; hosted API Phase 5 tak mo'akhar ([ADR-007](../decisions/ADR-007-phases-ki-nayi-tarteeb.md)) | Phase 5 `Deferred` |
 | `Docs/` | Docs (`production` mein nahin) | — |
-| `.github/workflows/` | CI, aur `release-build.yml` (binaries, sirf haath se, upload nahin) | V1 (Phase 1) |
+| `.github/workflows/` | CI, aur `release-build.yml` (binaries, sirf `release:` wale commit ke tag par) | V1 (Phase 1) |
 
 Andar ka dhancha: [01-system-architecture](../architecture/01-system-architecture.md#dhancha).

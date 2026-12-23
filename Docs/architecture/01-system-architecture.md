@@ -268,6 +268,6 @@ Dono mein se koi document adhoora ho to farq ki list nahin banti (`changes: null
 | `conformance` | Teen alag jobs saath saath: Peppol 3.0.22, Peppol 3.1.0, aur XRechnung ke saath EN16931 (KoSIT validator 1.6.3, Java sirf CI mein) |
 | `coverage` | Har profile ka har fatal rule, aur woh CEN warnings jinhein XRechnung error banata hai: wazahat maujood, sahi stylesheet |
 | `privacy`, `fetch-smoke` | Naye commands aur teeno packs |
-| `release-build` | 5 platforms ki binary, SHA-256, `LICENSES` file; har platform par farzi invoice ki jaanch. Version ke tag par chalta hai (ADR-011); na GitHub Release, na artifact upload (public repo ka artifact har signed-in GitHub user utaar sakta hai). Upload Phase 3 mein |
+| `release-build` | 5 platforms ki binary, SHA-256, `LICENSES` file; har platform par farzi invoice ki jaanch. Sirf `release:` wale commit ke tag par chalta hai (2026-12-23; baqi tags par skip, ADR-011); na GitHub Release, na artifact upload (public repo ka artifact har signed-in GitHub user utaar sakta hai). Upload Phase 3 mein |
 
 Binaries: Linux x64 aur arm64, macOS Intel aur Apple, Windows x64. Binary mein koi OpenPeppol, CEN ya KoSIT rule nahin. UBL 2.1 XSD engine ke andar hai, is liye `LICENSES` mein OASIS, UN/CEFACT aur W3C ke matn bhi. macOS/Windows par code signing nahin (paid certificate); asar aur hal Phase 3 mein.

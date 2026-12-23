@@ -62,7 +62,7 @@ Database aur mobile layer nahin.
   - `python3 scripts/check_versions.py`, `python3 scripts/check_vendor.py`, `python3 scripts/check_docs.py`
 - **Conformance (CI job, aur engine ya rules badlein to local):** Peppol 3.0.22 aur 3.1.0 ke official unit tests pinned commits se, aur XRechnung ka KoSIT validator se muqabla (`scripts/v1_xrechnung.py`, Java sirf yahan); ghalat pass, ghalat reject, ghalat darja aur adhoore case 0 ([01-system-architecture](Docs/architecture/01-system-architecture.md#testing-ke-do-darje-p0g-01-p0r-02)).
 - **Wazahat:** matan ya rules badlein to `scripts/p0_coverage.py` (har fatal rule ki wazahat, sirf official BT, asal elements, "bilkul ek" wale rules) aur `scripts/v1_fixes.py` (fix ke qadam chala kar). Engine ka schema badle to `scripts/v1_names.py --write`.
-- **Binaries:** `.github/workflows/release-build.yml`, version ke tag par (haath se sirf tab jab file default branch mein ho); jaanche hue archives ek din ke artifacts mein, release khud nahin banata. Shaya karna sirf owner ki haan par ([phase-03](Docs/roadmap/phase-03-release-tayyari.md)).
+- **Binaries:** `.github/workflows/release-build.yml`, sirf us tag par jis ka commit `release:` se shuru ho (baqi tags par skip; haath se sirf tab jab file default branch mein ho); jaanche hue archives ek din ke artifacts mein, release khud nahin banata. Shaya karna sirf owner ki haan par ([phase-03](Docs/roadmap/phase-03-release-tayyari.md)).
 - **Secrets Scan:** `gitleaks git . --redact` push se pehle (aur CI mein).
 
 ## Environments
