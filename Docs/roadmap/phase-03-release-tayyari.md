@@ -171,7 +171,7 @@ Level: `Source checked`, 2026-12-22, CLI ki branch par (ab `development`). Relea
 | Rollback likha aur aazmaya | Not run | Likha hai; sirf draft ki mashq hui, shaya release ki nahin |
 | Release ka tag | Pass | `0.3.0` |
 | Uptime, logs, health, runbooks | Not applicable | Server nahin. Is ki jagah: har hafte `fetch-smoke` chale, taa-ke kisi publisher ki file hatne ka pata user se pehle chale (tajweez) |
-| Domain, DNS, SSL | Not run | `invoicespan.ahmedzia.cc` deploy ke waqt; domain ki expiry 2027-04-11 |
+| Domain, DNS, SSL | Pass | `invoicespan.ahmedzia.cc` Active, SSL chalu, `http` se redirect (2026-12-23); domain ki expiry 2027-04-11, auto-renew `Pending verification` |
 | Docs asal haalat batate hain | Pass | Is branch par; root `AGENTS.md` ki chand lines merge par ([report](../architecture/validation-evidence.md)) |
 | Console `projects/invoicespan.md` | Pass | 2026-12-23 |
 | Permission ke negative tests, audit log | Not applicable | Users ya roles nahin |

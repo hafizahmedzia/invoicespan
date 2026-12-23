@@ -74,7 +74,9 @@ Sab container mein, aur nayi `.github/workflows/web.yml` mein: `prettier --check
 - **Doosre options:** Git se jorna (har push par khud deploy, GitHub ki ijazat chahiye); `wrangler` (API token chahiye).
 - **Badalna ho to:** Direct Upload wala project baad mein Git se nahin jurta; naya project bana kar domain us par lana hoga.
 - **Har dafa:** tag par `npm run check` pass → `dist` ka zip → Pages → "Create deployment" → `Production` → neeche ki live jaanch.
-- **Live jaanch:** HTTPS aur `http` se redirect, headers (`web/public/_headers`), home, ek rule page, bade harf wala rule ka pata, `/privacy/`, 404, `robots.txt`, `sitemap.xml`; koi cookie aur koi Cloudflare analytics script nahin.
+- **Live jaanch:** HTTPS aur `http` se redirect, headers (`web/public/_headers`), home, ek rule page, bade harf wala rule ka pata, `/privacy/`, 404, `robots.txt`, `sitemap.xml`; koi cookie aur koi Cloudflare analytics script nahin (browser ke `User-Agent` ke saath dekhna; `curl` ko woh script nahin dikhti).
+- **Analytics band:** `ahmedzia.cc` par Cloudflare Web Analytics khud har subdomain mein script daalti hai. Configuration Rule "InvoiceSpan: no analytics script" isay sirf is host par band karti hai; CSP bhi usay rokti hai.
+- **Pehla deploy:** 2026-12-23, `0.3.0`; oopar ki live jaanch pass.
 - **Wapsi:** Pages → Deployments → pichli deployment → "Rollback". Pehli deployment kharab ho to project se domain hatana.
 
 ### Break-It (W0-01)

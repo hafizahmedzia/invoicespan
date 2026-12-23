@@ -4,6 +4,7 @@ Document Status: In Use (2026-12-17)
 
 **2026-12-23 · Claude, `0.3.0` public** — Owner ki haan ("Haan, publish karein") par `production` push hua, GitHub release publish hui aur website lagi ([phase-03](../roadmap/phase-03-release-tayyari.md#qadam-ba-qadam)).
 - **Jaancha:** public link se Apple Silicon package: SHA-256, `rules update`, ek pass, ek fail. Paanchon archives public hain.
+- **Website:** asal domain live; Cloudflare ki analytics script sirf is host par band ki ([Deploy](../roadmap/phase-02-roadmap.md#deploy-w0-02)).
 - **Us ke baad theek (`0.3.1`, sirf jaanch ka script aur docs; nayi release nahin):** `scripts/fetch_retry.py` ab tab bhi dobara koshish karta hai jab `rules update` ke ek se zyada downloads network par rukein (Maven Central ka 429 CI mein).
 - **Agla:** status ki "Baqi" list; koi kaam chal nahin raha.
 
