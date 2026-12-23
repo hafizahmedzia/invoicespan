@@ -2,6 +2,10 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-23 · Claude, AI tool ka naam** — Owner ka qaida: code, comments aur public files mein kisi AI tool ko likhne wala nahin batana (Console `rules/github-rules.md`).
+- **Mila:** `rules-pack/` ki 12 files ke note mein "Written by Claude" (14 lines); `production` aur `0.3.0` ke program mein bhi. Commits aur tags `production` par saaf.
+- **Tay:** owner ne kaha yeh files abhi waisi hi rahen. Agli release se pehle owner se poochna.
+
 **2026-12-23 · Claude, `0.3.0` public** — Owner ki haan ("Haan, publish karein") par `production` push hua, GitHub release publish hui aur website lagi ([phase-03](../roadmap/phase-03-release-tayyari.md#qadam-ba-qadam)).
 - **Jaancha:** public link se Apple Silicon package: SHA-256, `rules update`, ek pass, ek fail. Paanchon archives public hain.
 - **Website:** asal domain live; Cloudflare ki analytics script sirf is host par band ki ([Deploy](../roadmap/phase-02-roadmap.md#deploy-w0-02)).

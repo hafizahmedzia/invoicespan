@@ -1,5 +1,5 @@
 {
-  "workspace": "0.3.2",
+  "workspace": "0.3.3",
   "rust": "1.100.1",
   "edition": "2024",
   "engine": {
