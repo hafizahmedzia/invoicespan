@@ -39,14 +39,17 @@ def suite(root):
         code, waits, log = wrapped(cli)
         assert code == 5 and not waits and log.endswith(b"cause: cache\n")
         assert b"XX00TEST" not in log and b"/" not in log
-    for cause in ("hash", "source", "cache", "", "networking", "network (HTTP 503 from github.com)"):
+    busy = "network (HTTP 429 from repo1.maven.org)"
+    controls = [(["hash"], 0), (["source"], 0), (["cache"], 0), ([""], 0), (["networking"], 0), ([], 0),
+                ([busy], 2), ([busy, busy], 2), ([busy, "hash"], 0)]
+    for causes, retries in controls:
         command = [sys.executable, "-c", "import sys; "
-                   "print('cause: ' + sys.argv[1], file=sys.stderr); sys.exit(5)", cause]
+                   "[print('cause: ' + cause, file=sys.stderr) for cause in sys.argv[1:]]; sys.exit(5)", *causes]
         code, waits, log = wrapped(command)
         assert code == 5
-        assert waits == ([30, 60] if cause.startswith("network ") else [])
-        assert log.count(b"cause:") == 1 + len(waits)
-    print("P0-03a: hash, offline network, redaction, cache and 6 retry controls passed")
+        assert waits == [30, 60][:retries], (causes, waits)
+        assert log.count(b"cause:") == len(causes) * (1 + retries)
+    print(f"P0-03a: hash, offline network, redaction, cache and {len(controls)} retry controls passed")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,11 @@ Document Status: In Use (2026-12-17)
 
 # InvoiceSpan
 
+**2026-12-23 · Claude, `0.3.0` public** — Owner ki haan ("Haan, publish karein") par `production` push hua, GitHub release publish hui aur website lagi ([phase-03](../roadmap/phase-03-release-tayyari.md#qadam-ba-qadam)).
+- **Jaancha:** public link se Apple Silicon package: SHA-256, `rules update`, ek pass, ek fail. Paanchon archives public hain.
+- **Us ke baad theek (`0.3.1`, sirf jaanch ka script aur docs; nayi release nahin):** `scripts/fetch_retry.py` ab tab bhi dobara koshish karta hai jab `rules update` ke ek se zyada downloads network par rukein (Maven Central ka 429 CI mein).
+- **Agla:** status ki "Baqi" list; koi kaam chal nahin raha.
+
 **2026-12-22 · Claude, `0.3.0`, pehli public release ki tayyari** — Owner ne release ke dason faisle manzoor kiye ("sab manzoor"), website `invoicespan.ahmedzia.cc` par, aur kaha ke publish ka button agent dabaye magar pehle un se pooche ([phase-03](../roadmap/phase-03-release-tayyari.md)).
 - **Bana:** `release-build.yml` tag par jaanche hue archives ek din rakhta hai (raasta A); README mein download, SHA-256 aur Mac/Windows ki hidayat; website par security headers (`web/public/_headers`), `/privacy/` aur install page par download. Program ka code `0.2.7` wala hi hai.
 - **Asal Mac par haath se (OrbStack se bahar, owner ki hidayat):** download, pass, fail, `--compare`, `--support-report`, net band, beech mein roki hui download: sab theek. Windows par haath se nahin hua, computer nahin.
@@ -218,4 +223,4 @@ Codex 0.0.24 ki paanch jobs ke baad P0-06 ka audit kare.
 
 ## Agla qadam
 
-Owner ki aakhri haan, phir [phase-03 ke qadam 13 se 17](../roadmap/phase-03-release-tayyari.md#qadam-ba-qadam).
+Release ho chuki. Agla kaam owner chunenge; baqi cheezen [status](status.md) mein.

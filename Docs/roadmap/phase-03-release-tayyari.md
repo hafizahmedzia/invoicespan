@@ -1,4 +1,4 @@
-Document Status: Approved (owner, 2026-12-22). Publish se theek pehle owner ki aakhri haan.
+Document Status: Done (`0.3.0` public, 2026-12-23). Agli release par owner ki nayi haan.
 
 # Release Ki Tayyari: CLI
 
@@ -23,7 +23,7 @@ Sab `Approved` (owner, 2026-12-22: "sab manzoor"). Publish ka button agent dabat
 
 ## Production Mein Kya Jayega
 
-`production` abhi khaali hai (sirf pehla commit). 262 files (`0.3.0` par gini). 2026-12-22 ko `0.1.0` ki files ka alag folder bana kar container mein build, 42 tests, clippy aur `cargo install` chalaye: sab pass, aur README ka koi link nahin toota.
+`production` mein yahi 262 files hain (commit `6cbc43b`, 2026-12-23; tag `0.3.0` ki copy, list manzoor-shuda se mili, us ke tests container mein pass).
 
 | Kya | Files | Kyun |
 | --- | --- | --- |
@@ -115,12 +115,12 @@ Har "Owner" wala qadam alag haan hai. Koi qadam fail ho to wahin rukna.
 
     Ek hi binary se archive har dafa byte-byte wahi banta hai (`v1_package.py` khud do dafa bana kar milata hai). Binary khud har build par wahi banegi, iska daawa nahin: is liye jaanche hue archives hi rakhne hain, dobara banane nahin.
 
-12. `0.3.0` ka commit, tag, push. CI hari hone tak intezar.
-13. `gh release create 0.3.0 --draft --verify-tag`, phir usi tag ke build ke archives us mein. Draft un sab ko nazar aata hai jinhein repo mein push ki ijazat hai; aam logon ko nahin.
-14. Draft se paanchon archives utaar kar SHA-256 milana aur `scripts/v1_binary.py` se jaanchna.
-15. **Owner ki aakhri haan**, phir `production` branch ka commit (upar ka tareeqa, alag copy mein, files ki list manzoor-shuda list se milti ho) aur push.
-16. Usi haan par agent "Publish release" dabata hai aur website [deploy](phase-02-roadmap.md#deploy-w0-02) karta hai (owner, 2026-12-22, sirf is release ke liye; agli release par dobara poochna).
-17. Fauran baad: naye user ki tarah public link se utaar kar chalana; Console `projects/invoicespan.md` ka khulasa.
+12. Ho gaya: `0.3.0` push (`c8f5957`), CI ki chhe jobs, `web` aur paanchon builds pass. `coverage` Maven Central ke 429 par, aur Apple Silicon build khaali Mac na milne par, dobara chalane se pass hue.
+13. Ho gaya: `gh release create 0.3.0 --draft --verify-tag`, usi tag ke build ke archives us mein.
+14. Ho gaya: GitHub ke batae SHA-256 jaanche hue archives se mile (10 files). `v1_binary.py` yahan dono Linux aur Apple Silicon par; Intel Mac aur Windows sirf CI mein.
+15. Ho gaya (2026-12-23, owner: "Haan, publish karein"): `production` ka commit aur push.
+16. Ho gaya: agent ne "Publish release" dabaya aur website [deploy](phase-02-roadmap.md#deploy-w0-02) ki. Yeh ijazat sirf is release ke liye thi; agli par dobara poochna.
+17. Ho gaya: public link se utaar kar SHA-256, `rules update`, ek pass aur ek fail (Apple Silicon Mac); Console `projects/invoicespan.md` ka khulasa.
 
 ## Wapsi (Rollback)
 
@@ -138,7 +138,7 @@ Server ya database nahin, is liye wapsi ka matlab hai logon ko kharab version mi
 
 Jo binary kisi ke computer par pahunch gayi woh wapas nahin aati, aur `ispan` khud update nahin dekhta. Is liye ghalat `PASS` par README aur release note dono mein likhna lazmi.
 
-**Mashq (abhi nahin hui):** qadam 13 ke draft par draft banana, hatana aur dobara banana, publish se pehle. Is se shaya release ko wapas draft karna sabit nahin hota; woh ek alag khaali test repo mein aazmana hoga (owner ki haan se). Source tag se install phir bhi mumkin rehta hai.
+**Mashq:** draft banana, mitana aur dobara banana ho gaya (2026-12-22). Shaya release ko wapas draft karna nahin aazmaya. Source tag se install phir bhi mumkin rehta hai.
 
 ## Signing
 
@@ -168,12 +168,12 @@ Level: `Source checked`, 2026-12-22, CLI ki branch par (ab `development`). Relea
 | Break-It, reviewer ke tareeqon samet | Pass | Dono ke chale (2026-12-22); `0.2.7` ke baad program ka code nahin badla |
 | Haath se | Pass (sirf Mac) | Qadam 8; Windows par haath se nahin hua, owner ne aise hi manzoor kiya |
 | Autodeploy band | Pass | Koi workflow release nahin banata aur na bana sakta (`contents: read`); website haath se |
-| Rollback likha aur aazmaya | Not run | Likha hai; mashq qadam 13 par |
-| Release ka tag | Not run | Qadam 12 |
+| Rollback likha aur aazmaya | Not run | Likha hai; sirf draft ki mashq hui, shaya release ki nahin |
+| Release ka tag | Pass | `0.3.0` |
 | Uptime, logs, health, runbooks | Not applicable | Server nahin. Is ki jagah: har hafte `fetch-smoke` chale, taa-ke kisi publisher ki file hatne ka pata user se pehle chale (tajweez) |
 | Domain, DNS, SSL | Not run | `invoicespan.ahmedzia.cc` deploy ke waqt; domain ki expiry 2027-04-11 |
 | Docs asal haalat batate hain | Pass | Is branch par; root `AGENTS.md` ki chand lines merge par ([report](../architecture/validation-evidence.md)) |
-| Console `projects/invoicespan.md` | Not run | Qadam 17 |
+| Console `projects/invoicespan.md` | Pass | 2026-12-23 |
 | Permission ke negative tests, audit log | Not applicable | Users ya roles nahin |
 | Personal data ki list, kitni dair | Pass | Invoice sirf memory mein; disk par nahin (`p0_privacy.py`) |
 | Error tracking | Not applicable | Jaan boojh kar nahin: program apne aap kuch nahin bhejta. User `--support-report` khud bhejta hai |

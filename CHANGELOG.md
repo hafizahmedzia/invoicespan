@@ -2,7 +2,11 @@
 
 Versions before 0.3.0 were tags on the way to the first public release.
 
-## 0.3.0 (2026-12-22)
+## 0.3.1 (2026-12-23)
+
+Not a release: `ispan` and the website stay at 0.3.0. The test scripts try again when more than one download meets a busy server.
+
+## 0.3.0 (2026-12-23)
 
 The first public release. The checks and the explanations are those of 0.2.7.
 

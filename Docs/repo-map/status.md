@@ -2,11 +2,12 @@ Document Status: In Use (2026-12-22)
 
 # InvoiceSpan ki haalat
 
-## Abhi (2026-12-22, `0.3.0`)
+## Abhi (2026-12-23, `0.3.0` public)
 
 - **Ho gaya:** CLI V1 aur W0 pages; Codex ki dono jaanchon ke nukte theek; release ke dason [faisle](../roadmap/phase-03-release-tayyari.md#owner-se-chahiye) owner ne manzoor kiye; asal Mac par haath se test.
 - **Website:** naya design Marigold, "Rang 1", saare pages par (owner, 2026-12-22).
-- **Baqi:** owner ki aakhri haan, phir `production`, GitHub release aur website ek saath public ([qadam 13 se 17](../roadmap/phase-03-release-tayyari.md#qadam-ba-qadam)). Neeche ka hissa usi din ka pichla record hai.
+- **Public:** [GitHub release 0.3.0](https://github.com/hafizahmedzia/invoicespan/releases/tag/0.3.0), `production` branch, aur website `invoicespan.ahmedzia.cc` (Cloudflare Pages).
+- **Baqi:** "Immutable releases" chalu karna; Impressum ka sawal; Windows par haath se test; briefs, reports aur repo-map ko private karna. Neeche ka hissa pichla record hai.
 
 ## Phase 1 · CLI V1 (2026-12-22, `development` mein merge, `0.1.0`)
 

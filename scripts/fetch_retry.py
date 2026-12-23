@@ -1,4 +1,4 @@
-"""Bound CI retries to three invocations of the fetch command."""
+"""Bound CI retries to three invocations of a rules command, and only when nothing but the network failed."""
 import re
 import subprocess
 import sys
@@ -13,8 +13,9 @@ def fetch(command, sleep=time.sleep):
         sys.stderr.buffer.write(result.stderr)
         sys.stderr.buffer.flush()
         causes = [line for line in result.stderr.splitlines() if line.startswith(b"cause:")]
-        if (delay is None or result.returncode not in (1, 5) or len(causes) != 1
-                or not NETWORK.fullmatch(causes[0])):
+        # `rules update` names one cause for each profile that failed.
+        if (delay is None or result.returncode not in (1, 5) or not causes
+                or not all(NETWORK.fullmatch(cause) for cause in causes)):
             return result.returncode
         sleep(delay)
 
