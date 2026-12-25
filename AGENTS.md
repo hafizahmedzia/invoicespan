@@ -7,7 +7,7 @@
 - **Risk:** Medium (owner, 2026-12-14). Invoices mein karobari data hota hai; CLI, wazahat pages (Phase 2) aur baad ka koi bhi browser ya hosted version (Phase 4 aur 5, `Deferred`, [ADR-007](Docs/decisions/ADR-007-phases-ki-nayi-tarteeb.md)) invoices kabhi save nahin karega.
 - **Customer / Decision Owner:** Hafiz Ahmed Zia (own product).
 - **Repo:** `hafizahmedzia/invoicespan` (public, open source; [ADR-001](Docs/decisions/ADR-001-public-open-source.md)).
-- **Console File:** `/Users/ahmedzia/lab/Console/projects/invoicespan.md`
+- **Console File:** `/Users/ahmedzia/lab/Console/all-projects/invoicespan.md`
 - **Project Docs:** `Docs/README.md`
 - **Shared Setup:** `/Users/ahmedzia/lab/Console/AGENTS.md` aur Console `skills/`: `project-workflow` (bare project ke liye us ki `large-projects.md`), `github-workflow`, `engineering-standards`; code se pehle `design-gate`, har feature par `build-gate`, release se pehle `release-check`; naya masla `lessons-learned` mein.
 - **Language:** Jawab Roman Urdu mein; code, commands, paths aur identifiers asal shakal mein.
