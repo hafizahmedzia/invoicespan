@@ -9,7 +9,7 @@
 - **Repo:** `hafizahmedzia/invoicespan` (public, open source; [ADR-001](Docs/decisions/ADR-001-public-open-source.md)).
 - **Console File:** `/Users/ahmedzia/lab/Console/projects/invoicespan.md`
 - **Project Docs:** `Docs/README.md`
-- **Shared Setup:** `/Users/ahmedzia/lab/Console/AGENTS.md` aur Console `rules/` (GitHub Rules, Project Rules, Large Project Rules; web checker ke liye Design Rules).
+- **Shared Setup:** `/Users/ahmedzia/lab/Console/AGENTS.md` aur Console `skills/`: `project-workflow` (bare project ke liye us ki `large-projects.md`), `github-workflow`, `engineering-standards`; code se pehle `design-gate`, har feature par `build-gate`, release se pehle `release-check`; naya masla `lessons-learned` mein.
 - **Language:** Jawab Roman Urdu mein; code, commands, paths aur identifiers asal shakal mein.
 
 ## Layers
@@ -80,7 +80,7 @@ crates.io par release `Pending`.
 - **Kaam Ki Taqseem (owner, 2026-12-14):** Documentation ka sara kaam Claude karta hai; code ka sara kaam Codex. Dono ek doosre ka kaam jaanchte hain.
 - **Agents Ka Silsila:** Kaam `Docs/briefs/` ki brief se diya jata hai, report `Docs/reports/` mein, aur `Docs/repo-map/handoff.md` ki aakhri line agle agent ka ishara (Console Large Project Rules → Agent Rules).
 - **Research Reports:** Poori research reports repo se bahar rehti hain; sirf tasdeeq shuda nateeje aur sources `Docs/prd/00-product-design.md` mein.
-- Code Structure (700 / 1,000 lines), Definition of Done aur No Silent Shortcuts Console `rules/project-rules.md` se laagu hain.
+- Code Structure (700 / 1,000 lines), Definition of Done aur No Silent Shortcuts Console `skills/project-workflow/SKILL.md` se laagu hain.
 
 ## Docs Update
 
@@ -97,7 +97,7 @@ crates.io par release `Pending`.
 - **Production Actions:** Jo push, tag ya workflow production badal sakta ho, woh production kaam hai; sirf owner ki manzoori se.
 - **Production Mein Docs Nahin (owner, 2026-12-14):** `production` branch mein sirf code, `README.md`, `LICENSE` aur zaroori public files jayengi. `Docs/` folder aur workflow ki files (handoff, briefs, reports, `AGENTS.md` files) `production` mein kabhi nahin jayengi. Pehle code se pehle `production` mein kuch nahin. Jo agent pehli dafa `production` ke liye kaam ya prompt tayyar kare, woh yeh qaida us mein likhe aur bheji jaane wali files ki list owner se manzoor karwaye.
 - **Docs Abhi Public (owner, 2026-12-14):** Repo public hai, is liye `development` par `Docs/` sab ko nazar aate hain; owner ne yeh maana hai. Project mukammal hone par docs ko alag private repo mein le jaane ka faisla tab hoga.
-- **Full Rules:** Console `rules/github-rules.md`.
+- **Full Rules:** Console `skills/github-workflow/SKILL.md`.
 
 ## Done
 
